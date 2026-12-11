@@ -102,7 +102,11 @@ try {
   assert.notEqual(await readBox(), zoomedBox, "drag should pan a zoomed SVG map");
   assert.equal(await page.evaluate(() => window.picks.length), picksBeforeZoom);
   await page.getByRole("button", { name: "复位视角" }).tap();
-  assert.deepEqual((await readBox()).split(" ").map(Number), fullBox.split(" ").map(Number));
+  // Chromium may deliver the compatibility click after the touch input completes.
+  await page.waitForFunction(expected => {
+    const box = document.querySelector(".island-svg").viewBox.baseVal;
+    return [box.x, box.y, box.width, box.height].every((value, i) => Math.abs(value - expected[i]) < .00001);
+  }, fullBox.split(" ").map(Number), { timeout: 3000 });
   await showThree(page);
   const actualModels = new Set(requests.filter((request) => request.endsWith(".glb")).map((request) => new URL(request).pathname));
   assert.equal(actualModels.size, 15);

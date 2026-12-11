@@ -12,6 +12,7 @@
   padding: 1px;
 }
 .board-content .board-mode button, .board-content .map-zoom button {
+  touch-action: manipulation;
   min-width: 38px;
   min-height: 44px;
   padding-inline: 4px;
