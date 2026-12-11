@@ -149,9 +149,9 @@ export async function createDiceScene(
         const rebound = Math.max(0, Math.min((elapsed - landing) / (FINAL_TAP_MS - landing), 1));
         const spin = Math.min(elapsed / (DICE_ROLL_MS - i * 27), 1);
         const side = i === 0 ? -1 : 1;
-        const height = .22 * Math.sin(Math.PI * across) + .083 * Math.sin(Math.PI * rebound);
+        const height = .32 * Math.sin(Math.PI * across) + .083 * Math.sin(Math.PI * rebound);
         liftGroup.position.set(side * (.31 * (1 - across) - .07 * Math.sin(Math.PI * rebound)), height, -.26 * (1 - across));
-        liftGroup.rotation.set(0, side * .42 * Math.sin(Math.PI * spin), side * .17 * Math.sin(Math.PI * across));
+        liftGroup.rotation.set(side * Math.PI * 2 * (1 - across) ** 2, side * .42 * Math.sin(Math.PI * spin), side * .17 * Math.sin(Math.PI * across));
         return spin;
       });
       pose(actions, progress);

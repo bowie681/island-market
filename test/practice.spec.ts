@@ -136,7 +136,19 @@ for (const mobile of [false, true]) {
       }).toPass({ timeout: 45000 });
       await expect(pad).toBeEnabled();
       if (mobile) {
+        // Keep the turn banner and board in view with the dice tray below the dock.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const boardScroll = await page.evaluate(() => scrollY);
         await button("掷骰子").tap();
+        const floatingDice = page.locator(".table-throw");
+        await expect(floatingDice).toBeInViewport();
+        await expect(floatingDice).toHaveAttribute("data-phase-dice", "rolling");
+        await expect(floatingDice.locator(".throw-cube")).toHaveCount(2);
+        await expect(floatingDice).toHaveAttribute("data-phase-dice", "landed");
+        const [left, right] = view!.roll!.dice;
+        await expect(floatingDice).toHaveText(`${left} + ${right} = ${left + right}`);
+        expect(await page.evaluate(() => scrollY)).toBe(boardScroll);
+        await expect(floatingDice).toHaveCount(0);
         await expect.poll(() => view?.roll?.turn).toBe(5);
         await expect(page.getByTestId("roll-total")).toHaveText(/^\d+点$/);
         expect(rolls).toHaveLength(2);

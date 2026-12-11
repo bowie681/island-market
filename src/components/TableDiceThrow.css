@@ -1,0 +1,51 @@
+.table-throw {
+  position: fixed;
+  inset: auto 0 max(20px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 96vw;
+  margin-inline: auto;
+  z-index: 15;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 16px 4px 9px;
+  color: #fff7dc;
+  border: 2px solid #ba9567;
+  border-radius: 15px;
+  background: radial-gradient(ellipse at 30% 10%, #417163, #214c43);
+  box-shadow: inset 0 0 0 2px #ffffff18, 0 4px 15px #172e3445;
+}
+@media (max-width: 760px) {
+  .table-shell:not(.public-table) .table-throw { bottom: calc(71px + env(safe-area-inset-bottom)); }
+}
+.throw-result { font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.throw-tray { display: flex; align-items: center; gap: 21px; padding: 15px 9px 10px; perspective: 320px; }
+.throw-die { display: block; width: 29px; height: 29px; transform-style: preserve-3d; --side: -1; }
+.throw-die + .throw-die { --side: 1; }
+.throw-cube { display: block; width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+  transform: rotateX(-13deg) rotateY(-16deg) rotateX(var(--end-x)) rotateY(var(--end-y)); }
+.throw-face { position: absolute; inset: 0; border-radius: 5px; overflow: hidden; backface-visibility: hidden; background: #eedfbe; }
+.throw-face img { display: block; width: 100%; height: 100%; transform: scale(1.15); }
+.throw-face:nth-child(1) { transform: translateZ(14px); }
+.throw-face:nth-child(2) { transform: rotateY(90deg) translateZ(14px); }
+.throw-face:nth-child(3) { transform: rotateX(-90deg) translateZ(14px); }
+.throw-face:nth-child(4) { transform: rotateX(90deg) translateZ(14px); }
+.throw-face:nth-child(5) { transform: rotateY(-90deg) translateZ(14px); }
+.throw-face:nth-child(6) { transform: rotateY(180deg) translateZ(14px); }
+@media (prefers-reduced-motion: no-preference) {
+  .table-throw[data-phase-dice="rolling"] .throw-die { animation: table-die-bounce var(--throw-time) both; }
+  .table-throw[data-phase-dice="rolling"] .throw-cube { animation: table-die-spin var(--throw-time) ease-out both; }
+  .table-throw[data-phase-dice="rolling"] .throw-die + .throw-die { animation-delay: 65ms; animation-duration: calc(var(--throw-time) - 65ms); }
+}
+@keyframes table-die-bounce {
+  0% { transform: translate3d(calc(var(--side) * 15px), -7px, 0); }
+  22% { transform: translate3d(calc(var(--side) * 8px), -19px, 5px); }
+  44%, 74%, 100% { transform: translate3d(0, 0, 0); }
+  59% { transform: translate3d(calc(var(--side) * -3px), -9px, 2px); }
+  86% { transform: translate3d(0, -3px, 0); }
+}
+@keyframes table-die-spin {
+  from { transform: rotateX(-13deg) rotateY(-16deg) rotateX(calc(var(--end-x) + 300deg)) rotateY(calc(var(--end-y) + var(--side) * 360deg)); }
+  to { transform: rotateX(-13deg) rotateY(-16deg) rotateX(var(--end-x)) rotateY(var(--end-y)); }
+}

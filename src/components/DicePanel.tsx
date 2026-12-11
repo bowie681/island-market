@@ -1,3 +1,4 @@
+import { TableDiceThrow } from "./TableDiceThrow";
 import { DiceHeading } from "./DiceHeading";
 import { Component, lazy, Suspense, useEffect, useRef } from "react";
 import type { ComponentType, ReactNode } from "react";
@@ -50,8 +51,10 @@ function SimpleDice({ roll, canRoll, onRoll, disabled, syncKey, onLanded }: Dice
 }
 
 export function DicePanel(props: DiceProps) {
+  const panel = useRef<HTMLElement>(null);
   const fallback = <SimpleDice {...props} />;
-  return <section id="table-dice" className="dice-panel" data-testid="dice-control" aria-label="骰子">
+  return <section ref={panel} id="table-dice" className="dice-panel" data-testid="dice-control" aria-label="骰子">
     {Dice ? <DiceBoundary fallback={fallback}><Suspense fallback={fallback}><Dice {...props} /></Suspense></DiceBoundary> : fallback}
+    <TableDiceThrow panel={panel} roll={props.roll} syncKey={props.syncKey} reducedMotion={Boolean(props.reducedMotion)} />
   </section>;
 }

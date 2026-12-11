@@ -49,7 +49,7 @@ export function TableDock({ view, picking, locked }: { view: PlayerView; picking
     <button type="button" disabled={!marketOffer && !actions.canTrade} data-offer={Boolean(marketOffer)}
       onClick={() => jump("table-market")}><Icon name="market" />{marketLabel}</button>
     {actions.canRoll ? <button className="dock-primary" type="submit" form="table-roll"
-      disabled={locked} onClick={() => jump("table-dice")}>掷骰子</button> :
+      disabled={locked}>掷骰子</button> :
       <button className="dock-primary" type="button" onClick={() => jump(target)}>{label}</button>}
   </nav>;
 }

@@ -34,6 +34,7 @@ export function IslandDice({ roll, canRoll, onRoll, onLanded, disabled = false, 
   const [pressed, setPressed] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [flatDuringRoll, setFlatDuringRoll] = useState(false);
   const [tumble, setTumble] = useState<DiceFaces | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pad = useRef<HTMLButtonElement>(null);
@@ -160,6 +161,7 @@ export function IslandDice({ roll, canRoll, onRoll, onLanded, disabled = false, 
       timers.current = [window.setTimeout(() => impact(2), 80)];
       return;
     }
+    setFlatDuringRoll(!scene.current);
     scene.current?.play(faces);
     setPlaying(true);
     setTumble([3, 6]);
@@ -248,7 +250,8 @@ export function IslandDice({ roll, canRoll, onRoll, onLanded, disabled = false, 
   if (phone.shaking) caption = "停稳后投骰";
   if (pressed) caption = "松手投骰";
   if (waiting || playing) caption = "正在投骰…";
-  return <form id="table-roll" onSubmit={event => { event.preventDefault(); submit(); }} className="island-dice" aria-label="骰盘" data-view={ready && useCanvas ? "3d" : "2d"}
+  const showCanvas = ready && useCanvas && !(playing && flatDuringRoll);
+  return <form id="table-roll" onSubmit={event => { event.preventDefault(); submit(); }} className="island-dice" aria-label="骰盘" data-view={showCanvas ? "3d" : "2d"}
       data-motion={playing ? "rolling" : "rest"} data-roll-id={currentId ?? ""}>
     <DiceHeading rolling={playing} total={roll && !playing ? faces[0] + faces[1] : undefined} />
     <button ref={pad} type="button" className="island-dice__pad" aria-label="投骰"
@@ -257,8 +260,8 @@ export function IslandDice({ roll, canRoll, onRoll, onLanded, disabled = false, 
         onPointerDown={down} onPointerMove={move} onPointerUp={e => release(e, true)}
         onPointerCancel={e => release(e, false)} onLostPointerCapture={e => release(e, false)}
         onClick={e => { if (e.detail === 0) submit(); }}>
-      {useCanvas && <canvas ref={canvas} className="island-dice__canvas" aria-hidden="true" />}
-      {(!ready || !useCanvas) && <span className="island-dice__flat" key={currentId} aria-hidden="true">
+      {useCanvas && <canvas ref={canvas} style={{ visibility: showCanvas ? "visible" : "hidden" }} className="island-dice__canvas" aria-hidden="true" />}
+      {!showCanvas && <span className="island-dice__flat" key={currentId} aria-hidden="true">
         {(tumble ?? faces).map((v, i) => <img key={i} draggable={false} alt="" src={"/assets/island/svg/board/dice_" + v + ".svg"} />)}
       </span>}
     </button>
