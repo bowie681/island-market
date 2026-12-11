@@ -52,7 +52,8 @@ async function check(origin) {
     const page = await context.newPage();
     await page.goto(origin + "/room/" + table.roomCode);
     const pad = page.locator(".island-dice__pad:not(:disabled)");
-    await pad.scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "骰盘", exact: true }).tap();
+    await pad.waitFor();
     const point = await pad.boundingBox();
     const cdp = await context.newCDPSession(page);
     await pad.evaluate(button => {

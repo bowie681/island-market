@@ -17,7 +17,7 @@
   box-shadow: inset 0 0 0 2px #ffffff18, 0 4px 15px #172e3445;
 }
 @media (max-width: 760px) {
-  .table-shell:not(.public-table) .table-throw { bottom: calc(var(--table-dock-height, 100px) + 9px); }
+  body:has(.table-dock) .table-throw { bottom: calc(var(--table-dock-height, 100px) + 9px); }
 }
 .throw-result { font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .throw-tray { display: flex; align-items: center; gap: 21px; padding: 15px 9px 10px; perspective: 320px; }

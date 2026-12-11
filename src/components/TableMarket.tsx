@@ -140,13 +140,16 @@ function Listing({ offer, view, locked, send }: Controls & { offer: MarketOffer 
   </section>;
 }
 
-export function TableMarket(props: Controls) {
+export function TableMarket({ expanded, ...props }: Controls & { expanded: boolean }) {
   const { view } = props;
   const offer = view.you.marketOffer;
   if (offer) return <Listing key={offer.id} {...props} offer={offer} />;
   if (!view.you.actions.canTrade) return null;
-  return <details className="table-market private-panel" id="table-market"><summary className="market-header">
-    <h2>全桌集市</h2><span>发起报价</span></summary>
+  return <details open={expanded || undefined} className="table-market private-panel" id="table-market">
+    <summary className="market-header" tabIndex={expanded ? -1 : undefined}
+      onClick={expanded ? event => event.preventDefault() : undefined}>
+      <h2>全桌集市</h2><span>发起报价</span>
+    </summary>
     <OfferForm {...props} />
   </details>;
 }

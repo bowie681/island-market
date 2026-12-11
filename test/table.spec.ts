@@ -155,9 +155,16 @@ function pick(tab: SeatBrowser, kind: "tile" | "vertex" | "edge", id: string) {
   return tab.page.locator(`[data-${kind}-id="${id}"][data-pickable="true"]`);
 }
 
+async function showPanel(tab: SeatBrowser, name: string) {
+  const button = tab.button(name);
+  if (await button.isVisible() && await button.getAttribute("aria-expanded") !== "true") await button.click();
+}
+
 async function chooseMode(tab: SeatBrowser, name: string) {
+  await showPanel(tab, "回合操作");
   const button = tab.button(name);
   if (await button.getAttribute("aria-pressed") !== "true") await button.click();
+  else if (name !== "银行交易") await showPanel(tab, "棋盘");
 }
 
 function endButton(tab: SeatBrowser) {
@@ -169,7 +176,7 @@ async function useUI(tab: SeatBrowser, action: Action) {
   return submit(tab, action.type, async () => {
     switch (action.type) {
       case "roll":
-        return tab.button("投骰").click();
+        return await tab.button("掷骰子").isVisible() ? tab.button("掷骰子").click() : tab.button("投骰").click();
       case "place-road":
         if (tab.player().phase === "action") await chooseMode(tab, "建路");
         return pick(tab, "edge", action.edgeId).click();
@@ -180,6 +187,7 @@ async function useUI(tab: SeatBrowser, action: Action) {
         await chooseMode(tab, "升级城市");
         return pick(tab, "vertex", action.vertexId).click();
       case "move-robber":
+        await showPanel(tab, "棋盘");
         return pick(tab, "tile", action.tileId).click();
       case "steal":
         return tab.page.locator(`[data-steal-seat-id="${action.targetSeatId}"]`).click();
@@ -189,10 +197,13 @@ async function useUI(tab: SeatBrowser, action: Action) {
         }
         return tab.button("确认弃牌").click();
       case "skip-free-roads":
+        await showPanel(tab, "铺路操作");
         return tab.button("结束铺路").click();
       case "buy-development":
+        await showPanel(tab, "回合操作");
         return tab.button("买发展卡").click();
       case "end-turn": {
+        await showPanel(tab, "回合操作");
         const button = endButton(tab);
         await expect(button).toBeEnabled();
         return button.press("Enter");
@@ -203,6 +214,7 @@ async function useUI(tab: SeatBrowser, action: Action) {
         await tab.page.getByLabel("从银行取得").selectOption(action.want);
         return tab.button("确认交换").click();
       case "play-development": {
+        await showPanel(tab, "手牌");
         const { development } = tab.player().you;
         const card = development.find(({ id }) => id === action.cardId)!;
         const index = development.filter(({ kind }) => kind === card.kind).findIndex(({ id }) => id === card.id);
@@ -222,6 +234,7 @@ async function useUI(tab: SeatBrowser, action: Action) {
 }
 
 async function openMarket(tab: SeatBrowser) {
+  await showPanel(tab, "集市");
   const market = tab.page.locator("details#table-market");
   if (await market.getAttribute("open") === null) await market.locator("summary").click();
 }
@@ -347,6 +360,7 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
   await test.step("resolve simultaneous final confirmation and withdrawal exactly once", async () => {
     const reversed = await broadcast(host, want, give);
     await chosen.waitVersion(reversed.version);
+    await showPanel(chosen, "新报价");
     const accepted = await assertSubmitted(chosen, "respond-trade", () => chosen.button("我愿意交换").click());
     await host.waitVersion(accepted.version);
     const waiting: (() => void)[] = [];
@@ -483,6 +497,7 @@ test("four mobile seats complete a real SVG game and recover a committed roll", 
       await host.page.clock.fastForward(18_000);
       await expect.poll(() => Boolean(host.releasePong), WAIT).toBe(true);
       await expect(host.page.locator("[data-connection]")).toHaveAttribute("data-connection", "ready");
+      await showPanel(host, "骰盘");
       await expect(host.button("投骰")).toBeEnabled();
       host.releasePong!();
     });
@@ -704,7 +719,10 @@ async function checkQuote(tab: SeatBrowser, recipient: SeatBrowser, table: SeatB
   expect(offer).toMatchObject({ from: tab.player().you.seatId, give: { [give]: 1 }, want: { [want]: 1 } });
   expect(JSON.stringify(table.view)).not.toContain(offer.id);
   const canAccept = recipient.player().you.hand[want] > 0;
-  if (!canAccept) await expect(recipient.button("我愿意交换")).toBeDisabled();
+  if (!canAccept) {
+    await showPanel(recipient, "新报价");
+    await expect(recipient.button("我愿意交换")).toBeDisabled();
+  }
   const response = await assertSubmitted(recipient, "respond-trade", () => recipient.quoteButton(canAccept ? "愿意交换" : "暂不交换").click());
   await tab.waitVersion(response.version);
   const target = recipient.player().you.seatId;
@@ -718,10 +736,12 @@ async function assertPartnerUI(tab: SeatBrowser, table: SeatBrowser, version: nu
   await tab.waitVersion(version);
   await expect(tab.page.locator("main[data-phase]")).toHaveAttribute("data-turn-role", "partner");
   expect(tab.player().you.actions.canRoll).toBe(false);
+  await showPanel(tab, "骰盘");
   const dice = tab.page.getByTestId("dice-control");
   await expect(dice).toBeVisible();
   await expect(dice.getByRole("button", { name: "投骰", exact: true }).and(dice.locator("button:enabled"))).toHaveCount(0);
   await expect(tab.page.locator("#table-market")).toHaveCount(0);
+  await showPanel(tab, "回合操作");
   await expect(tab.button("银行交易")).toBeEnabled();
   await expect(tab.button("结束配对行动")).toBeEnabled();
   const partner = tab.player().you.seatId;
@@ -898,7 +918,9 @@ test.describe("paired tables", () => {
               expect(current.deadlineAt! - current.serverNow).toBeLessThanOrEqual(seatCount >= 7 ? 45_000 : 90_000);
               const before = tab.player();
               if (seatCount === 7) {
+                await showPanel(tab, "骰盘");
                 await expect(tab.page.locator(".simple-dice")).toBeVisible();
+                await showPanel(tab, "回合操作");
                 const count = tab.syncs.length;
                 await tab.context.setOffline(true);
                 await expect(tab.page.locator("main[data-connection]")).toHaveAttribute("data-connection", "reconnecting");

@@ -1,16 +1,70 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { RESOURCE_LABEL, RESOURCES } from "../shared/model";
 import { QuoteReply, QuoteSummary, ResourceImage } from "./TableMarket";
 import type { Action } from "../shared/protocol";
 import type { PlayerView } from "../shared/model";
 
-function jump(id: string) {
-  const section = document.getElementById(id);
-  if (!section) return;
-  if (section instanceof HTMLDetailsElement) section.open = true;
-  section.scrollIntoView({ block: "start" });
-  section.tabIndex = -1;
-  section.focus({ preventScroll: true });
+const sheetNames = {
+  dice: "骰盘", hand: "我的手牌", market: "全桌集市", actions: "回合操作", obligation: "待处理操作", roster: "公开比分",
+};
+type Sheet = keyof typeof sheetNames;
+type SelectSheet = (sheet: Sheet | null) => void;
+
+export function useTableSheet(view: PlayerView | null) {
+  const [sheet, select] = useState<Sheet | null>(null);
+  const { actions, marketOffer, offers } = view?.you ?? {};
+  const required = Boolean(actions?.discard || actions?.victims.length);
+  const regular = view?.phase === "action" && view.actor === view.you.seatId;
+  const market = Boolean(actions?.canTrade || marketOffer || offers?.length);
+  const body = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    const phone = matchMedia("(max-width: 760px)");
+    const resize = () => select(null);
+    phone.addEventListener("change", resize);
+    return () => phone.removeEventListener("change", resize);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (required && matchMedia("(max-width: 760px)").matches) select("obligation");
+  }, [required]);
+
+  useLayoutEffect(() => {
+    if (view?.phase === "finished") select(null);
+    if (view?.phase === "robber" || view?.phase === "free-roads") {
+      select(current => current === "hand" ? null : current);
+    }
+  }, [view?.phase]);
+
+  useLayoutEffect(() => {
+    if ((sheet === "market" && !market) || (sheet === "actions" && !regular && !actions?.canSkipRoads)
+      || (sheet === "obligation" && !required)) select(null);
+  }, [sheet, market, regular, required, actions?.canSkipRoads]);
+
+  useLayoutEffect(() => {
+    if (!sheet) return;
+    const trigger = document.querySelector<HTMLElement>(".dock-actions [aria-expanded=true]");
+    // The dock stays available for switching panels. Keep keyboard focus
+    // off the dimmed board, including its many construction targets.
+    const behind = document.querySelectorAll<HTMLElement>(
+      ".site-header, .table-shell > :not(.table-grid), .table-board-column",
+    );
+    behind.forEach(el => { el.inert = true; });
+    body.current!.scrollTop = 0;
+    close.current?.focus({ preventScroll: true });
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") select(null);
+    };
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      behind.forEach(el => { el.inert = false; });
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [sheet]);
+
+  return { sheet, select, body, close, label: sheet && sheetNames[sheet] };
 }
 
 const icons = {
@@ -24,7 +78,9 @@ function Icon({ name }: { name: keyof typeof icons }) {
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]} /></svg>;
 }
 
-export function TableDock({ view, picking, locked, send }: { view: PlayerView; picking: boolean; locked: boolean; send: (action: Action) => void }) {
+export function TableDock({ view, sheet, select, locked, send }: {
+  view: PlayerView; sheet: Sheet | null; select: SelectSheet; locked: boolean; send: (action: Action) => void;
+}) {
   const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = panel.current!;
@@ -41,22 +97,26 @@ export function TableDock({ view, picking, locked, send }: { view: PlayerView; p
   const marketLabel = !marketOffer ? "集市" : marketOffer.from === seatId
     ? accepts ? `${accepts} 人应约` : "我的报价"
     : marketOffer.responses[seatId] ? "已回应" : "新报价";
-  let target = "table-roster";
+  let target: Sheet | null = "roster";
   let label = "查看比分";
   if (actions.discard || actions.victims.length) {
-    target = "table-obligation";
+    target = "obligation";
     label = actions.discard ? "选择弃牌" : "选择玩家";
-  } else if (picking) {
-    target = "table-board";
-    label = view.phase === "robber" ? "选择地块" : view.phase.includes("road") ? "选择道路" :
-      view.phase === "setup-settlement" ? "选择路口" : "选择位置";
-  } else if (marketOffer?.from === seatId && accepts) {
-    target = "table-market";
-    label = "选择交易方";
+  } else if (actions.canSkipRoads) {
+    target = "actions";
+    label = "铺路操作";
+  } else if (mine && ["setup-road", "setup-settlement", "robber", "free-roads"].includes(view.phase)) {
+    target = null;
+    label = view.phase === "robber" ? "选择地块" : view.phase === "setup-settlement" ? "选择路口" : "选择道路";
   } else if (mine && view.phase === "action") {
-    target = "table-actions";
+    target = "actions";
     label = "回合操作";
   }
+  const control = (name: Sheet) => ({
+    "aria-controls": "table-sheet",
+    "aria-expanded": sheet === name,
+    onClick: () => select(name),
+  });
   return <div ref={panel} className="table-dock">
     {marketOffer && <QuoteSummary offer={marketOffer} seats={view.seats}>
       {marketOffer.from !== seatId && <QuoteReply offer={marketOffer} view={view} locked={locked} send={send} compact />}
@@ -68,14 +128,15 @@ export function TableDock({ view, picking, locked, send }: { view: PlayerView; p
       </span>)}
     </div>
     <nav className="dock-actions" aria-label="牌桌快捷操作">
-      <button type="button" onClick={() => jump("table-board")}><Icon name="board" />棋盘</button>
-      <button type="button" onClick={() => jump("table-dice")}><Icon name="dice" />骰盘</button>
-      <button type="button" onClick={() => jump("table-hand")}><Icon name="hand" />手牌</button>
-      <button type="button" disabled={!marketOffer && !actions.canTrade} data-offer={Boolean(marketOffer)}
-        onClick={() => jump("table-market")}><Icon name="market" />{marketLabel}</button>
+      <button type="button" aria-pressed={!sheet} onClick={() => select(null)}><Icon name="board" />棋盘</button>
+      <button type="button" {...control("dice")}><Icon name="dice" />骰盘</button>
+      <button type="button" {...control("hand")}><Icon name="hand" />手牌</button>
+      <button type="button" disabled={!marketOffer && !actions.canTrade && !view.you.offers.length} data-offer={Boolean(marketOffer)}
+        {...control("market")}><Icon name="market" />{marketLabel}</button>
       {actions.canRoll ? <button className="dock-primary" type="submit" form="table-roll"
-        disabled={locked}>掷骰子</button> :
-        <button className="dock-primary" type="button" onClick={() => jump(target)}>{label}</button>}
+        disabled={locked} onClick={() => { if (sheet !== "dice") select(null); }}>掷骰子</button> :
+        <button className="dock-primary" type="button" {...(target === null
+          ? { onClick: () => select(null) } : control(target))}>{label}</button>}
     </nav>
   </div>;
 }

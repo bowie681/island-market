@@ -47,7 +47,7 @@ async function rehearse(origin, settings) {
     const pause = page.getByRole("button", { name: "暂停对局" });
     async function ready(prior) {
       await page.locator('.connection-status[data-ready="true"]').waitFor({ timeout: 12000 });
-      await page.getByRole("region", { name: "我的资源" }).waitFor({ timeout: 12000 });
+      await page.getByRole("group", { name: "我的资源速览" }).waitFor({ timeout: 12000 });
       assert(await pause.isEnabled());
       assert(syncs.length > prior, "The browser must receive a new authoritative snapshot");
       const { view, control } = syncs.at(-1);

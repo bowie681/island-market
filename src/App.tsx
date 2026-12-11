@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { inviteUrl, roomApi, roomPath, roomRequest, sessionFor } from "./client/http";
 import { useRoom, useRoomCountdown } from "./client/useRoom";
@@ -8,7 +8,7 @@ import { Home } from "./components/Home";
 import { BackgroundMusic } from "./components/BackgroundMusic";
 import { useTableFeedback } from "./components/useTableFeedback";
 import { QuoteSummary } from "./components/TableMarket";
-import { TableDock } from "./components/TableDock";
+import { TableDock, useTableSheet } from "./components/TableDock";
 import { DicePanel } from "./components/DicePanel";
 import { IslandBoard, MapPreview } from "./components/IslandBoard";
 import type { BoardChoices, PickKind } from "./components/IslandBoard";
@@ -348,10 +348,10 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
   code: string; map: IslandMap; view: View; room: ActiveRoom; session: SeatSession | null; recoveryKey?: string;
 }) {
   const [build, setBuild] = useState<{ phaseId: number; mode: BuildMode | null } | null>(null);
-  const boardRef = useRef<HTMLElement>(null);
   const feedback = useTableFeedback(view, room.syncKey);
   const reduceMotion = useReducedMotion();
   const privateView = view.viewer === "player" ? view : null;
+  const popup = useTableSheet(privateView);
   const locked = !room.control.write || room.pending || room.connection !== "ready" || view.pausedRemainingMs !== null;
   const mode = build?.phaseId === view.phaseId ? build.mode : null;
   const actions = privateView?.you.actions;
@@ -399,9 +399,7 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
   }
   function choose(next: BuildMode | null) {
     setBuild({ phaseId: view.phaseId, mode: next });
-    if (next && matchMedia("(max-width: 760px)").matches) {
-      boardRef.current?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "nearest" });
-    }
+    if (next) popup.select(null);
   }
   return <main className={`room-shell table-shell${privateView ? "" : " public-table"}`}
     data-phase={view.phase} data-version={view.version} data-actor={view.actor ?? undefined} data-connection={room.connection}
@@ -412,7 +410,7 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
     <div id="table-roster"><Scoreboard view={view} gains={feedback.production?.gains} /></div>
     <div className="table-grid">
       <div className="table-board-column">
-        <section id="table-board" ref={boardRef} className="map-panel" aria-label="棋盘">
+        <section id="table-board" className="map-panel" aria-label="棋盘">
           <div className="section-heading"><h2>{map.name}</h2><span>{map.tiles.length} 格 · {map.ports.length} 港</span></div>
           {pickHint && <p className="map-instruction" role="status">{pickHint}</p>}
           <IslandBoard map={map} buildings={view.buildings} roads={view.roads} robberTileId={view.robberTileId}
@@ -420,10 +418,21 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
         </section>
       </div>
       <aside className="table-controls" aria-label={privateView ? "我的操作" : "公共状态"}>
-        {privateView && <TableDock view={privateView} picking={Boolean(pickHint)} locked={locked} send={room.sendAction} />}
-        <DicePanel roll={view.roll} canRoll={Boolean(actions?.canRoll)} disabled={locked}
-          onLanded={feedback.onLanded} onRoll={() => room.sendAction({ type: "roll" })} syncKey={room.syncKey} reducedMotion={reduceMotion} />
-        {privateView && <PlayerActions key={view.phaseId} view={privateView} locked={locked} send={room.sendAction} mode={mode} choose={choose} />}
+        {privateView && <TableDock view={privateView} sheet={popup.sheet} select={popup.select} locked={locked} send={room.sendAction} />}
+        {popup.sheet && <div className="table-scrim" aria-hidden="true" onClick={() => popup.select(null)} />}
+        <div id="table-sheet" data-panel={popup.sheet} role={popup.sheet ? "dialog" : undefined} aria-label={popup.label ?? undefined}>
+          {popup.sheet && <button ref={popup.close} type="button" className="sheet-close" aria-label="关闭弹窗"
+            onClick={() => popup.select(null)}>×</button>}
+          <div className="table-sheet-body" ref={popup.body}>
+            {popup.sheet === "roster" && <section className="private-panel sheet-scores">
+              <h2>公开比分</h2><Scoreboard view={view} />
+            </section>}
+            <DicePanel roll={view.roll} canRoll={Boolean(actions?.canRoll)} disabled={locked}
+              onLanded={feedback.onLanded} onRoll={() => room.sendAction({ type: "roll" })} syncKey={room.syncKey} reducedMotion={reduceMotion} />
+            {privateView && <PlayerActions key={view.phaseId} view={privateView} locked={locked} send={room.sendAction}
+              mode={mode} choose={choose} marketOpen={popup.sheet === "market"} />}
+          </div>
+        </div>
       </aside>
     </div>
   </main>;

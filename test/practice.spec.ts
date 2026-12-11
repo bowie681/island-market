@@ -72,8 +72,13 @@ for (const mobile of [false, true]) {
       await turn("roll", "0");
       const pad = button("投骰");
       const dice = page.locator(".island-dice");
+      if (mobile) {
+        await expect(dice).toBeHidden();
+        await button("骰盘").tap();
+        await expect(page.getByRole("dialog", { name: "骰盘" })).toBeInViewport({ ratio: 1 });
+      }
       await expect(dice).toBeVisible();
-      await pad.scrollIntoViewIfNeeded();
+      await expect(pad).toBeInViewport();
       if (mobile) {
         const box = (await pad.boundingBox())!;
         const x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -108,17 +113,45 @@ for (const mobile of [false, true]) {
       }
       const give = RESOURCES.find(resource => view!.you.hand[resource] > 0)!;
       const want = RESOURCES.find(resource => resource !== give)!;
+      const dialog = page.getByRole("dialog");
+      const boardPanel = page.locator("#table-board");
+      const position = () => boardPanel.evaluate(el => [scrollY, el.getBoundingClientRect().top, el.querySelector("svg.island-svg")?.getAttribute("viewBox")]);
+      const original = await position();
       if (mobile) {
+        await button("手牌").tap();
+        await expect(dialog.getByRole("heading", { name: "我的手牌" })).toBeVisible();
+        await expect(dialog.locator(".hand-card")).toHaveCount(5);
+        await button("关闭弹窗").tap();
+        await expect(dialog).toBeHidden();
         await button("集市").tap();
+        await expect(dialog).toHaveAccessibleName("全桌集市");
         await expect(page.locator("details#table-market")).toHaveJSProperty("open", true);
       } else await page.locator("details#table-market summary").click();
       await button("增加给出" + RESOURCE_LABEL[give]).click();
       await button("增加索取" + RESOURCE_LABEL[want]).click();
       await button("增加索取" + RESOURCE_LABEL[want]).click();
+      if (mobile) {
+        await expect(button("向全桌报价")).toBeInViewport({ ratio: 1 });
+        await button("回合操作").tap();
+        await expect(dialog.getByRole("button", { name: "结束回合" })).toBeVisible();
+        await button("棋盘").tap();
+        await expect(dialog).toBeHidden();
+        await button("手牌").tap();
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+        await button("骰盘").tap();
+        await page.locator(".table-scrim").tap({ position: { x: 5, y: 10 } });
+        await expect(dialog).toBeHidden();
+        expect(await position()).toEqual(original);
+        await button("集市").tap();
+        await expect(page.getByLabel("索取" + RESOURCE_LABEL[want] + "数量")).toHaveValue("2");
+      }
       await button("向全桌报价").click();
       await expect(page.getByText("全桌暂不交换，可修改报价", { exact: true })).toBeVisible();
       await button("撤回报价").click();
+      if (mobile) await button("回合操作").tap();
       await button("结束回合").click();
+      if (mobile) await expect(page.getByRole("dialog", { name: "回合操作" })).toBeHidden();
       // Human discards may also be requested during another seat's roll.
       await expect(async () => {
         if (view?.you.actions.discard) {
@@ -134,9 +167,9 @@ for (const mobile of [false, true]) {
         expect(view?.turn).toBe(5);
         expect(view?.phase).toBe("roll");
       }).toPass({ timeout: 45000 });
-      await expect(pad).toBeEnabled();
+      await expect(mobile ? button("掷骰子") : pad).toBeEnabled();
       if (mobile) {
-        // Keep the turn banner and board in view with the dice tray below the dock.
+        // Quick roll works with the tray closed and keeps the board in place.
         await page.evaluate(() => window.scrollTo(0, 0));
         const boardScroll = await page.evaluate(() => scrollY);
         await button("掷骰子").tap();

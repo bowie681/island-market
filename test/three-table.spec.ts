@@ -62,8 +62,9 @@ test("a 3D seat builds on Twin Ridges and drag-rolls the same dice seen on three
     await expect(host.locator("[data-phase]")).toHaveAttribute("data-phase", "roll");
     await expect(host.locator(".island-board3d__mark--seat")).toHaveCount(16);
     await expect(host.locator(".island-dice")).toHaveAttribute("data-view", "3d");
+    await button(host, "骰盘").tap();
     const pad = button(host, "投骰");
-    await pad.scrollIntoViewIfNeeded();
+    await expect(pad).toBeInViewport({ ratio: 1 });
     const rect = (await pad.boundingBox())!;
     const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
     const cdp = await contexts[0].newCDPSession(host);
@@ -79,11 +80,13 @@ test("a 3D seat builds on Twin Ridges and drag-rolls the same dice seen on three
     const total = await host.getByTestId("roll-total").innerText();
     for (const page of pages.slice(1)) {
       await expect(page.locator(".island-dice")).toHaveAttribute("data-roll-id", rollId);
+      await button(page, "骰盘").tap();
       expect(await page.getByTestId("roll-total").innerText()).toBe(total);
     }
     await host.reload();
     await expect(host.locator(".island-dice")).toHaveAttribute("data-roll-id", rollId);
     await expect(host.locator(".island-dice")).toHaveAttribute("data-motion", "rest");
+    await button(host, "骰盘").tap();
     expect(await host.getByTestId("roll-total").innerText()).toBe(total);
   } finally {
     await Promise.all(contexts.map(context => context.close()));

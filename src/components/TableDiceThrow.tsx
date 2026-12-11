@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import type { Roll } from "../shared/model";
@@ -34,7 +35,7 @@ export function TableDiceThrow({ roll, syncKey, reducedMotion, panel }: {
     const dockTop = document.querySelector(".dock-actions")?.getClientRects().length
       ? document.querySelector(".table-dock")?.getBoundingClientRect().top : undefined;
     const bottom = dockTop && dockTop > 0 ? dockTop : window.innerHeight;
-    if (rect && Math.min(rect.bottom, bottom) - Math.max(rect.top, 0) >= rect.height * .8) return;
+    if (rect && rect.height > 0 && Math.min(rect.bottom, bottom) - Math.max(rect.top, 0) >= rect.height * .8) return;
     setPhase(reducedMotion ? "landed" : "rolling");
     const duration = reducedMotion ? 0 : DICE_ROLL_MS;
     const landing = window.setTimeout(() => setPhase("landed"), duration);
@@ -52,9 +53,9 @@ export function TableDiceThrow({ roll, syncKey, reducedMotion, panel }: {
 
   if (!phase || !roll) return null;
   const [left, right] = roll.dice;
-  return <div key={id} className="table-throw" data-phase-dice={phase} aria-hidden="true"
+  return createPortal(<div key={id} className="table-throw" data-phase-dice={phase} aria-hidden="true"
     style={{ "--throw-time": `${DICE_ROLL_MS}ms` } as CSSProperties}>
     <div className="throw-tray"><Die value={left} /><Die value={right} /></div>
     <span className="throw-result">{phase === "landed" ? `${left} + ${right} = ${left + right}` : "投骰中"}</span>
-  </div>;
+  </div>, document.body);
 }

@@ -243,7 +243,7 @@ function BuildActions({ view, locked, send, mode, choose }: Controls & { mode: B
   </div>;
 }
 
-export function PlayerActions({ view, locked, send, mode, choose }: Controls & { mode: BuildMode | null; choose: (mode: BuildMode | null) => void }) {
+export function PlayerActions({ view, locked, send, mode, choose, marketOpen }: Controls & { marketOpen: boolean; mode: BuildMode | null; choose: (mode: BuildMode | null) => void }) {
   const [bankOpen, setBankOpen] = useState(false);
   const { actions } = view.you;
   const trade = view.event?.kind === "trade" ? view.event : null;
@@ -273,7 +273,7 @@ export function PlayerActions({ view, locked, send, mode, choose }: Controls & {
       最近成交 · {trade.seatId === view.you.seatId ? "你" : <SeatName seat={view.seats[trade.seatId]} />}
       {" 与 "}{trade.targetSeatId === view.you.seatId ? "你" : <SeatName seat={view.seats[trade.targetSeatId]} />}
     </p>}
-    <TableMarket view={view} locked={locked} send={send} />
+    <TableMarket expanded={marketOpen} view={view} locked={locked} send={send} />
     <LegacyOffers view={view} locked={locked} send={send} />
     {regular && <section id="table-actions" className="private-panel turn-actions">
       <div className="section-heading"><h2>{actionHeading}</h2><button type="button" className="secondary"
@@ -286,7 +286,7 @@ export function PlayerActions({ view, locked, send, mode, choose }: Controls & {
       {partner && <p className="private-note">配对行动可与银行或港口交换。</p>}
       {bankOpen && <BankForm view={view} locked={locked || !actions.canBankTrade} send={send} />}
     </section>}
-    {actions.canSkipRoads && <section className="action-sheet" aria-label="免费铺路">
+    {actions.canSkipRoads && <section className="action-sheet free-roads" aria-label="免费铺路">
       <p>还有 {view.freeRoadsRemaining} 条免费道路可铺。</p>
       <button type="button" className="secondary" disabled={locked} onClick={() => send({ type: "skip-free-roads" })}>结束铺路</button>
     </section>}

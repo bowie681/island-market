@@ -119,15 +119,16 @@ body:has(.table-shell) {
   box-shadow: var(--table-shadow);
   gap: 0;
 }
-.table-controls > :is(.dice-panel, .private-panel, .action-sheet, .table-dock) {
+#table-sheet, .table-sheet-body { display: contents; }
+.table-controls > .table-dock, .table-sheet-body > :is(.dice-panel, .private-panel, .action-sheet) {
   border: 0;
   border-radius: 0;
   background: transparent;
 }
 .table-controls > :first-child { border-radius: var(--radius) var(--radius) 0 0; }
-.table-controls > :last-child { border-radius: 0 0 var(--radius) var(--radius); }
-.table-controls > :is(.private-panel, .action-sheet) { border-top: 1px solid var(--line); }
-.table-controls > p { margin: 6px 12px; }
+.table-sheet-body > :last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.table-sheet-body > :is(.private-panel, .action-sheet) { border-top: 1px solid var(--line); }
+.table-sheet-body > p { margin: 6px 12px; }
 .table-controls .island-dice { margin-inline: auto; max-width: 100%; }
 .table-controls .urgent-sheet { background: #ffedbe; }
 .table-controls .secondary { border-color: #98b3bf; }
@@ -219,6 +220,84 @@ body:has(.table-shell) {
   #table-roster .self-tag { grid-area: 2/3; justify-self: end; padding: 1px 2px; }
   #table-roster .score-seat:has(.self-tag) .score-counts { grid-column: 1/3; }
   #table-roster .resource-count b { font-size: 12px; }
+  .table-shell:not(.public-table) .table-controls { display: contents; }
+  .table-shell:not(.public-table) .table-grid { gap: 0; }
+  html:has(.table-scrim), body:has(.table-scrim) { overflow: hidden; overscroll-behavior: none; }
+  .table-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #031d30a3;
+    touch-action: none;
+  }
+  .table-dock ~ #table-sheet { display: none; }
+  .table-dock ~ #table-sheet[data-panel] {
+    position: fixed;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    inset: max(10px, env(safe-area-inset-top)) 0 calc(var(--table-dock-height, 112px) + 10px);
+    margin: auto;
+    width: min(440px, 100% - 24px);
+    height: fit-content;
+    max-height: calc(100dvh - var(--table-dock-height, 112px) - max(10px, env(safe-area-inset-top)) - 10px);
+    border: 1px solid #fff1bc;
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+    box-shadow: 0 4px 0 #b79860, 0 18px 50px #03162470;
+  }
+  .sheet-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font: 26px/1 sans-serif;
+    color: var(--accent);
+    padding: 0;
+    background: radial-gradient(circle, var(--mist) 15px, transparent 16px);
+    border: 0;
+    border-radius: 50%;
+  }
+  #table-sheet[data-panel] .table-sheet-body {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  /* Keep the dice and drafts mounted when another panel is on top. */
+  #table-sheet[data-panel="dice"] .table-sheet-body > :not(.dice-panel),
+  #table-sheet[data-panel="hand"] .table-sheet-body > :not(.private-hand, .development-cards),
+  #table-sheet[data-panel="market"] .table-sheet-body > :not(.table-market, .offers, p),
+  #table-sheet[data-panel="actions"] .table-sheet-body > :not(.turn-actions, .free-roads),
+  #table-sheet[data-panel="obligation"] .table-sheet-body > :not(.urgent-sheet),
+  #table-sheet[data-panel="roster"] .table-sheet-body > :not(.sheet-scores) { display: none; }
+  #table-sheet[data-panel] .table-sheet-body > :not(.development-cards) { border: none; }
+  #table-sheet[data-panel] :is(.dice-heading, .market-header, .sheet-scores > h2, .urgent-sheet > h2,
+    .free-roads > p, .table-sheet-body > p, .table-sheet-body > section > .section-heading) {
+    padding-right: 40px;
+    min-height: 32px;
+  }
+  #table-sheet[data-panel] .sheet-scores .scoreboard { grid-template-columns: 1fr; margin: 0; }
+  #table-sheet[data-panel] .market-form { gap: 8px; margin-top: 4px; }
+  #table-sheet[data-panel] .market-form > .market-form-actions {
+    position: sticky;
+    bottom: -1px;
+    background: var(--surface);
+    padding-top: 4px;
+  }
+  #table-sheet[data-panel] .table-sheet-body:has(.market-form) { scroll-padding-bottom: 54px; }
+  #table-sheet[data-panel] .market-header { cursor: default; }
+  #table-sheet[data-panel] .market-header > span::after { display: none; }
+  #table-sheet[data-panel] .trade-form { padding: 7px; }
+  .dock-actions button:is([aria-expanded=true], [aria-pressed=true]):not(.dock-primary) {
+    color: #ffdb82;
+    background: #1e5674;
+    box-shadow: inset 0 0 0 1px #8fc4dc55;
+  }
   .table-controls > .table-dock {
     position: fixed;
     inset: auto 0 0;
@@ -231,6 +310,7 @@ body:has(.table-shell) {
     box-shadow: 0 -3px 12px #04223640;
   }
   .table-dock .quote-summary { padding: 4px 8px; }
+
   .table-dock .quote-summary dl { margin-top: 1px; }
   .table-dock .quote-summary .market-term img { width: 17px; height: 17px; }
   .pocket-hand {
@@ -301,6 +381,8 @@ body:has(.table-shell) {
   #table-roster .score-counts { gap: 2px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #table-sheet[data-panel] { animation: sheet-in 150ms ease-out; }
+  @keyframes sheet-in { from { opacity: 0; translate: 0 8px; } }
   .pocket-resource b { animation: pocket-count 230ms ease-out; }
   @keyframes pocket-count { from { transform: scale(1.25); } }
 }
