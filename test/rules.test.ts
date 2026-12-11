@@ -199,6 +199,83 @@ test("offer revision prevents stale confirmation, simultaneous decisions settle 
   verifySupply(next);
 });
 
+test("broadcast offers collect private responses and settle only with the maker's selected partner", () => {
+  let state = opening();
+  state.phase = "action";
+  give(state, 0, { wood: 2 });
+  give(state, 1, { brick: 2 });
+  give(state, 2, { brick: 2 });
+  const draft = { type: "offer-trade", give: { wood: 1 }, want: { brick: 1 } } as const;
+  state = send(state, 0, draft);
+  const offer = state.marketOffer!;
+  for (const seat of SEATS) {
+    const view = projectView(state, seat, 1000);
+    assert(view.viewer === "player");
+    assert.deepEqual(view.you.marketOffer, offer);
+    assert.deepEqual(view.you.offers, []);
+  }
+  assert(!JSON.stringify(projectView(state, null, 1000)).includes(offer.id));
+  const terms = { offerId: offer.id, revision: offer.revision };
+  const accept = { type: "respond-trade", ...terms, response: "accept" } as const;
+  const confirm = { type: "confirm-trade", ...terms, partnerSeatId: 2 } as const;
+  const hands = state.seats.map(seat => seat.hand);
+  refuse(state, 0, accept, "trade-unavailable");
+  refuse(state, 1, { ...accept, response: "cancel" }, "trade-unavailable");
+  refuse(state, 0, confirm, "trade-unavailable");
+  state = send(send(state, 1, accept), 2, accept);
+  assert.deepEqual(state.seats.map(seat => seat.hand), hands);
+  const host = projectView(state, 0, 1000), second = projectView(state, 2, 1000), bystander = projectView(state, 3, 1000);
+  assert(host.viewer === "player" && second.viewer === "player" && bystander.viewer === "player");
+  assert.deepEqual(host.you.marketOffer?.responses, { 1: "accept", 2: "accept" });
+  assert.deepEqual(second.you.marketOffer?.responses, { 2: "accept" });
+  assert.deepEqual(bystander.you.marketOffer?.responses, {});
+  refuse(state, 1, confirm, "trade-unavailable");
+  state = send(state, 0, confirm);
+  assert.equal(state.marketOffer, undefined);
+  assert.deepEqual(state.seats[0].hand, { ...hands[0], wood: hands[0].wood - 1, brick: hands[0].brick + 1 });
+  assert.deepEqual(state.seats[1].hand, hands[1]);
+  assert.deepEqual(state.seats[2].hand, { ...hands[2], wood: hands[2].wood + 1, brick: hands[2].brick - 1 });
+  assert.deepEqual(state.event, { kind: "trade", seatId: 0, targetSeatId: 2 });
+  refuse(state, 0, { ...confirm, partnerSeatId: 1 }, "trade-unavailable");
+  verifySupply(state);
+});
+
+test("withdrawal, revised terms, expired turns and hand balances govern market consent", () => {
+  let state = lobby();
+  state.actor = state.primarySeatId = 0;
+  state.turn = 1;
+  state.phase = "action";
+  give(state, 0, { wood: 2 });
+  give(state, 1, { brick: 1 });
+  const draft = { type: "offer-trade", give: { wood: 1 }, want: { brick: 1 } } as const;
+  state = send(state, 0, draft);
+  const key = { offerId: state.marketOffer!.id, revision: 1 };
+  const accept = { type: "respond-trade", ...key, response: "accept" } as const;
+  const confirm = { type: "confirm-trade", ...key, partnerSeatId: 1 } as const;
+  refuse(state, 0, draft, "trade-unavailable");
+  refuse(state, 2, accept, "trade-unavailable");
+  state = send(send(state, 1, accept), 1, { ...accept, response: "decline" });
+  refuse(state, 0, confirm, "trade-unavailable");
+  state = send(state, 1, accept);
+  state = send(state, 0, { ...draft, give: { wood: 2 }, replace: key });
+  assert.equal(state.marketOffer?.revision, 2);
+  assert.deepEqual(state.marketOffer?.responses, {});
+  refuse(state, 0, confirm, "trade-unavailable");
+  refuse(state, 1, accept, "trade-unavailable");
+  refuse(state, 0, { ...confirm, revision: 2 }, "trade-unavailable");
+  state = send(state, 1, { ...accept, revision: 2 });
+  for (const [seat, resource] of [[0, "wood"], [1, "brick"]] as const) {
+    const short = structuredClone(state);
+    short.seats[seat].hand[resource] = 0;
+    refuse(short, 0, { ...confirm, revision: 2 }, "trade-unavailable");
+  }
+  const canceled = send(state, 0, { ...accept, revision: 2, response: "cancel" });
+  assert.equal(canceled.marketOffer, undefined);
+  const ended = send(state, 0, { type: "end-turn" });
+  assert.equal(ended.marketOffer, undefined);
+  refuse(ended, 0, { ...confirm, revision: 2 }, "stale-phase", state.phaseId);
+});
+
 test("port ratios use only the owned vertices, city replaces a settlement, and timers pause absolutely", () => {
   let state = opening();
   state = send(state, 0, { type: "pause" }, input([], 4_000));

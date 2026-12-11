@@ -36,8 +36,9 @@ export const actionSchema = z.discriminatedUnion("type", [
   tag("play-development").extend({ cardId: id, resources: z.array(resource).max(2).optional(), resource: resource.optional() }),
   tag("skip-free-roads"),
   tag("bank-trade").extend({ give: resource, want: resource }),
-  tag("offer-trade").extend({ targetSeatId: seatIdSchema, give: bundle, want: bundle, replace: offerKey.optional() }),
+  tag("offer-trade").extend({ targetSeatId: seatIdSchema.optional(), give: bundle, want: bundle, replace: offerKey.optional() }),
   tag("respond-trade").extend({ offerId: id, revision: version, response: z.enum(["accept", "decline", "cancel"]) }),
+  tag("confirm-trade").extend({ ...offerKey.shape, partnerSeatId: seatIdSchema }),
 ]);
 export type Action = z.infer<typeof actionSchema>;
 const numberCoveActionSchema = z.discriminatedUnion("type", [start, pause, resume, submitNumber]);

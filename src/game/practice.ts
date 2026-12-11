@@ -27,6 +27,11 @@ export function isPractice(state: GameSnapshot): state is Snapshot {
 export function nextComputerSeat(state: Snapshot): SeatId | null {
   if (!state.practice || state.pausedRemainingMs !== null || state.phase === "finished") return null;
   if (state.phase === "discard") return state.seats.find(({ id }) => id !== 0 && state.discards[id])?.id ?? null;
+  if (state.marketOffer) {
+    const market = state.marketOffer;
+    const next = state.seats.find(({ id }) => id !== 0 && id !== market.from && !market.responses[id]);
+    if (next) return next.id;
+  }
   const offer = state.offers.find(offer => offer.to !== 0 && offer.phaseId === state.phaseId);
   return offer?.to ?? (state.actor === 0 ? null : state.actor);
 }
@@ -34,7 +39,9 @@ export function nextComputerSeat(state: Snapshot): SeatId | null {
 export function practiceAction(view: PlayerView, denied = new Set<string>()): Action {
   const discard = view.you.actions.discard;
   if (discard) return { type: "discard", requestId: discard.id, cards: chooseDiscard(view) };
-  const offer = view.you.offers.find(offer => offer.to === view.you.seatId);
+  const market = view.you.marketOffer;
+  const offer = market && market.from !== view.you.seatId && !market.responses[view.you.seatId] ? market
+    : view.you.offers.find(offer => offer.to === view.you.seatId);
   if (offer) {
     const accept = canPay(view.you.hand, offer.want) && countCards(offer.give) >= countCards(offer.want);
     return { type: "respond-trade", offerId: offer.id, revision: offer.revision, response: accept ? "accept" : "decline" };

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import { ResourceImage, SeatName, TableMarket } from "./TableMarket";
 import {
-  canPay, COSTS, countCards, DEVELOPMENT_LABEL, emptyCounts, islandResourceLimit, RESOURCE_LABEL, RESOURCES, SEAT_STYLES,
+  canPay, COSTS, countCards, DEVELOPMENT_LABEL, emptyCounts, RESOURCE_LABEL, RESOURCES,
 } from "../shared/model";
-import type { Bundle, Counts, DevelopmentCard, DevelopmentKind, PlayerView, PublicSeat, Resource, SeatId, TradeOffer } from "../shared/model";
+import type { Bundle, Counts, DevelopmentCard, DevelopmentKind, PlayerView, Resource, SeatId } from "../shared/model";
 import type { Action } from "../shared/protocol";
 
 const ASSETS = "/assets/island/svg";
@@ -26,10 +26,6 @@ interface Controls {
   send: (action: Action) => void;
 }
 
-export function ResourceImage({ resource }: { resource: Resource }) {
-  return <img src={`${ASSETS}/resources/${resource}.svg`} alt="" aria-hidden="true" />;
-}
-
 export function BundleDisplay({ bundle }: { bundle: Bundle }) {
   const values = RESOURCES.filter((resource) => (bundle[resource] ?? 0) > 0);
   return <span className="bundle" aria-label={values.map((resource) => `${RESOURCE_LABEL[resource]} ${bundle[resource]}`).join("、")}>
@@ -42,7 +38,7 @@ export function BundleDisplay({ bundle }: { bundle: Bundle }) {
 export function PrivateHand({ view }: Pick<Controls, "view">) {
   const { hand, hiddenPoints, lastTheft } = view.you;
   const name = (id: SeatId) => view.seats.find((seat) => seat.id === id)?.name ?? "玩家";
-  return <section className="private-hand private-panel" aria-label="我的资源">
+  return <section id="table-hand" className="private-hand private-panel" aria-label="我的资源">
     <div className="section-heading">
       <h2>我的手牌</h2>
       <span>{countCards(hand)} 张资源{hiddenPoints > 0 && <strong className="hidden-score">暗分 +{hiddenPoints}</strong>}</span>
@@ -94,7 +90,7 @@ function DiscardForm({ view, locked, send }: Controls) {
   const request = view.you.actions.discard!;
   const [cards, setCards] = useState(emptyCounts);
   const total = countCards(cards);
-  return <section className="action-sheet urgent-sheet">
+  return <section id="table-obligation" className="action-sheet urgent-sheet">
     <div className="section-heading">
       <h2>选择弃牌</h2>
       <span data-testid="discard-count">已选 {total} / {request.count} 张</span>
@@ -145,47 +141,7 @@ function BankForm({ view, locked, send }: Controls) {
   </form>;
 }
 
-function TradeForm({ view, locked, send, offer }: Controls & { offer?: TradeOffer }) {
-  const [target, setTarget] = useState<SeatId | "">(offer?.to ?? "");
-  const [give, setGive] = useState<Counts>({ ...emptyCounts(), ...offer?.give });
-  const [want, setWant] = useState<Counts>({ ...emptyCounts(), ...offer?.want });
-  const limit = islandResourceLimit(view.rulesId);
-  const overlap = RESOURCES.some((resource) => give[resource] > 0 && want[resource] > 0);
-  const valid = target !== "" && countCards(give) > 0 && countCards(want) > 0 && canPay(view.you.hand, give) && !overlap;
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (locked || !valid) return;
-    send({
-      type: "offer-trade", targetSeatId: target, give, want,
-      ...(offer ? { replace: { offerId: offer.id, revision: offer.revision } } : {}),
-    });
-  }
-  return <form className="action-sheet trade-form" aria-label="玩家交易" onSubmit={submit}>
-    <h3>{offer ? "修改报价" : "向一位玩家报价"}</h3>
-    <label className="field">
-      <span>报价对象</span>
-      <select disabled={locked || Boolean(offer)} value={target}
-        onChange={(event) => setTarget(event.target.value === "" ? "" : Number(event.target.value) as SeatId)}>
-        <option value="">选择玩家</option>
-        {view.seats.filter(({ id }) => id !== view.you.seatId).map((seat) =>
-          <option key={seat.id} value={seat.id}>{SEAT_STYLES[seat.id].symbol} {seat.name}</option>)}
-      </select>
-    </label>
-    <div className="offer-editors">
-      <fieldset><legend>我给</legend><QuantityEditor prefix="给出" value={give} onChange={setGive} max={view.you.hand} locked={locked} /></fieldset>
-      <fieldset><legend>我想要</legend><QuantityEditor prefix="索取" value={want} onChange={setWant} max={limit} locked={locked} /></fieldset>
-    </div>
-    {overlap && <p className="private-note">同一种资源只能填在报价的一边。</p>}
-    <button type="submit" className="primary" disabled={locked || !valid}>{offer ? "保存报价" : "发送报价"}</button>
-  </form>;
-}
-
-function SeatName({ seat }: { seat: PublicSeat }) {
-  const style = SEAT_STYLES[seat.id];
-  return <span className="seat-name"><span style={{ color: style.color }} aria-hidden="true">{style.symbol}</span> {seat.name}</span>;
-}
-
-function Offers({ view, locked, send, revise }: Controls & { revise: (id: string) => void }) {
+function LegacyOffers({ view, locked, send }: Controls) {
   const offers = view.you.offers;
   if (!offers.length) return null;
   return <section className="private-panel offers" aria-label="定向报价">
@@ -203,10 +159,9 @@ function Offers({ view, locked, send, revise }: Controls & { revise: (id: string
         </dl>
         <div className="inline-actions">
           {mine ? <>
-            <button type="button" className="secondary" disabled={locked || !view.you.actions.canTrade} onClick={() => revise(offer.id)}>修改报价</button>
             <button type="button" className="secondary" disabled={locked} onClick={() => respond("cancel")}>撤回报价</button>
           </> : <>
-            <button type="button" className="primary" disabled={locked || !canPay(view.you.hand, offer.want)} onClick={() => respond("accept")}>接受报价</button>
+            <button type="button" className="primary" disabled={locked || !canPay(view.you.hand, offer.want)} onClick={() => respond("accept")}>确认成交</button>
             <button type="button" className="secondary" disabled={locked} onClick={() => respond("decline")}>拒绝报价</button>
           </>}
         </div>
@@ -289,19 +244,16 @@ function BuildActions({ view, locked, send, mode, choose }: Controls & { mode: B
 }
 
 export function PlayerActions({ view, locked, send, mode, choose }: Controls & { mode: BuildMode | null; choose: (mode: BuildMode | null) => void }) {
-  const [trade, setTrade] = useState<"bank" | "player" | null>(null);
-  const [revising, setRevising] = useState<string | null>(null);
+  const [bankOpen, setBankOpen] = useState(false);
   const { actions } = view.you;
-  const revisionOffer = view.you.offers.find(({ id }) => id === revising);
-  const [openedRevision, setOpenedRevision] = useState<number | null>(null);
-  const isRevising = revisionOffer && revisionOffer.revision === openedRevision;
+  const trade = view.event?.kind === "trade" ? view.event : null;
   const regular = view.phase === "action" && view.actor === view.you.seatId;
   const partner = view.turnRole === "partner";
   const actionHeading = view.seatCount === 4 ? "回合操作" : partner ? "配对行动" : "主行动";
   const endLabel = view.seatCount === 4 ? "结束回合" : partner ? "结束配对行动" : "结束主行动";
   return <>
     {actions.discard && <DiscardForm key={actions.discard.id} view={view} locked={locked} send={send} />}
-    {actions.victims.length > 0 && <section className="action-sheet urgent-sheet">
+    {actions.victims.length > 0 && <section id="table-obligation" className="action-sheet urgent-sheet">
       <h2>选择一位玩家抽牌</h2>
       <div className="inline-actions">
         {actions.victims.map((id) => {
@@ -315,25 +267,22 @@ export function PlayerActions({ view, locked, send, mode, choose }: Controls & {
     {view.you.tradeReply && <p role="status" className="private-note">
       {view.seats[view.you.tradeReply.seatId].name}{view.you.tradeReply.accepted ? "已接受报价" : "已拒绝报价"}
     </p>}
-    <Offers view={view} locked={locked} send={send} revise={(id) => {
-      setRevising(id);
-      setOpenedRevision(view.you.offers.find((offer) => offer.id === id)?.revision ?? null);
-      setTrade("player");
-    }} />
-    {regular && <section className="private-panel turn-actions">
+    {trade && trade.targetSeatId !== undefined && !view.you.marketOffer && <p className="market-receipt" role="status">
+      最近成交 · {trade.seatId === view.you.seatId ? "你" : <SeatName seat={view.seats[trade.seatId]} />}
+      {" 与 "}{trade.targetSeatId === view.you.seatId ? "你" : <SeatName seat={view.seats[trade.targetSeatId]} />}
+    </p>}
+    <TableMarket view={view} locked={locked} send={send} />
+    <LegacyOffers view={view} locked={locked} send={send} />
+    {regular && <section id="table-actions" className="private-panel turn-actions">
       <div className="section-heading"><h2>{actionHeading}</h2><button type="button" className="secondary"
         disabled={locked || !actions.canEnd} onClick={() => send({ type: "end-turn" })}>{endLabel}</button></div>
       <BuildActions view={view} locked={locked} send={send} mode={mode} choose={choose} />
       <div className="inline-actions trade-tabs">
-        <button type="button" className="secondary" aria-pressed={trade === "bank"} disabled={locked || !actions.canBankTrade}
-          onClick={() => { setTrade(trade === "bank" ? null : "bank"); setRevising(null); }}>银行交易</button>
-        <button type="button" className="secondary" aria-pressed={trade === "player"} disabled={locked || !actions.canTrade}
-          onClick={() => { setTrade(trade === "player" ? null : "player"); setRevising(null); }}>玩家交易</button>
+        <button type="button" className="secondary" aria-pressed={bankOpen} disabled={locked || !actions.canBankTrade}
+          onClick={() => setBankOpen(!bankOpen)}>银行交易</button>
       </div>
-      {partner && <p className="private-note">配对行动可与银行或港口交换。玩家报价由主行动者发起。</p>}
-      {trade === "bank" && <BankForm view={view} locked={locked || !actions.canBankTrade} send={send} />}
-      {trade === "player" && <TradeForm key={isRevising ? revisionOffer.id : "new"}
-        view={view} locked={locked || !actions.canTrade} send={send} offer={isRevising ? revisionOffer : undefined} />}
+      {partner && <p className="private-note">配对行动可与银行或港口交换。</p>}
+      {bankOpen && <BankForm view={view} locked={locked || !actions.canBankTrade} send={send} />}
     </section>}
     {actions.canSkipRoads && <section className="action-sheet" aria-label="免费铺路">
       <p>还有 {view.freeRoadsRemaining} 条免费道路可铺。</p>

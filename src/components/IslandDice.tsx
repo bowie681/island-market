@@ -244,11 +244,11 @@ export function IslandDice({ roll, canRoll, onRoll, onLanded, disabled = false, 
     setPreferFlat(value);
   }
   let caption = roll ? `${faces[0]} + ${faces[1]} = ${faces[0] + faces[1]}` : "尚未投骰";
-  if (canRoll && !disabled) caption = phone.enabled ? "摇动手机，停稳投骰" : "按住滑动，松手投骰";
+  if (canRoll && !disabled) caption = phone.enabled ? "摇动手机，停稳投骰" : "轻点骰盘，或滑动后松手";
   if (phone.shaking) caption = "停稳后投骰";
   if (pressed) caption = "松手投骰";
   if (waiting || playing) caption = "正在投骰…";
-  return <section className="island-dice" aria-label="骰盘" data-view={ready && useCanvas ? "3d" : "2d"}
+  return <form id="table-roll" onSubmit={event => { event.preventDefault(); submit(); }} className="island-dice" aria-label="骰盘" data-view={ready && useCanvas ? "3d" : "2d"}
       data-motion={playing ? "rolling" : "rest"} data-roll-id={currentId ?? ""}>
     <DiceHeading rolling={playing} total={roll && !playing ? faces[0] + faces[1] : undefined} />
     <button ref={pad} type="button" className="island-dice__pad" aria-label="投骰"
@@ -274,7 +274,7 @@ export function IslandDice({ roll, canRoll, onRoll, onLanded, disabled = false, 
         onClick={() => { if (!muted) sound.current?.unlock(); void phone.toggle(); }}>摇手机投骰</button>
       {phone.notice && <small role="status">{phone.notice}</small>}
     </div>}
-  </section>;
+  </form>;
 }
 
 export default IslandDice;

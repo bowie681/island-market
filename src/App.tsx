@@ -5,6 +5,7 @@ import { useRoom, useRoomCountdown } from "./client/useRoom";
 import type { ActiveRoom } from "./client/useRoom";
 import { BackgroundMusic } from "./components/BackgroundMusic";
 import { useTableFeedback } from "./components/useTableFeedback";
+import { TableDock } from "./components/TableDock";
 import { DicePanel } from "./components/DicePanel";
 import { IslandBoard, IslandSilhouette, MapPreview } from "./components/IslandBoard";
 import type { BoardChoices, PickKind } from "./components/IslandBoard";
@@ -97,6 +98,11 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
         <p>{game === "island"
           ? `一个人和三名电脑试玩，或约 4 至 8 人围桌。轮流投骰、交易与建造，先拿到 ${WINNING_SCORE} 分的玩家获胜。`
           : "4 至 8 人一起猜数。每人选一个数字，等全桌提交后一起揭晓。"}</p>
+        <div className="home-shortcuts">
+          {game === "island" && seatCount === 4 && <button type="button" className="primary" disabled={busy}
+            onClick={() => void create(true)}>单人试玩</button>}
+          <a href="#join-room">加入已有房间</a>
+        </div>
       </div>
       <figure className="home-visual">
         {game === "island" ? <>
@@ -143,11 +149,9 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
           </fieldset>}
           {game === "island" && <p className="map-description" aria-live="polite">{map.description}</p>}
           {error && <p className="error-message" role="alert">{error}</p>}
-          {game === "island" && seatCount === 4 && <button type="button" className="secondary home-create"
-            onClick={() => void create(true)} disabled={busy}>单人试玩</button>}
           <button type="submit" className="primary home-create" disabled={busy}>{busy ? "正在创建…" : "创建房间"}</button>
         </form>
-        <form className="home-join" onSubmit={join}>
+        <form id="join-room" className="home-join" onSubmit={join}>
           <label className="field"><span>已有房间</span>
             <input value={target} onChange={(event) => { setTarget(event.target.value); setJoinError(""); }}
               name="room" placeholder="房间号或邀请链接" required />
@@ -518,20 +522,24 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
     data-turn-role={view.turnRole}>
     <RoomMeta code={code} room={room} session={session} recoveryKey={recoveryKey} />
     <TurnBanner room={room} view={view} />
-    <Scoreboard view={view} gains={feedback.production?.gains} />
+    {!privateView && <Scoreboard view={view} gains={feedback.production?.gains} />}
     <div className="table-grid">
-      <section ref={boardRef} className="map-panel" aria-label="棋盘">
-        <div className="section-heading"><h2>{map.name}</h2><span>{map.tiles.length} 格 · {map.ports.length} 港</span></div>
-        {pickHint && <p className="map-instruction" role="status">{pickHint}</p>}
-        <IslandBoard map={map} buildings={view.buildings} roads={view.roads} robberTileId={view.robberTileId}
-          choices={choices} piece={feedback.piece} producing={feedback.production?.tiles} onPick={pick} />
-      </section>
+      <div className="table-board-column">
+        <section id="table-board" ref={boardRef} className="map-panel" aria-label="棋盘">
+          <div className="section-heading"><h2>{map.name}</h2><span>{map.tiles.length} 格 · {map.ports.length} 港</span></div>
+          {pickHint && <p className="map-instruction" role="status">{pickHint}</p>}
+          <IslandBoard map={map} buildings={view.buildings} roads={view.roads} robberTileId={view.robberTileId}
+            choices={choices} piece={feedback.piece} producing={feedback.production?.tiles} onPick={pick} />
+        </section>
+        {privateView && <div id="table-roster"><Scoreboard view={view} gains={feedback.production?.gains} /></div>}
+      </div>
       <aside className="table-controls" aria-label={privateView ? "我的操作" : "公共状态"}>
         <DicePanel roll={view.roll} canRoll={Boolean(actions?.canRoll)} disabled={locked}
           onLanded={feedback.onLanded} onRoll={() => room.sendAction({ type: "roll" })} syncKey={room.syncKey} reducedMotion={reduceMotion} />
         {privateView && <PlayerActions key={view.phaseId} view={privateView} locked={locked} send={room.sendAction} mode={mode} choose={choose} />}
       </aside>
     </div>
+    {privateView && <TableDock view={privateView} picking={Boolean(pickHint)} locked={locked} />}
   </main>;
 }
 

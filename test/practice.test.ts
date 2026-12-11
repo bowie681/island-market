@@ -80,6 +80,19 @@ test("only practice seats act, outstanding discards and offers wake a computer o
     state = reply.state;
     assert.equal(state.offers.length, 0);
   }
+  host({ type: "offer-trade", give: { wood: 1 }, want: { brick: 1 } });
+  const originalHands = state.seats.map(seat => seat.hand);
+  for (const bot of [1, 2, 3]) {
+    const reply = playComputer(state, input)!;
+    assert.equal(reply.seat, bot);
+    state = reply.state;
+  }
+  assert.deepEqual(state.marketOffer?.responses, { 1: "decline", 2: "accept", 3: "decline" });
+  assert.equal(nextComputerSeat(state), null);
+  assert.deepEqual(state.seats.map(seat => seat.hand), originalHands);
+  host({ type: "confirm-trade", offerId: state.marketOffer!.id, revision: 1, partnerSeatId: 2 });
+  assert.equal(state.marketOffer, undefined);
+  assert.equal(state.seats[2].hand.wood, originalHands[2].wood + 1);
   state.phase = "discard";
   state.discards = { 0: { id: "host", count: 1 }, 2: { id: "bot", count: 1 } };
   const discard = playComputer(state, input)!;

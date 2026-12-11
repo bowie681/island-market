@@ -1,0 +1,40 @@
+.home-shortcuts { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 16px; }
+.home-shortcuts button { background: #f6dba4; color: #243e38; padding-inline: 1.5rem; border-color: #fae8c2; }
+.home-shortcuts a { color: #fff8e8; padding-block: 12px; text-underline-offset: 4px; }
+.table-board-column { min-width: 0; }
+.table-shell > .turn-banner, .table-shell > .winner-banner { margin-bottom: 9px; }
+.table-shell:not(.public-table) #table-roster .scoreboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.table-dock { display: none; }
+.island-dice__pad:disabled { touch-action: pan-y; }
+
+@media (max-width: 760px) {
+  .home-shell { grid-template: "intro visual" auto "panel panel" auto / minmax(0, 1fr) clamp(85px, 26vw, 145px); gap: 16px 10px; margin-top: 17px; }
+  .home-copy h1 { font-size: clamp(30px, 8.1vw, 56px); }
+  .home-copy p { line-height: 1.5; }
+  .home-visual { border-radius: 12px; align-self: start; }
+  .home-visual .island-svg { aspect-ratio: .97; }
+  .home-visual figcaption { justify-content: center; font-size: 12px; padding: 5px; }
+  .home-visual figcaption span { display: none; }
+  .home-shortcuts { margin-top: 10px; gap: 5px 12px; }
+  .home-shortcuts .primary { padding-inline: 13px; }
+  .home-shortcuts a { font-size: 13px; }
+  .table-shell:not(.public-table) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .table-shell:not(.public-table) #table-roster .scoreboard { display: flex; overflow-x: auto; padding-block: 2px 4px; scroll-snap-type: x proximity; }
+  #table-roster .score-seat { flex: 1 0 120px; scroll-snap-align: start; }
+  html:has(.table-dock) { scroll-padding: 8px 0 calc(80px + env(safe-area-inset-bottom)); }
+  .table-dock {
+    position: fixed; inset: auto 0 0; z-index: 12; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(98px, 1.45fr);
+    align-items: stretch; gap: 3px; padding: 6px max(9px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
+    background: #173f42; color: #fff9e9; border-top: 1px solid #64928a; box-shadow: 0 -3px 14px #143c3626;
+  }
+  .table-dock button { min-height: 48px; border: 0; border-radius: 8px; background: transparent; color: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 650; }
+  .table-dock button:disabled { opacity: .54; }
+  .table-dock button[data-offer="true"] { color: #ffe2a3; }
+  .table-dock .dock-primary { align-self: center; min-height: 44px; background: #f5d7a1; color: #193937; font-size: 15px; font-weight: 800; }
+  .table-dock button:focus-visible { outline: 2px solid #f3ca79; outline-offset: 1px; }
+}
+
+/* Keep each seat's accessible active-player label inside the scrollable score strip. */
+#table-roster .score-seat { position: relative; }
+.home-shortcuts .primary:not(:disabled):hover { background: #ffe8bb; color: #193937; }

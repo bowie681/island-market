@@ -53,6 +53,8 @@ export function projectView(state: Snapshot, seatId: SeatId | null, now: number)
   if (seatId === null || !state.seats[seatId]) return { ...publicState, viewer: "public" };
   const seat = state.seats[seatId];
   const theft = state.lastTheft;
+  const market = state.marketOffer;
+  const ownResponse = market?.responses[seatId];
   return {
     ...publicState,
     viewer: "player",
@@ -66,6 +68,10 @@ export function projectView(state: Snapshot, seatId: SeatId | null, now: number)
       hiddenPoints: hiddenScore(state, seatId),
       offers: state.offers.filter(({ from, to }) => from === seatId || to === seatId)
         .map(({ id, revision, phaseId, from, to, give, want }) => ({ id, revision, phaseId, from, to, give: { ...give }, want: { ...want } })),
+      ...(market && { marketOffer: {
+        ...market, give: { ...market.give }, want: { ...market.want },
+        responses: market.from === seatId ? { ...market.responses } : ownResponse ? { [seatId]: ownResponse } : {},
+      } }),
       lastTheft: theft && (seatId === theft.from || seatId === theft.to)
         ? { id: theft.id, from: theft.from, to: theft.to, resource: theft.resource } : null,
       actions: availableActions(state, seatId),

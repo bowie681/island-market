@@ -39,19 +39,19 @@ function SimpleDice({ roll, canRoll, onRoll, disabled, syncKey, onLanded }: Dice
     previous.current = { id, syncKey };
     if (id && id !== prior.id && syncKey === prior.syncKey && !document.hidden) onLanded?.(id);
   }, [id, syncKey, onLanded]);
-  return <div className="simple-dice">
+  return <form id="table-roll" className="simple-dice" onSubmit={event => { event.preventDefault(); if (canRoll && !disabled) onRoll(); }}>
     <div aria-live="polite"><DiceHeading total={roll ? roll.dice[0] + roll.dice[1] : undefined} /></div>
     <div className="dice-faces" aria-label={roll ? `骰点 ${roll.dice[0]} 和 ${roll.dice[1]}` : "尚未投骰"}>
       {roll ? roll.dice.map((number, index) => <img key={index} alt={String(number)}
         src={`/assets/island/svg/board/dice_${number}.svg`} />) : <span>等待投骰</span>}
     </div>
-    {canRoll && <button className="primary" type="button" disabled={disabled} onClick={onRoll}>投骰</button>}
-  </div>;
+    {canRoll && <button className="primary" type="submit" disabled={disabled}>投骰</button>}
+  </form>;
 }
 
 export function DicePanel(props: DiceProps) {
   const fallback = <SimpleDice {...props} />;
-  return <section className="dice-panel" data-testid="dice-control" aria-label="骰子">
+  return <section id="table-dice" className="dice-panel" data-testid="dice-control" aria-label="骰子">
     {Dice ? <DiceBoundary fallback={fallback}><Suspense fallback={fallback}><Dice {...props} /></Suspense></DiceBoundary> : fallback}
   </section>;
 }

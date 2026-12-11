@@ -108,14 +108,19 @@ export interface DiscardRequest {
   id: string;
   count: number;
 }
-export interface TradeOffer {
+interface OfferTerms {
   id: string;
   revision: number;
   phaseId: number;
   from: SeatId;
-  to: SeatId;
   give: Bundle;
   want: Bundle;
+}
+export interface TradeOffer extends OfferTerms {
+  to: SeatId;
+}
+export interface MarketOffer extends OfferTerms {
+  responses: Partial<Record<SeatId, "accept" | "decline">>;
 }
 export interface Theft {
   id: string;
@@ -210,6 +215,7 @@ export interface PlayerView extends PublicState {
     development: DevelopmentCard[];
     hiddenPoints: number;
     offers: TradeOffer[];
+    marketOffer?: MarketOffer;
     lastTheft: Theft | null;
     actions: AvailableActions;
   };

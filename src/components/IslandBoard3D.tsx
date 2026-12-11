@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import type { CSSProperties, ReactNode, PointerEvent as ReactPointerEvent } from "react";
 import * as THREE from "three";
 import { SEAT_STYLES } from "../shared/model";
 import { disposeIslandModels, loadIslandAnchors, loadIslandModels } from "./IslandBoard3DModels";
@@ -14,6 +14,7 @@ export interface IslandBoard3DProps {
     tiles: readonly { id: string; q: number; r: number; terrain: string; number: number | null }[];
     ports: readonly { tileId: string; side: number; resource: string | null; ratio: number; vertexIds: readonly string[] }[];
   };
+  toolbar?: ReactNode;
   piece?: import("./useTableFeedback").PieceArrival;
   producing?: string[];
   buildings: Readonly<Record<string, { seat: number; kind: "settlement" | "city" }>>;
@@ -195,6 +196,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     }
 
     function cameraChanged() {
+      viewport.dataset.zoomed = String((runtime.current?.board.view.magnification ?? 1) > 1);
       draw();
       window.clearTimeout(detailTimer);
       detailTimer = window.setTimeout(() => {
@@ -371,11 +373,11 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
         {status === "loading" ? "正在摆放三维棋盘…" : "三维棋盘加载失败"}
       </p>}
     </div>
-    <div className="island-board3d__controls" role="group" aria-label="棋盘视角">
+    <div className="board-toolbar island-board3d__toolbar">{props.toolbar}<div className="island-board3d__controls map-zoom" role="group" aria-label="棋盘视角">
       <button type="button" aria-label="缩小棋盘" title="缩小棋盘" disabled={status !== "ready"} onClick={() => zoom(0.76)}>−</button>
-      <button type="button" aria-label="复位视角" title="复位视角" disabled={status !== "ready"} onClick={() => zoom()}>↺</button>
+      <button type="button" aria-label="复位视角" title="复位视角" disabled={status !== "ready"} onClick={() => zoom()}>全图</button>
       <button type="button" aria-label="放大棋盘" title="放大棋盘" disabled={status !== "ready"} onClick={() => zoom(1.32)}>+</button>
-    </div>
+    </div></div>
     {options.length > 1 && <div className="island-board3d__options" data-above={alternatives?.above} role="group" aria-label="选择落点"
       onPointerDownCapture={() => { menuPressed.current = true; }}
       onClickCapture={(event) => {

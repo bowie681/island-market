@@ -4,7 +4,7 @@ import {
 } from "../shared/model";
 import type {
   AvailableActions, Building, Bundle, Counts, DevelopmentCard, DevelopmentKind, DiscardRequest,
-  IslandMap, IslandRulesId, Phase, PublicEvent, Resource, Roll, SeatCount, SeatId, Theft, TradeOffer, TurnRole, Winner,
+  IslandMap, IslandRulesId, MarketOffer, Phase, PublicEvent, Resource, Roll, SeatCount, SeatId, Theft, TradeOffer, TurnRole, Winner,
 } from "../shared/model";
 import type { Action, Command, ErrorCode } from "../shared/protocol";
 import { islandRulesForSeats } from "./rule-config";
@@ -58,6 +58,7 @@ export interface Snapshot {
   roll: Roll | null;
   discards: Partial<Record<SeatId, DiscardRequest>>;
   offers: TradeOffer[];
+  marketOffer?: MarketOffer;
   returnPhase: "roll" | "action" | null;
   freeRoadsRemaining: number;
   awards: { longestRoad: SeatId | null; largestArmy: SeatId | null };
@@ -125,7 +126,10 @@ export function joinSnapshot(state: Snapshot, name: string): { state: Snapshot; 
 }
 
 function transition(state: Snapshot, phase: Phase, now: number) {
-  if (state.phase === "action") state.offers = [];
+  if (state.phase === "action") {
+    state.offers = [];
+    delete state.marketOffer;
+  }
   state.phase = phase;
   state.phaseId += 1;
   const { deadlines, partnerActionSeconds } = state.rules;
@@ -422,35 +426,64 @@ function playDevelopment(state: Snapshot, seat: SeatId, action: Extract<Action, 
 
 function proposeTrade(state: Snapshot, seat: SeatId, action: Extract<Action, { type: "offer-trade" }>, random: RuleInput["random"]): ErrorCode | null {
   const { targetSeatId, give, want, replace } = action;
-  if (targetSeatId === seat || !state.seats[targetSeatId] || countCards(give) === 0 || countCards(want) === 0
+  if (targetSeatId !== undefined && (targetSeatId === seat || !state.seats[targetSeatId])) return "trade-unavailable";
+  if (countCards(give) === 0 || countCards(want) === 0
     || RESOURCES.some((resource) => (give[resource] ?? 0) > 0 && (want[resource] ?? 0) > 0)
     || !canPay(state.seats[seat].hand, give)) return "trade-unavailable";
-  const current = state.offers.find((offer) => offer.from === seat && offer.to === targetSeatId);
+  const current = targetSeatId === undefined
+    ? state.marketOffer : state.offers.find((offer) => offer.from === seat && offer.to === targetSeatId);
   if (replace && (!current || current.id !== replace.offerId || current.revision !== replace.revision)) return "trade-unavailable";
   if (current && !replace) return "trade-unavailable";
-  const offer: TradeOffer = {
+  const terms = {
     id: current?.id ?? random.id(), revision: current ? current.revision + 1 : 1,
-    from: seat, to: targetSeatId, phaseId: state.phaseId, give, want,
+    from: seat, phaseId: state.phaseId, give, want,
   };
   delete state.tradeReply;
-  state.offers = [...state.offers.filter(({ id }) => id !== offer.id), offer];
+  if (targetSeatId === undefined) {
+    // Switching to the market replaces any private quotes left by an older browser.
+    state.offers = [];
+    state.marketOffer = { ...terms, responses: {} };
+  } else {
+    if (state.marketOffer) return "trade-unavailable";
+    state.offers = [...state.offers.filter(({ id }) => id !== terms.id), { ...terms, to: targetSeatId }];
+  }
   return null;
 }
 
+function settleTrade(state: Snapshot, offer: TradeOffer | MarketOffer, partnerSeatId: SeatId): ErrorCode | null {
+  const from = state.seats[offer.from].hand;
+  const to = state.seats[partnerSeatId].hand;
+  if (!canPay(from, offer.give) || !canPay(to, offer.want)) return "trade-unavailable";
+  changeHand(from, offer.give, -1);
+  changeHand(to, offer.give, 1);
+  changeHand(to, offer.want, -1);
+  changeHand(from, offer.want, 1);
+  state.event = { kind: "trade", seatId: offer.from, targetSeatId: partnerSeatId };
+  return null;
+}
+
+function matchesOffer(offer: MarketOffer | TradeOffer, key: { offerId: string; revision: number }, state: Snapshot) {
+  return offer.id === key.offerId && offer.revision === key.revision && offer.phaseId === state.phaseId && offer.from === state.actor;
+}
+
 function respondTrade(state: Snapshot, seat: SeatId, action: Extract<Action, { type: "respond-trade" }>): ErrorCode | null {
-  const offer = state.offers.find(({ id, revision, phaseId, from }) =>
-    id === action.offerId && revision === action.revision && phaseId === state.phaseId && from === state.actor,
-  );
+  const market = state.marketOffer;
+  if (market && matchesOffer(market, action, state)) {
+    if (action.response === "cancel") {
+      if (seat !== market.from) return "trade-unavailable";
+      delete state.marketOffer;
+    } else {
+      if (seat === market.from || market.responses[seat] === action.response) return "trade-unavailable";
+      if (action.response === "accept" && !canPay(state.seats[seat].hand, market.want)) return "trade-unavailable";
+      market.responses[seat] = action.response;
+    }
+    return null;
+  }
+  const offer = state.offers.find(offer => matchesOffer(offer, action, state));
   if (!offer || (action.response === "cancel" ? offer.from !== seat : offer.to !== seat)) return "trade-unavailable";
   if (action.response === "accept") {
-    const from = state.seats[offer.from].hand;
-    const to = state.seats[offer.to].hand;
-    if (!canPay(from, offer.give) || !canPay(to, offer.want)) return "trade-unavailable";
-    changeHand(from, offer.give, -1);
-    changeHand(to, offer.give, 1);
-    changeHand(to, offer.want, -1);
-    changeHand(from, offer.want, 1);
-    state.event = { kind: "trade", seatId: offer.from, targetSeatId: offer.to };
+    const error = settleTrade(state, offer, offer.to);
+    if (error) return error;
   }
   if (state.practice && action.response !== "cancel") {
     state.tradeReply = { from: offer.from, to: seat, phaseId: state.phaseId, accepted: action.response === "accept" };
@@ -629,6 +662,15 @@ function apply(state: Snapshot, seat: SeatId, action: Action, input: RuleInput):
       return active && state.turnRole === "primary" ? proposeTrade(state, seat, action, random) : "trade-unavailable";
     case "respond-trade":
       return state.phase === "action" && state.turnRole === "primary" ? respondTrade(state, seat, action) : "trade-unavailable";
+    case "confirm-trade": {
+      const offer = state.marketOffer;
+      if (!active || state.turnRole !== "primary" || !offer || !matchesOffer(offer, action, state)
+        || offer.responses[action.partnerSeatId] !== "accept") return "trade-unavailable";
+      const error = settleTrade(state, offer, action.partnerSeatId);
+      if (error) return error;
+      delete state.marketOffer;
+      break;
+    }
     case "end-turn":
       if (!active) return "not-allowed";
       if (state.turnRole === "primary" && state.secondarySeatId !== null) {

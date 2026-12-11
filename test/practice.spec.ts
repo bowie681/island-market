@@ -108,12 +108,16 @@ for (const mobile of [false, true]) {
       }
       const give = RESOURCES.find(resource => view!.you.hand[resource] > 0)!;
       const want = RESOURCES.find(resource => resource !== give)!;
-      await button("玩家交易").click();
-      await page.getByLabel("报价对象").selectOption("2");
-      await page.getByLabel("给出" + RESOURCE_LABEL[give] + "数量").fill("1");
-      await page.getByLabel("索取" + RESOURCE_LABEL[want] + "数量").fill("2");
-      await button("发送报价").click();
-      await expect(page.getByText("电脑·青松已拒绝报价", { exact: true })).toBeVisible();
+      if (mobile) {
+        await button("集市").tap();
+        await expect(page.locator("details#table-market")).toHaveJSProperty("open", true);
+      } else await page.locator("details#table-market summary").click();
+      await button("增加给出" + RESOURCE_LABEL[give]).click();
+      await button("增加索取" + RESOURCE_LABEL[want]).click();
+      await button("增加索取" + RESOURCE_LABEL[want]).click();
+      await button("向全桌报价").click();
+      await expect(page.getByText("全桌暂不交换，可修改报价", { exact: true })).toBeVisible();
+      await button("撤回报价").click();
       await button("结束回合").click();
       // Human discards may also be requested during another seat's roll.
       await expect(async () => {
@@ -131,6 +135,13 @@ for (const mobile of [false, true]) {
         expect(view?.phase).toBe("roll");
       }).toPass({ timeout: 45000 });
       await expect(pad).toBeEnabled();
+      if (mobile) {
+        await button("掷骰子").tap();
+        await expect.poll(() => view?.roll?.turn).toBe(5);
+        await expect(page.getByTestId("roll-total")).toHaveText(/^\d+点$/);
+        expect(rolls).toHaveLength(2);
+        expect(new Set(rolls.map(raw => JSON.parse(raw).id)).size).toBe(2);
+      }
       expect(context.pages()).toHaveLength(1);
       expect(errors).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(mobile ? 390 : 1280);

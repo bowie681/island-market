@@ -1,0 +1,76 @@
+.board-content .board-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.board-content .board-mode, .board-content .map-zoom {
+  border-color: transparent;
+  background: #eaf0e9;
+  padding: 1px;
+}
+.board-content .board-mode button, .board-content .map-zoom button {
+  min-width: 38px;
+  min-height: 44px;
+  padding-inline: 4px;
+  color: #214641;
+}
+.board-content .board-mode button[aria-pressed="true"] { color: white; background: #214f4d; }
+.board-content .map-zoom button { font-size: 19px; }
+.board-content .map-zoom button:nth-child(2) { font-size: 12px; }
+.board-content .map-zoom button:disabled { opacity: .50; }
+.board-content .board-list-toggle {
+  min-height: 44px;
+  margin-inline: auto;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #234a46;
+  font: 650 13px/1.15 system-ui, sans-serif;
+}
+.board-list-toggle b { font-variant-numeric: tabular-nums; }
+.board-list-toggle[aria-expanded="true"] { text-decoration: underline; }
+.board-content .map-zoom { margin-inline-start: auto; }
+.board-content .board-list-toggle + .map-zoom { margin-inline-start: 0; }
+.board-content .svg-board { overflow: visible; background: transparent; }
+.board-content .island-svg { overflow: hidden; border-radius: 9px; }
+.board-content .island-svg--zoomed:active { cursor: grabbing; }
+.nearby-pin circle { fill: #104a4d; stroke: #fff7db; stroke-width: .045; }
+.nearby-pin text { fill: white; font-weight: 800; font-size: .33px; }
+.nearby-choices {
+  position: absolute;
+  inset: auto 6px 54px;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 5px;
+  background: #fffaf0;
+  border: 1px solid #46625c;
+  border-radius: 9px;
+  box-shadow: 0 4px 12px #122a3280;
+}
+.nearby-choices[data-above="true"] { inset: 6px 6px auto; }
+.nearby-choices button {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 4px 8px; border: 0; border-radius: 4px;
+  background: #f0f2e9; color: #213b34; font-weight: 650;
+}
+.nearby-choices button b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #104a4d; color: white; }
+.nearby-choices button:last-child { justify-content: center; background: transparent; }
+
+.placed-site { fill: none; stroke: #fff4bc; stroke-width: .075; }
+@media (prefers-reduced-motion: no-preference) {
+  .placed-site { transform-box: fill-box; transform-origin: center; animation: mark-placement 480ms ease-out both; }
+  @keyframes mark-placement { from { transform: scale(.85); } to { opacity: .2; transform: scale(1.85); } }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .board-content .svg-board .island-svg, .board-content .island-board3d__stage {
+    height: clamp(230px, calc(100dvh - 110px), 390px);
+    aspect-ratio: auto;
+  }
+}

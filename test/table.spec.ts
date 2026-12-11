@@ -5,9 +5,10 @@ import { PNG } from "pngjs";
 import {
   countCards, DEVELOPMENT_LABEL, RESOURCES, RESOURCE_LABEL, SEAT_STYLES,
 } from "../src/shared/model";
-import type { PlayerView, SeatCount, SeatId, View } from "../src/shared/model";
+import type { PlayerView, Resource, SeatCount, SeatId, View } from "../src/shared/model";
 import type { Action, Command, Receipt, ServerMessage } from "../src/shared/protocol";
 import templates from "../island-maps.json" with { type: "json" };
+import { createTestTable, openTablePeers, openingAction, synchronized } from "../scripts/room-test-client.mjs";
 import { chooseAction, chooseDiscard, choosePartnerBankTrade } from "../src/game/strategy";
 
 const MAP = templates.maps[0];
@@ -72,7 +73,7 @@ class SeatBrowser {
       browser.onMessage((raw) => {
         const command = this.trackRequest(raw);
         if (this.dropNextRoll && command?.action.type === "roll") drop = command.id;
-        if (this.holdTradeResponse && command?.action.type === "respond-trade") {
+        if (this.holdTradeResponse && (command?.action.type === "respond-trade" || command?.action.type === "confirm-trade")) {
           const hold = this.holdTradeResponse;
           this.holdTradeResponse = null;
           hold(() => server.send(raw));
@@ -216,59 +217,152 @@ async function useUI(tab: SeatBrowser, action: Action) {
   });
 }
 
-async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrowser) {
-  for (const friend of tabs.slice(1)) {
-    const give = RESOURCES.find((resource) => host.player().you.hand[resource] > 0);
-    const want = RESOURCES.find((resource) => friend.player().you.hand[resource] > 0 && resource !== give);
-    if (!give || !want) continue;
-    const friendId = friend.player().you.seatId;
-    const offered = await assertSubmitted(host, "offer-trade", async () => {
-      await chooseMode(host, "玩家交易");
-      await host.page.getByLabel("报价对象").selectOption(String(friendId));
-      await host.page.getByLabel(`给出${RESOURCE_LABEL[give]}数量`).fill("1");
-      await host.page.getByLabel(`索取${RESOURCE_LABEL[want]}数量`).fill("1");
-      await host.button("发送报价").click();
-    });
-    await Promise.all(tabs.map((tab) => tab.waitVersion(offered.version)));
-    await table.waitVersion(offered.version);
-    expect(friend.player().you.offers).toHaveLength(1);
-    for (const other of tabs.filter((tab) => tab !== host && tab !== friend)) expect(other.player().you.offers).toEqual([]);
-    expect(Object.hasOwn(table.view!, "you")).toBe(false);
-    expect(JSON.stringify(table.view)).not.toContain(friend.player().you.offers[0].id);
-    const previous = host.player().you.hand[want];
-    const accepted = await assertSubmitted(friend, "respond-trade", () => friend.button("接受报价").click());
-    await host.waitVersion(accepted.version);
-    expect(host.player().you.hand[want]).toBe(previous + 1);
+async function openMarket(tab: SeatBrowser) {
+  const market = tab.page.locator("details#table-market");
+  if (await market.getAttribute("open") === null) await market.locator("summary").click();
+}
 
-    const reversed = await assertSubmitted(host, "offer-trade", async () => {
-      await host.page.getByLabel(`给出${RESOURCE_LABEL[give]}数量`).fill("0");
-      await host.page.getByLabel(`索取${RESOURCE_LABEL[want]}数量`).fill("0");
-      await host.page.getByLabel(`给出${RESOURCE_LABEL[want]}数量`).fill("1");
-      await host.page.getByLabel(`索取${RESOURCE_LABEL[give]}数量`).fill("1");
-      await host.button("发送报价").click();
+async function broadcast(tab: SeatBrowser, give: Resource, want: Resource, extraGive?: Resource) {
+  return assertSubmitted(tab, "offer-trade", async () => {
+    await openMarket(tab);
+    await tab.button(`增加给出${RESOURCE_LABEL[give]}`).click();
+    if (extraGive) await tab.button(`增加给出${RESOURCE_LABEL[extraGive]}`).click();
+    await tab.button(`增加索取${RESOURCE_LABEL[want]}`).click();
+    await tab.button("向全桌报价").click();
+  });
+}
+
+async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrowser) {
+  const others = tabs.filter(tab => tab !== host);
+  const all = [...tabs, table];
+  const sync = (version: number) => Promise.all(all.map(tab => tab.waitVersion(version)));
+  await sync(host.player().version);
+  const before = tabs.map(tab => tab.player().you.hand);
+  const names = host.player().seats.map(seat => seat.name);
+  const want = RESOURCES.find(resource => others.filter(tab => tab.player().you.hand[resource] > 0).length >= 2
+    && RESOURCES.some(give => give !== resource && host.player().you.hand[give] > 0))!;
+  expect(want, "Two opening seats can bid for the same offer").toBeDefined();
+  const give = RESOURCES.find(resource => resource !== want && host.player().you.hand[resource] > 0)!;
+  const [first, chosen] = others.filter(tab => tab.player().you.hand[want] > 0);
+  const chosenId = chosen.player().you.seatId;
+  const confirm = () => host.button(`确认与${names[chosenId]}成交`).click();
+
+  await test.step("broadcast on all phones, revise terms and confirm one of two willing seats", async () => {
+    const extraGive = RESOURCES.find(resource => resource !== want && resource !== give && host.player().you.hand[resource] > 0)!;
+    expect(extraGive).toBeDefined();
+    const offer = await broadcast(host, give, want, extraGive);
+    await sync(offer.version);
+    const listing = host.player().you.marketOffer!;
+    for (const tab of tabs) {
+      expect(tab.player().you.marketOffer).toEqual(listing);
+      await expect(tab.page.locator("#table-market")).toHaveAttribute("data-offer-id", listing.id);
+      expect(tab.player().you.offers).toEqual([]);
+    }
+    expect(table.view?.viewer).toBe("public");
+    expect(JSON.stringify(table.view)).not.toContain(listing.id);
+    const firstBid = await assertSubmitted(first, "respond-trade", () => first.button("我愿意交换").click());
+    await sync(firstBid.version);
+    expect(chosen.player().you.marketOffer?.responses).toEqual({});
+    await expect(first.page.getByText("已应约，等待对方确认成交", { exact: true })).toBeVisible();
+    await expect(host.button(`确认与${names[first.player().you.seatId]}成交`)).toBeVisible();
+
+    const revised = await assertSubmitted(host, "offer-trade", async () => {
+      await host.button("修改报价").click();
+      await expect(host.button("更新全桌报价")).toBeDisabled();
+      await host.button(`减少给出${RESOURCE_LABEL[extraGive]}`).click();
+      await host.button("更新全桌报价").click();
     });
-    await friend.waitVersion(reversed.version);
+    await sync(revised.version);
+    expect(first.player().you.marketOffer).toMatchObject({ id: listing.id, revision: listing.revision + 1, responses: {} });
+    await expect(host.page.locator(".market-partners button")).toHaveCount(0);
+    for (const tab of [first, chosen]) {
+      const accepted = await assertSubmitted(tab, "respond-trade", () => tab.button("我愿意交换").click());
+      await sync(accepted.version);
+      expect(tab.player().you.marketOffer?.responses).toEqual({ [tab.player().you.seatId]: "accept" });
+    }
+    await host.button("2 人应约").click();
+    await expect(host.page.locator(".market-partners button")).toHaveCount(2);
+    await host.page.screenshot({ path: test.info().outputPath("phone-market-bidders.png") });
+    expect(tabs.map(tab => tab.player().you.hand)).toEqual(before);
+
+    const settled = await assertSubmitted(host, "confirm-trade", confirm);
+    await sync(settled.version);
+    expect(tabs.every(tab => !tab.player().you.marketOffer)).toBe(true);
+    for (const tab of tabs) {
+      const seat = tab.player().you.seatId;
+      const delta = tab === host ? 1 : tab === chosen ? -1 : 0;
+      expect(tab.player().you.hand).toEqual({ ...before[seat], [want]: before[seat][want] + delta, [give]: before[seat][give] - delta });
+    }
+    await expect(chosen.page.locator(".market-receipt")).toContainText(names[0]);
+    await expect(first.page.locator(".market-receipt")).toContainText(names[chosenId]);
+    expect(table.view?.event).toMatchObject({ kind: "trade", seatId: 0, targetSeatId: chosenId });
+  });
+
+  await test.step("resolve simultaneous final confirmation and withdrawal exactly once", async () => {
+    const reversed = await broadcast(host, want, give);
+    await chosen.waitVersion(reversed.version);
+    const accepted = await assertSubmitted(chosen, "respond-trade", () => chosen.button("我愿意交换").click());
+    await host.waitVersion(accepted.version);
     const waiting: (() => void)[] = [];
     function releaseTogether(forward: () => void) {
       waiting.push(forward);
-      if (waiting.length === 2) waiting.forEach((send) => send());
+      if (waiting.length === 2) waiting.forEach(send => send());
     }
     host.holdTradeResponse = releaseTogether;
-    friend.holdTradeResponse = releaseTogether;
-    const [canceled, secondAccepted] = await Promise.all([
-      submit(host, "respond-trade", () => host.button("撤回报价").click()),
-      submit(friend, "respond-trade", () => friend.button("接受报价").click()),
+    chosen.holdTradeResponse = releaseTogether;
+    const [confirmed, withdrawn] = await Promise.all([
+      submit(host, "confirm-trade", confirm),
+      submit(chosen, "respond-trade", () => chosen.button("撤回应约").click()),
     ]);
-    const completed = [canceled, secondAccepted].filter(({ ok }) => ok);
+    const completed = [confirmed, withdrawn].filter(receipt => receipt.ok);
     expect(completed).toHaveLength(1);
-    expect(completed[0].version).toBe(reversed.version + 1);
-    expect([canceled, secondAccepted].find(({ ok }) => !ok)).toMatchObject({ error: "trade-unavailable" });
-    await host.waitVersion(completed[0].version);
-    expect(host.player().you.hand[want]).toBe(previous + (secondAccepted.ok ? 0 : 1));
-    return;
-  }
-  throw new Error("None of the four opening hands could negotiate a trade");
+    expect(completed[0].version).toBe(accepted.version + 1);
+    expect([confirmed, withdrawn].find(receipt => !receipt.ok)).toMatchObject({ error: "trade-unavailable" });
+    await sync(completed[0].version);
+    expect(host.player().you.hand[want]).toBe(before[0][want] + (confirmed.ok ? 0 : 1));
+    if (withdrawn.ok) {
+      const canceled = await assertSubmitted(host, "respond-trade", () => host.button("撤回报价").click());
+      await sync(canceled.version);
+    }
+  });
 }
+
+test("mobile market broadcasts to every seat and settles with the chosen bidder", async ({ browser, baseURL }) => {
+  const origin = baseURL!;
+  const room = await createTestTable(origin, { mapId: MAP.id }, 4);
+  const peers = await openTablePeers(room);
+  let version: number;
+  try {
+    const screen = peers.at(-1)!;
+    while (screen.view.phase !== "action") {
+      const turn = peers[screen.view.actor ?? 0];
+      const action = openingAction(turn.view, MAP) ?? chooseAction(turn.view, new Set());
+      const { receipt } = await turn.submit(action);
+      expect(receipt.ok, receipt.error).toBe(true);
+      await synchronized(peers, receipt.version);
+    }
+    version = screen.view.version;
+  } finally {
+    peers.forEach(peer => peer.close());
+  }
+
+  const tabs = await Promise.all([360, 390, 412, 430, 1120].map(width => openSeat(browser, origin, width)));
+  try {
+    await Promise.all(tabs.map(async (tab, i) => {
+      const member = room.members[i];
+      if (member) {
+        const [name, value] = member.cookie.split("=");
+        await tab.context.addCookies([{ name, value, url: origin, httpOnly: true, sameSite: "Lax", secure: origin.startsWith("https:") }]);
+      }
+      await tab.page.goto(`/room/${room.roomCode}${member ? "" : "/screen"}`);
+      await tab.waitVersion(version);
+    }));
+    await negotiate(tabs.slice(0, 4), tabs[4], tabs[0]);
+    for (const tab of tabs) expect(tab.appErrors).toEqual([]);
+  } finally {
+    await Promise.all(tabs.map(tab => tab.context.close()));
+  }
+});
 
 test("four mobile seats complete a real SVG game and recover a committed roll", async ({ browser, baseURL }) => {
   const tabs = await Promise.all([360, 390, 412, 430].map((width) => openSeat(browser, baseURL!, width)));
@@ -466,7 +560,7 @@ test("four mobile seats complete a real SVG game and recover a committed roll", 
       expect(tab.appErrors).toEqual([]);
     }
     expect(table.view!.seats.every(({ resourceCount }) => resourceCount >= 0)).toBe(true);
-    const forbiddenKeys = ["you", "deck", "bank", "offers", "discards", "lastTheft", "recoveryKey", "invite"];
+    const forbiddenKeys = ["you", "deck", "bank", "offers", "marketOffer", "discards", "lastTheft", "recoveryKey", "invite"];
     for (const key of forbiddenKeys) expect(Object.hasOwn(table.view!, key), key).toBe(false);
     for (const tab of tabs) expect(countCards(tab.player().you.hand)).toBe(tab.player().seats[tab.player().you.seatId].resourceCount);
 
@@ -545,7 +639,8 @@ async function pick3D(tab: SeatBrowser, kind: "vertex" | "edge", id: string) {
 
 async function checkQuote(tab: SeatBrowser, recipient: SeatBrowser, table: SeatBrowser, limit: number) {
   await recipient.waitVersion(tab.player().version);
-  await chooseMode(tab, "玩家交易");
+  await openMarket(tab);
+  await tab.button("增加索取木材").click();
   const wantWood = tab.page.getByRole("spinbutton", { name: "索取木材数量" });
   await expect(wantWood).toHaveAttribute("max", String(limit));
   await wantWood.fill(String(limit + 1));
@@ -556,21 +651,21 @@ async function checkQuote(tab: SeatBrowser, recipient: SeatBrowser, table: SeatB
   expect(give).toBeDefined();
   const want = RESOURCES.find((resource) => resource !== give && recipient.player().you.hand[resource] > 0)
     ?? RESOURCES.find((resource) => resource !== give)!;
-  const offered = await assertSubmitted(tab, "offer-trade", async () => {
-    await tab.page.getByLabel("报价对象").selectOption(String(recipient.player().you.seatId));
-    await tab.page.getByLabel(`给出${RESOURCE_LABEL[give]}数量`).fill("1");
-    await tab.page.getByLabel(`索取${RESOURCE_LABEL[want]}数量`).fill("1");
-    await tab.button("发送报价").click();
-  });
+  const offered = await broadcast(tab, give, want);
   await recipient.waitVersion(offered.version);
   await table.waitVersion(offered.version);
-  const [offer] = recipient.player().you.offers;
-  expect(offer).toMatchObject({ from: tab.player().you.seatId, to: recipient.player().you.seatId });
+  const offer = recipient.player().you.marketOffer!;
+  expect(offer).toMatchObject({ from: tab.player().you.seatId, give: { [give]: 1 }, want: { [want]: 1 } });
   expect(JSON.stringify(table.view)).not.toContain(offer.id);
   const canAccept = recipient.player().you.hand[want] > 0;
-  const response = await assertSubmitted(recipient, "respond-trade", () => recipient.button(canAccept ? "接受报价" : "拒绝报价").click());
+  if (!canAccept) await expect(recipient.button("我愿意交换")).toBeDisabled();
+  const response = await assertSubmitted(recipient, "respond-trade", () => recipient.button(canAccept ? "我愿意交换" : "暂不交换").click());
   await tab.waitVersion(response.version);
-  await table.waitVersion(response.version);
+  const target = recipient.player().you.seatId;
+  const finished = canAccept
+    ? await assertSubmitted(tab, "confirm-trade", () => tab.button(`确认与${recipient.player().seats[target].name}成交`).click())
+    : await assertSubmitted(tab, "respond-trade", () => tab.button("撤回报价").click());
+  await table.waitVersion(finished.version);
 }
 
 async function assertPartnerUI(tab: SeatBrowser, table: SeatBrowser, version: number) {
@@ -580,7 +675,7 @@ async function assertPartnerUI(tab: SeatBrowser, table: SeatBrowser, version: nu
   const dice = tab.page.getByTestId("dice-control");
   await expect(dice).toBeVisible();
   await expect(dice.getByRole("button", { name: "投骰", exact: true }).and(dice.locator("button:enabled"))).toHaveCount(0);
-  await expect(tab.button("玩家交易")).toBeDisabled();
+  await expect(tab.page.locator("#table-market")).toHaveCount(0);
   await expect(tab.button("银行交易")).toBeEnabled();
   await expect(tab.button("结束配对行动")).toBeEnabled();
   const partner = tab.player().you.seatId;
@@ -668,6 +763,10 @@ test.describe("paired tables", () => {
             const tab = tabs[actor];
             await expect(tab.page.locator('main[data-phase="setup-settlement"]')).toHaveAttribute("data-actor", String(actor));
             await expect(tab.page.getByText(`开局第 ${step < seatCount ? 1 : 2} 轮`, { exact: false })).toBeVisible();
+            if (step === seatCount - 1) {
+              await expect(tab.page.locator(".table-dock")).toHaveCSS("width", `${widths[actor]}px`);
+              expect(await tab.page.evaluate(() => document.documentElement.scrollWidth)).toBe(widths[actor]);
+            }
             expect(tab.player().you.actions.settlements).toContain(location.vertexId);
             const useModels = seatCount === 8 && step === 7;
             if (useModels) {
@@ -680,7 +779,7 @@ test.describe("paired tables", () => {
             await assertSubmitted(tab, "place-settlement", async () => {
               if (useModels) return pick3D(tab, "vertex", location.vertexId);
               if (seatCount === 8 && step === 8) {
-                await tab.page.getByText("从列表选位置", { exact: true }).click();
+                await tab.page.getByRole("button", { name: /从列表选位置/ }).click();
                 return tab.page.locator(".candidate-list").getByText(`路口 ${location.vertexId.slice(2)}`, { exact: true }).click();
               }
               return pick(tab, "vertex", location.vertexId).click();

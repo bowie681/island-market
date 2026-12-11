@@ -26,9 +26,11 @@
   border: 1px solid #392e26;
   border-radius: 10px;
   background: var(--island-board-background, #28564e);
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
 }
+
+.island-board3d__stage[data-zoomed="true"] { touch-action: none; }
 
 .island-board3d__canvas,
 .island-board3d__marks {
@@ -140,7 +142,7 @@
   color: #39291c;
   cursor: pointer;
   pointer-events: auto;
-  touch-action: none;
+  touch-action: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -285,3 +287,22 @@
   border-color: transparent;
   background: transparent;
 }
+
+.board-content .island-board3d__toolbar {
+  margin-top: 4px;
+  background: transparent;
+}
+.board-content .island-board3d__toolbar .board-list-toggle {
+  background: #fff3db;
+  color: #38281c;
+}
+.board-content .island-board3d__controls.map-zoom {
+  gap: 0; padding: 1px;
+}
+.board-content .island-board3d__controls.map-zoom button {
+  width: 38px; padding: 0; border: 0; background: transparent;
+}
+.island-board3d__target--vertex::after {
+  width: 11px; height: 11px; background: #174649; border-color: #fff4af;
+}
+.island-board3d__target--vertex[data-occupied="true"]::after { background: transparent; }

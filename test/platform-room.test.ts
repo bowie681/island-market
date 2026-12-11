@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { BuildOptions, BuildResult } from "esbuild";
 import type { Miniflare } from "miniflare";
+import type { Snapshot } from "../src/game/rules";
 import { mapsForSeats } from "../src/shared/maps";
 import type { NumberCoveView } from "../src/shared/numberCove";
 import type { ClientMessage, JoinedSession, PlatformAction, PlatformCommand, PlatformView, Receipt, ServerMessage } from "../src/shared/protocol";
@@ -269,6 +270,64 @@ test("8 real seats play three guessing rounds through recovery, hibernation, and
     }
   } finally {
     sockets.forEach((peer) => peer.close());
+  }
+});
+
+test("concurrent market replies survive reconnect and a retried confirmation settles once", { timeout: 30_000 }, async () => {
+  const host = await joined(await post("/api/rooms", { name: "房主", mapId: mapsForSeats(4)[0].id }));
+  const members = [host];
+  for (let i = 1; i < 4; i++) {
+    members.push(await joined(await post(path(host.roomCode, "join"), { name: `玩家 ${i}`, invite: host.invite })));
+  }
+  const store = await storage(host.roomCode);
+  const [row] = await store.query<{ snapshot: string }>("SELECT snapshot FROM room");
+  const saved: Snapshot = JSON.parse(row.snapshot);
+  Object.assign(saved, { actor: 0, primarySeatId: 0, turn: 1, phase: "action" });
+  saved.seats[0].hand.wood = saved.seats[1].hand.brick = saved.seats[2].hand.brick = 1;
+  saved.bank.wood -= 1;
+  saved.bank.brick -= 2;
+  await store.query("UPDATE room SET snapshot = ?", JSON.stringify(saved));
+
+  function attach(member: Seated, pendingIds: string[] = []) {
+    return new Peer(host.roomCode, { gameId: host.gameId, tabId: `market-${member.seatId}`, pendingIds }, member.cookie);
+  }
+  const players = members.map(member => attach(member));
+  try {
+    const [maker] = await Promise.all(players.map(player => player.sync()));
+    const offered = await players[0].command(action(maker.view, { type: "offer-trade", give: { wood: 1 }, want: { brick: 1 } }));
+    assert(offered.ok);
+    const view = await players[1].at(offered.version);
+    assert(view.gameKind === "island" && view.viewer === "player" && view.you.marketOffer);
+    const { id: offerId, revision } = view.you.marketOffer;
+    const replies = await Promise.all([1, 2].map(i => players[i].command(action(view, { type: "respond-trade", offerId, revision, response: "accept" }))));
+    assert(replies.every(reply => reply.ok));
+    const version = Math.max(...replies.map(reply => reply.version));
+    const waiting = await players[0].at(version);
+    assert(waiting.gameKind === "island" && waiting.viewer === "player");
+    assert.deepEqual(waiting.you.marketOffer?.responses, { 1: "accept", 2: "accept" });
+    assert.equal(waiting.you.hand.wood, 1);
+
+    players[0].close();
+    players[0] = attach(host);
+    const resumed = await players[0].sync();
+    assert(resumed.view.gameKind === "island" && resumed.view.viewer === "player");
+    assert.deepEqual(resumed.view.you.marketOffer, waiting.you.marketOffer);
+    const confirm = action(waiting, { type: "confirm-trade", offerId, revision, partnerSeatId: 2 });
+    players[0].send(confirm);
+    await players[2].at(version + 1);
+    players[0].close();
+    players[0] = attach(host, [confirm.id]);
+    const restored = await players[0].sync();
+    assert.deepEqual(restored.receipts, [{ id: confirm.id, ok: true, version: version + 1 }]);
+    assert.deepEqual(await players[0].command(confirm), restored.receipts[0]);
+    const other = await players[0].command(action(waiting, { type: "confirm-trade", offerId, revision, partnerSeatId: 1 }));
+    assert(!other.ok && other.error === "trade-unavailable");
+    const [result] = await store.query<{ snapshot: string }>("SELECT snapshot FROM room");
+    const final: Snapshot = JSON.parse(result.snapshot);
+    assert.deepEqual(final.seats.map(({ hand }) => [hand.wood, hand.brick]), [[0, 1], [0, 1], [1, 0], [0, 0]]);
+    assert.equal(final.marketOffer, undefined);
+  } finally {
+    players.forEach(player => player.close());
   }
 });
 

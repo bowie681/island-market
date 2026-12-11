@@ -19,7 +19,7 @@ Scan a QR code to join from your phone, keep your hand private, and put the shar
 2. Ask each player to scan the room's QR code and take a seat on their phone. Select **开始游戏** (Start game) when every seat is filled.
 3. For a TV or tablet, choose **打开公共屏** (Open public screen) from the room menu. Players use their own phones to act.
 
-The hosted demo uses Simplified Chinese. The game picker may show **海岛集市** for Island Market and **海岛猜数** for Number Cove.
+For solo play, select **单人试玩** (Solo practice) on the home screen. Three computer players join you immediately. The hosted demo uses Simplified Chinese.
 
 ## Quick start
 
@@ -43,7 +43,9 @@ Open [http://127.0.0.1:8787](http://127.0.0.1:8787). For solo practice, choose I
 | **Island Market** | Place villages and roads, roll for resources, trade, and build toward 10 points. Four-player rooms use 19 tiles, 5–6 use 30, and 7–8 use 37. Each group has eight maps. |
 | **Number Cove** | Secretly pick an integer from 0 to 10. The closest guesses to the group average each earn a point. Highest score after three rounds wins, with ties allowed. |
 
-Island Market starts in 2D. Select **3D** to switch views. Players at one table can use either view. To browse the maps, open `island-map-atlas.html` directly in a browser after cloning.
+On your turn, open **集市** (Market), choose what you give and what you want, and send the offer to the table. Several players can accept. Choose one and confirm to exchange cards. Changing the offer clears the previous responses.
+
+On phones, the bottom bar takes you to the board, hand or market. Its last button follows the current phase, including rolling the dice and choosing where to build. Island Market starts in 2D. Select **3D** to switch views. Players at one table can use either view. To browse the maps, open `island-map-atlas.html` directly in a browser after cloning.
 
 Reopening the same room in the same browser restores your seat. Save a one-time recovery code from the room menu before switching devices or clearing site data.
 

@@ -6,7 +6,8 @@ import { geometry, PLAYABLE_MAPS } from "../../src/shared/maps";
 import type { Building, SeatId } from "../../src/shared/model";
 import "../../src/styles.css";
 
-const map = PLAYABLE_MAPS[0];
+const mapId = new URLSearchParams(location.search).get("map");
+const map = PLAYABLE_MAPS.find(candidate => candidate.id === mapId) ?? PLAYABLE_MAPS[0];
 const board = geometry(map);
 const buildings: Record<string, Building> = {
   "v:-1,-1": { seat: 0, kind: "settlement" }, "v:2,2": { seat: 1, kind: "city" },
