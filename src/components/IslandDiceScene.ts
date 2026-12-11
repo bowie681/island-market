@@ -3,12 +3,13 @@ import {
   Material, Mesh, Object3D, OrthographicCamera, Scene, SRGBColorSpace, Texture, WebGLRenderer,
 } from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { DICE_ROLL_MS, FINAL_TAP_MS, FIRST_LANDING_MS, SECOND_LANDING_MS } from "./IslandDiceTiming";
 
 export type DiceFaces = [number, number];
 export interface DiceScene {
   settle: (faces: DiceFaces) => void;
   play: (faces: DiceFaces) => void;
-  lift: (amount: number, drift: number) => void;
+  lift: (amount: number, x: number, y: number) => void;
   dispose: () => void;
 }
 
@@ -108,10 +109,10 @@ export async function createDiceScene(
     renderer.setSize(width, height, false);
     render();
   }
-  function lift(amount: number, drift: number) {
+  function lift(amount: number, x: number, y: number) {
     for (const [i, d] of dice.entries()) {
-      d.liftGroup.position.set(drift * .085, amount * (.115 + i * .025), 0);
-      d.liftGroup.rotation.set(-amount * .09, drift * .18, amount * (i ? -.09 : .09));
+      d.liftGroup.position.set(x * .33, amount * (.115 + i * .025), y * .22);
+      d.liftGroup.rotation.set(y * .55 - amount * .09, x * .5, amount * (i ? -.12 : .12));
     }
     render();
   }
@@ -128,23 +129,33 @@ export async function createDiceScene(
       return action;
     });
   }
-  function pose(actions: AnimationAction[], seconds: number) {
+  function pose(actions: AnimationAction[], progress: number[]) {
     for (const [i, action] of actions.entries()) {
-      action.time = Math.min(seconds, action.getClip().duration);
+      action.time = progress[i] * action.getClip().duration;
       dice[i].mixer.update(0);
     }
     render();
   }
-  function settle(faces: DiceFaces) { pose(select(faces), Infinity); }
+  function settle(faces: DiceFaces) { pose(select(faces), [1, 1]); }
   function play(faces: DiceFaces) {
     const actions = select(faces);
-    const duration = Math.max(...actions.map(action => action.getClip().duration));
     const start = performance.now();
     function update(now: number) {
       if (disposed) return;
-      const seconds = Math.max(0, (now - start) / 1000);
-      pose(actions, seconds);
-      frame = seconds < duration && !document.hidden ? requestAnimationFrame(update) : 0;
+      const elapsed = Math.max(0, now - start);
+      const progress = dice.map(({ liftGroup }, i) => {
+        const landing = i === 0 ? FIRST_LANDING_MS : SECOND_LANDING_MS;
+        const across = Math.min(elapsed / landing, 1);
+        const rebound = Math.max(0, Math.min((elapsed - landing) / (FINAL_TAP_MS - landing), 1));
+        const spin = Math.min(elapsed / (DICE_ROLL_MS - i * 27), 1);
+        const side = i === 0 ? -1 : 1;
+        const height = .22 * Math.sin(Math.PI * across) + .083 * Math.sin(Math.PI * rebound);
+        liftGroup.position.set(side * (.31 * (1 - across) - .07 * Math.sin(Math.PI * rebound)), height, -.26 * (1 - across));
+        liftGroup.rotation.set(0, side * .42 * Math.sin(Math.PI * spin), side * .17 * Math.sin(Math.PI * across));
+        return spin;
+      });
+      pose(actions, progress);
+      frame = elapsed < DICE_ROLL_MS && !document.hidden ? requestAnimationFrame(update) : 0;
     }
     update(start);
   }

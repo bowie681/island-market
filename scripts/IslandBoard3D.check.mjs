@@ -116,6 +116,14 @@ try {
     return east.x - west.x;
   };
   const initialSpacing = await spacing();
+  const baseCanvas = await page.locator(canvas).boundingBox();
+  async function verifyAlignment() {
+    const movedCanvas = await page.locator(canvas).boundingBox();
+    const token = await center(page.locator(mark("number:t:0,0")));
+    const ratio = movedCanvas.width / baseCanvas.width;
+    assert(Math.abs(token.x - (movedCanvas.x + (west.x - baseCanvas.x) * ratio)) < 1.5);
+    assert(Math.abs(token.y - (movedCanvas.y + (west.y - baseCanvas.y) * ratio)) < 1.5);
+  }
   await touches.send("Input.dispatchTouchEvent", {
     type: "touchStart", touchPoints: [{ id: 1, x: pivot.x - 22, y: pivot.y }, { id: 2, x: pivot.x + 22, y: pivot.y }],
   });
@@ -124,6 +132,7 @@ try {
   });
   await touches.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await frames(page);
+  await verifyAlignment();
   assert(await spacing() > initialSpacing * 1.5, "pinching must zoom the board");
   const initialCenter = await center(page.locator(mark("number:t:0,0")));
   await touches.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pivot.x, y: pivot.y }] });
@@ -131,12 +140,24 @@ try {
   await touches.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await frames(page);
   const moved = await center(page.locator(mark("number:t:0,0")));
+  await verifyAlignment();
   assert(moved.x - initialCenter.x > 20 && moved.y - initialCenter.y > 10, "drag must pan the zoomed board");
   assert.equal(await page.evaluate(() => window.picks.length), countBeforeGestures);
   await page.getByRole("button", { name: "复位视角" }).tap();
   await frames(page);
   assert(Math.abs(await spacing() - initialSpacing) < 1);
 
+  // Panning/zooming a stationary orthographic scene should use the compositor between gestures.
+  const draws = await page.locator(stage).evaluate(async element => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const before = window.boardDraws;
+    for (let frame = 0; frame < 12; frame++) {
+      element.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, ctrlKey: true, deltaY: frame % 2 ? 2 : -2 }));
+      await new Promise(requestAnimationFrame);
+    }
+    return window.boardDraws - before;
+  });
+  assert.equal(draws, 0, "camera motion must not redraw scene geometry on every frame");
   const traveler = page.locator(mark("traveler"));
   const terrains = new Map(map.tiles.map((tile) => [tile.terrain, tile.id]));
   const seen = new Set();

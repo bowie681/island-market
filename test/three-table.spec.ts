@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import templates from "../island-maps.json" with { type: "json" };
 
-test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+test.use({ launchOptions: {
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+} });
 
 test("a 3D seat builds on Twin Ridges and drag-rolls the same dice seen on three SVG seats", async ({ browser, baseURL }) => {
   const map = templates.maps.find(candidate => candidate.name === "双岭隘口")!;
@@ -70,6 +73,7 @@ test("a 3D seat builds on Twin Ridges and drag-rolls the same dice seen on three
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     const dice = host.locator(".island-dice");
     await expect(dice).not.toHaveAttribute("data-roll-id", "");
+    await expect(host.getByTestId("roll-total")).toHaveText("滚动中");
     const rollId = (await dice.getAttribute("data-roll-id"))!;
     await expect(dice).toHaveAttribute("data-motion", "rest");
     const total = await host.getByTestId("roll-total").innerText();

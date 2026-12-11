@@ -100,6 +100,14 @@ export class IslandBoardView {
   }
 
   get scale() { return this.baseScale * this.zoom; }
+  get magnification() { return this.zoom; }
+
+  // With a fixed orthographic viewing angle, camera pan and zoom are a 2D affine transform.
+  get canvasTransform() {
+    const x = (1 - this.zoom) * this.width / 2 - this.pan.x * this.scale;
+    const y = (1 - this.zoom) * this.height / 2 + this.pan.y * this.scale;
+    return `translate3d(${x}px, ${y}px, 0) scale(${this.zoom})`;
+  }
 
   resize(width: number, height: number) {
     this.width = width;
@@ -357,7 +365,20 @@ export function createIslandBoardScene(map: IslandBoard3DProps["map"], models: I
   sun.shadow.intensity = 0.7;
   scene.add(new THREE.HemisphereLight("#fff5df", "#416759", 1.12), sun, sun.target);
 
-  function setState({ buildings, roads: ownedRoads, robberTileId, choices, onPick }: IslandBoard3DProps): BoardDisplay {
+  let arrival: { batch: ModelInstances; index: number; placement: Placement; started: number; road: boolean } | undefined;
+  function animatePiece(now: number) {
+    if (!arrival) return false;
+    const { batch, index, placement, started, road } = arrival;
+    const remaining = 1 - Math.min(1, Math.max(0, (now - started) / 400));
+    const ease = remaining * remaining;
+    batch.setOne(index, placement, road ? 1 - ease : 1, road ? 0 : .46 * ease, road ? -.4 * ease : 0);
+    if (!remaining) arrival = undefined;
+    return remaining > 0;
+  }
+
+  function setState({ buildings, roads: ownedRoads, robberTileId, choices, onPick, piece }: IslandBoard3DProps): BoardDisplay {
+    arrival = undefined;
+    const arrivingId = piece && !matchMedia("(prefers-reduced-motion: reduce)").matches ? piece.id : undefined;
     const marks = [...staticMarks];
     const villagePlacements: Placement[] = [];
     const cityPlacements: Placement[] = [];
@@ -368,6 +389,8 @@ export function createIslandBoardScene(map: IslandBoard3DProps["map"], models: I
       const scale = 1.16;
       const list = kind === "settlement" ? villagePlacements : cityPlacements;
       list.push({ point: junction.point, color: SEAT_COLORS[seat], scale });
+      if (id === arrivingId && piece) arrival = { batch: kind === "settlement" ? villages : cities,
+        index: list.length - 1, placement: list[list.length - 1], started: piece.started, road: false };
       const badge = positionAbove(junction.point.clone().addScaledVector(seatAnchors[kind], scale), 0.065);
       marks.push({ key: `seat:${id}`, point: badge, kind: "seat", seat, piece: "building",
         label: `第 ${seat + 1} 席的${kind === "settlement" ? "村庄" : "城市"}` });
@@ -378,6 +401,8 @@ export function createIslandBoardScene(map: IslandBoard3DProps["map"], models: I
       const [a, b] = edge.ends.map((end) => vertices.get(end)!.point);
       const angle = -Math.atan2(b.z - a.z, b.x - a.x);
       roadPlacements.push({ point: edge.point, color: SEAT_COLORS[seat], angle });
+      if (id === arrivingId && piece) arrival = { batch: roads, index: roadPlacements.length - 1,
+        placement: roadPlacements[roadPlacements.length - 1], started: piece.started, road: true };
       marks.push({ key: `seat:${id}`, point: positionAbove(edge.point, 0.088), kind: "seat", seat, piece: "road", label: `第 ${seat + 1} 席的道路` });
     }
     villages.set(villagePlacements);
@@ -439,7 +464,7 @@ export function createIslandBoardScene(map: IslandBoard3DProps["map"], models: I
     scene.clear();
   }
 
-  return { scene, view: new IslandBoardView(fit), setState, dispose };
+  return { scene, view: new IslandBoardView(fit), fullView: new IslandBoardView(fit), setState, animatePiece, dispose };
 }
 
 export type IslandBoardScene = ReturnType<typeof createIslandBoardScene>;

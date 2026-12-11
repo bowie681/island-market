@@ -2,7 +2,7 @@ import type { SeatCount, SeatId } from "../shared/model";
 import type { ErrorCode, GameKind, PlatformCommand, PlatformView } from "../shared/protocol";
 
 export type RoomSetup = { seatCount: SeatCount } & (
-  | { gameKind: "island"; mapId: string }
+  | { gameKind: "island"; mapId: string; practice?: boolean }
   | { gameKind: "number-cove" }
 );
 
@@ -12,6 +12,7 @@ export interface RuleInput {
 }
 
 export interface GameSnapshot {
+  practice?: true;
   gameKind: GameKind;
   gameId: string;
   version: number;

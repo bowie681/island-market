@@ -1,4 +1,5 @@
-import { Component, lazy, Suspense } from "react";
+import { DiceHeading } from "./DiceHeading";
+import { Component, lazy, Suspense, useEffect, useRef } from "react";
 import type { ComponentType, ReactNode } from "react";
 import type { Roll } from "../shared/model";
 
@@ -9,6 +10,7 @@ interface DiceProps {
   reducedMotion?: boolean;
   disabled?: boolean;
   syncKey: number;
+  onLanded?: (id: string) => void;
 }
 interface DiceModule {
   default?: ComponentType<DiceProps>;
@@ -29,8 +31,16 @@ class DiceBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function SimpleDice({ roll, canRoll, onRoll, disabled }: DiceProps) {
+function SimpleDice({ roll, canRoll, onRoll, disabled, syncKey, onLanded }: DiceProps) {
+  const id = roll?.id;
+  const previous = useRef({ id, syncKey });
+  useEffect(() => {
+    const prior = previous.current;
+    previous.current = { id, syncKey };
+    if (id && id !== prior.id && syncKey === prior.syncKey && !document.hidden) onLanded?.(id);
+  }, [id, syncKey, onLanded]);
   return <div className="simple-dice">
+    <div aria-live="polite"><DiceHeading total={roll ? roll.dice[0] + roll.dice[1] : undefined} /></div>
     <div className="dice-faces" aria-label={roll ? `骰点 ${roll.dice[0]} 和 ${roll.dice[1]}` : "尚未投骰"}>
       {roll ? roll.dice.map((number, index) => <img key={index} alt={String(number)}
         src={`/assets/island/svg/board/dice_${number}.svg`} />) : <span>等待投骰</span>}
@@ -42,12 +52,6 @@ function SimpleDice({ roll, canRoll, onRoll, disabled }: DiceProps) {
 export function DicePanel(props: DiceProps) {
   const fallback = <SimpleDice {...props} />;
   return <section className="dice-panel" data-testid="dice-control" aria-label="骰子">
-    <div className="dice-heading">
-      <h2>骰子</h2>
-      <div data-testid="roll-total" className="dice-total" aria-live="polite">
-        {props.roll ? <><strong>{props.roll.dice[0] + props.roll.dice[1]}</strong><span>点</span></> : <span>未投</span>}
-      </div>
-    </div>
     {Dice ? <DiceBoundary fallback={fallback}><Suspense fallback={fallback}><Dice {...props} /></Suspense></DiceBoundary> : fallback}
   </section>;
 }

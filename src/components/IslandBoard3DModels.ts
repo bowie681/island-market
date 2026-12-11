@@ -161,20 +161,28 @@ export class ModelInstances {
     });
   }
 
-  set(placements: Placement[]) {
-    const pose = new THREE.Object3D();
-    const matrix = new THREE.Matrix4();
-    for (const [index, { point, angle = 0, scale = 1, color }] of placements.entries()) {
-      pose.position.copy(point);
-      pose.rotation.y = angle;
-      pose.scale.setScalar(scale);
-      pose.updateMatrix();
-      for (const part of this.parts) {
-        matrix.multiplyMatrices(pose.matrix, part.transform);
-        part.mesh.setMatrixAt(index, matrix);
-        if (part.tint && color) part.mesh.setColorAt(index, color);
-      }
+  private readonly pose = new THREE.Object3D();
+  private readonly matrix = new THREE.Matrix4();
+
+  setOne(index: number, { point, angle = 0, scale = 1, color }: Placement, length = 1, lift = 0, offset = 0) {
+    const pose = this.pose;
+    pose.position.copy(point);
+    pose.position.y += lift;
+    pose.position.x += Math.cos(angle) * offset;
+    pose.position.z -= Math.sin(angle) * offset;
+    pose.rotation.y = angle;
+    pose.scale.set(scale * length, scale, scale);
+    pose.updateMatrix();
+    for (const part of this.parts) {
+      this.matrix.multiplyMatrices(pose.matrix, part.transform);
+      part.mesh.setMatrixAt(index, this.matrix);
+      part.mesh.instanceMatrix.needsUpdate = true;
+      if (part.tint && color) part.mesh.setColorAt(index, color);
     }
+  }
+
+  set(placements: Placement[]) {
+    placements.forEach((placement, index) => this.setOne(index, placement));
     for (const { mesh } of this.parts) {
       mesh.count = placements.length;
       mesh.instanceMatrix.needsUpdate = true;

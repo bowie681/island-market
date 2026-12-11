@@ -3,7 +3,7 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
-import { chooseAction, chooseDiscard } from "../test/table-strategy.ts";
+import { chooseAction, chooseDiscard } from "../src/game/strategy.ts";
 import { createTestTable, maps, openingAction, openTablePeers, synchronized } from "./room-test-client.mjs";
 import { withLocalRoomService } from "./local-room-service.mjs";
 

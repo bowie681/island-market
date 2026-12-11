@@ -97,9 +97,9 @@ function fund(state: Snapshot, seat: SeatId, cost: Bundle) {
   }
 }
 
-test("the catalog offers three maps per rule set and eight distinct seat markers", () => {
-  assert.equal(new Set(PLAYABLE_MAPS.map(({ id }) => id)).size, 9);
-  assert.equal(PLAYABLE_MAPS.length, 9);
+test("the catalog offers eight maps per rule set and eight distinct seat markers", () => {
+  assert.equal(new Set(PLAYABLE_MAPS.map(({ id }) => id)).size, 24);
+  assert.equal(PLAYABLE_MAPS.length, 24);
   assert.equal(new Set(SEAT_STYLES.map(({ color }) => color)).size, 8);
   assert.equal(new Set(SEAT_STYLES.map(({ symbol }) => symbol)).size, 8);
   assert.deepEqual(mapsForSeats(5), mapsForSeats(6));
@@ -108,9 +108,9 @@ test("the catalog offers three maps per rule set and eight distinct seat markers
 });
 
 for (const seats of SIZES) {
-  test(`${seats} seats complete snake setup on all three maps and rotate through every seat`, () => {
+  test(`${seats} seats complete snake setup on all eight maps and rotate through every seat`, () => {
     const maps = mapsForSeats(seats);
-    assert.equal(maps.length, 3);
+    assert.equal(maps.length, 8);
     for (const map of maps) {
       const expectedRulesId = seats === 4 ? "base_4" : seats <= 6 ? "paired_2025" : "house_37_v1";
       const quota = QUOTAS[expectedRulesId];
@@ -119,8 +119,19 @@ for (const seats of SIZES) {
       assert.equal(map.tiles.filter(({ terrain }) => terrain === "desert").length, quota.deserts);
       assert.equal(map.ports.length, quota.ports);
       assert.equal(islandResourceLimit(map.rulesId), quota.bank);
+      const profile = templates.profiles[expectedRulesId];
+      const board = geometry(map);
+      assert.equal(board.tiles.size, map.tiles.length);
+      for (const resource of RESOURCES) {
+        assert.equal(map.tiles.filter(({ terrain }) => terrain === resource).length, profile.terrains[resource]);
+      }
+      assert.deepEqual(map.tiles.flatMap(({ number }) => number === null ? [] : [number]).sort((a, b) => a - b),
+        [...profile.numberTokens].sort((a, b) => a - b));
+      for (const edge of board.edges.values()) {
+        assert.ok(edge.tiles.filter(id => [6, 8].includes(board.tiles.get(id)!.number ?? 0)).length < 2);
+      }
       for (const port of map.ports) {
-        const edge = geometry(map).edges.get(port.edgeId)!;
+        const edge = board.edges.get(port.edgeId)!;
         assert.deepEqual(edge.tiles, [port.tileId]);
         assert.deepEqual(edge.vertices.slice().sort(), port.vertexIds.slice().sort());
       }

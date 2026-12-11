@@ -71,8 +71,8 @@ function verifySupply(state: Snapshot) {
   }
 }
 
-test("three independent four-seat maps have usable ports and eight legal opening placements", () => {
-  assert.equal(FOUR_SEAT_MAPS.length, 3);
+test("eight independent four-seat maps have usable ports and eight legal opening placements", () => {
+  assert.equal(FOUR_SEAT_MAPS.length, 8);
   for (const map of FOUR_SEAT_MAPS) {
     const board = geometry(map);
     const checks = templates.maps.find(({ id }) => id === map.id)!.checks;

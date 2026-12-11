@@ -7,7 +7,7 @@ Follow the [quick start](README.md#quick-start) to install dependencies and run 
 | Command | Coverage |
 | --- | --- |
 | `npm run build` | TypeScript checks for the browser and Worker, then the Vite production build |
-| `npm test` | Rules, all nine starting layouts, private views, room storage, and saved-game compatibility |
+| `npm test` | Rules, all 24 starting layouts, private views, room storage, and saved-game compatibility |
 | `npm run test:e2e` | Local multiplayer games, invitations, seat recovery, and browser interactions. Requires Google Chrome. |
 | `npm run test:runtime` | Command receipts, WebSocket reconnection, and a room-service restart |
 | `npm run test:mobile-resume` | Refresh and reconnection from mobile browser profiles. Requires Google Chrome and `npx playwright install webkit`. |

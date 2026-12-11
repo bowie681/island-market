@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { chooseAction, chooseDiscard } from "../test/table-strategy.ts";
+import { chooseAction, chooseDiscard } from "../src/game/strategy.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { maps } = JSON.parse(await readFile(new URL("../island-maps.json", import.meta.url), "utf8"));
@@ -159,6 +159,32 @@ async function runRoom(map) {
     }
   } finally { close(peers); }
 }
+async function resumeComputerOpening() {
+  const map = maps.find(map => map.rulesId === "base_4");
+  const room = await post("/api/rooms", { name: "独自试玩", mapId: map.id, practice: true });
+  let peers = await attach(room, [room]);
+  try {
+    for (const type of ["place-settlement", "place-road"]) {
+      const actor = peers[0];
+      const view = actor.view;
+      const spot = view.you.actions;
+      const action = type === "place-settlement" ? { type, vertexId: spot.settlements[0] } : { type, edgeId: spot.roads[0] };
+      const reply = await command(actor, { type: "command", id: randomUUID(), gameId: room.gameId, phaseId: view.phaseId, action }, false);
+      assert(reply.ok);
+      await until(() => actor.view.version >= reply.version, "human opening placement");
+    }
+    assert.equal(peers[0].view.actor, 1);
+    close(peers);
+    await stopRuntime();
+    await startRuntime();
+    peers = await attach(room, [room]);
+    await until(() => peers[0].view.actor === 0 && peers[0].view.setupStep === 7, "computers to resume the snake opening", 25000);
+    assert.equal(peers[0].view.phase, "setup-settlement");
+    assert.equal(Object.keys(peers[0].view.buildings).length, 7);
+    assert.equal(Object.keys(peers[0].view.roads).length, 7);
+  } finally { close(peers); }
+}
+
 function p95(samples) {
   return Number([...samples].sort((a, b) => a - b)[Math.ceil(samples.length * .95) - 1].toFixed(2));
 }
@@ -166,12 +192,13 @@ try {
   if (!external) await startRuntime();
   for (let i = 0; times.length < 210; i++) await runRoom(candidates[i % candidates.length]);
   assert(recoveryChecked);
+  if (!external) await resumeComputerOpening();
   console.log(JSON.stringify({
     seatCount, successfulCommands: times.length, commandReceiptP95Ms: p95(times),
     foregroundSocketSessions: syncTimes.length, socketToPrivateSnapshotP95Ms: p95(syncTimes),
     firstReopenMs: Number(firstReopenMs.toFixed(2)), viewFrameP95Bytes: p95(frameSizes),
     recoveredSameRollAndAllViews: seatCount + 1, ...(seatCount === 4 ? { recoveredSameRollAndAllFiveViews: true } : {}),
-    restartedLocalWorker: !external,
+    restartedLocalWorker: !external, resumedComputerOpening: !external,
   }, null, 2));
 } finally {
   if (store) {

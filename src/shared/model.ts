@@ -91,7 +91,13 @@ export interface Building {
   kind: "settlement" | "city";
 }
 export type Phase = "lobby" | "setup-settlement" | "setup-road" | "roll" | "discard" | "robber" | "steal" | "action" | "free-roads" | "finished";
+export interface Production {
+  tiles: string[];
+  gains: number[];
+}
+
 export interface Roll {
+  production?: Production;
   id: string;
   dice: [number, number];
   seatId: SeatId;
@@ -126,6 +132,7 @@ export type EventKind = "join" | "start" | "settlement" | "road" | "city" | "rol
   | "robber" | "steal" | "trade" | "bank-trade" | "buy-development" | "play-development"
   | "end-turn" | "pause" | "resume" | "finish";
 export interface PublicEvent {
+  pieceId?: string;
   kind: EventKind;
   seatId: SeatId;
   targetSeatId?: SeatId;
@@ -196,6 +203,7 @@ export interface PublicView extends PublicState {
 export interface PlayerView extends PublicState {
   viewer: "player";
   you: {
+    tradeReply?: { seatId: SeatId; accepted: boolean };
     seatId: SeatId;
     host: boolean;
     hand: Counts;

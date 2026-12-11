@@ -1,7 +1,7 @@
-import { geometry, PLAYABLE_MAPS } from "../src/shared/maps";
-import { COSTS, RESOURCES } from "../src/shared/model";
-import type { Bundle, PlayerView, Resource } from "../src/shared/model";
-import type { Action } from "../src/shared/protocol";
+import { geometry, PLAYABLE_MAPS } from "../shared/maps";
+import { COSTS, RESOURCES } from "../shared/model";
+import type { Bundle, PlayerView, Resource } from "../shared/model";
+import type { Action } from "../shared/protocol";
 
 const pips = (number: number | null) => number === null ? 0 : 6 - Math.abs(7 - number);
 
@@ -85,6 +85,8 @@ export function choosePartnerBankTrade(view: PlayerView, denied: Set<string>): A
 
 export function chooseAction(view: PlayerView, denied: Set<string>): Action {
   const { actions, seatId, hiddenPoints } = view.you;
+  if (view.phase === "setup-settlement") return { type: "place-settlement", vertexId: topVertex(view, actions.settlements) };
+  if (view.phase === "setup-road") return { type: "place-road", edgeId: roadChoice(view) };
   if (view.phase === "roll") return { type: "roll" };
   if (view.phase === "robber") return { type: "move-robber", tileId: chooseRobber(view) };
   if (view.phase === "steal") {

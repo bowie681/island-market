@@ -14,6 +14,8 @@ export interface IslandBoard3DProps {
     tiles: readonly { id: string; q: number; r: number; terrain: string; number: number | null }[];
     ports: readonly { tileId: string; side: number; resource: string | null; ratio: number; vertexIds: readonly string[] }[];
   };
+  piece?: import("./useTableFeedback").PieceArrival;
+  producing?: string[];
   buildings: Readonly<Record<string, { seat: number; kind: "settlement" | "city" }>>;
   roads: Readonly<Record<string, number>>;
   robberTileId: string;
@@ -26,6 +28,8 @@ interface Runtime {
   board: IslandBoardScene;
   display: BoardDisplay;
   draw: () => void;
+  cameraChanged: () => void;
+  refreshOverlays: () => void;
   update: (props: IslandBoard3DProps) => void;
 }
 
@@ -40,7 +44,8 @@ function pinch(points: Map<number, ScreenPoint>) {
 }
 
 function projectOverlays(runtime: Runtime, layer: HTMLDivElement) {
-  const { view } = runtime.board;
+  const { view, fullView } = runtime.board;
+  layer.style.setProperty("--island-overlay-scale", String(1 / view.magnification));
   const items = new Map([...runtime.display.marks, ...runtime.display.targets].map((item) => [item.key, item]));
   layer.style.setProperty("--island-token-size", `${Math.round(THREE.MathUtils.clamp(view.scale * 0.43, 19, 47))}px`);
   layer.style.setProperty("--island-seat-size", `${Math.round(THREE.MathUtils.clamp(view.scale * 0.30, 11, 21))}px`);
@@ -48,23 +53,23 @@ function projectOverlays(runtime: Runtime, layer: HTMLDivElement) {
     if (!(element instanceof HTMLElement)) continue;
     const item = element.dataset.islandPosition && items.get(element.dataset.islandPosition);
     if (!item) continue;
-    const { x, y } = view.project(item.point);
-    element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    const { x, y } = fullView.project(item.point);
+    element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(var(--island-overlay-scale))`;
     element.style.visibility = x >= 0 && x <= view.width && y >= 0 && y <= view.height ? "visible" : "hidden";
     if (item.kind === "edge") {
-      const [a, b] = item.points.map((point) => view.project(point));
+      const [a, b] = item.points.map((point) => fullView.project(point));
       element.style.setProperty("--island-edge-angle", `${Math.atan2(b.y - a.y, b.x - a.x)}rad`);
     }
   }
 }
 
-function Marker({ mark }: { mark: BoardMark }) {
+function Marker({ mark, producing }: { mark: BoardMark; producing?: string[] }) {
   const attributes = {
     "aria-label": mark.label, "data-island-position": mark.key, role: "img",
     className: `island-board3d__mark island-board3d__mark--${mark.kind}`,
   };
   if (mark.kind === "number") {
-    return <span {...attributes} data-hot={mark.number === 6 || mark.number === 8}>
+    return <span {...attributes} data-producing={producing?.includes(mark.key.slice("number:".length)) || undefined} data-hot={mark.number === 6 || mark.number === 8}>
       <strong>{mark.number}</strong>
       <span className="island-board3d__pips" aria-hidden="true">
         {Array.from({ length: probabilityDots(mark.number) }, (_, index) => <i key={index} />)}
@@ -96,6 +101,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
   const gesture = useRef({ points: new Map<number, ScreenPoint>(), dragged: false, start: { x: 0, y: 0 } });
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [display, setDisplay] = useState<BoardDisplay | null>(null);
+  const menuPressed = useRef(false);
   const [alternatives, setAlternatives] = useState<{ keys: string[]; above: boolean } | null>(null);
 
   useLayoutEffect(() => { latest.current = props; }, [props]);
@@ -111,6 +117,10 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     let frame = 0;
     let stopped = false;
     let dpr = 0;
+    let sceneDirty = true;
+    let overlaysDirty = true;
+    let detailZoom = 1;
+    let detailTimer = 0;
     setStatus("loading");
     setDisplay(null);
     setAlternatives(null);
@@ -120,6 +130,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       stopped = true;
       controller.abort();
       cancelAnimationFrame(frame);
+      window.clearTimeout(detailTimer);
       observer?.disconnect();
       viewport.removeEventListener("wheel", wheel);
       const canvas = renderer?.domElement;
@@ -150,20 +161,50 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
         const { clientWidth: width, clientHeight: height } = viewport;
         if (!width || !height) return;
         try {
-          const { view } = current.board;
-          const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
-          if (dpr !== pixelRatio || width !== view.width || height !== view.height) {
-            if (dpr !== pixelRatio) renderer.setPixelRatio(pixelRatio);
-            renderer.setSize(width, height, false);
+          const { view, fullView } = current.board;
+          const resized = width !== view.width || height !== view.height;
+          if (resized) {
             view.resize(width, height);
-            dpr = pixelRatio;
+            fullView.resize(width, height);
+            detailZoom = view.magnification;
+            overlaysDirty = true;
           }
-          renderer.render(current.board.scene, view.camera);
-          projectOverlays(current, layer.current);
+          // Keep labels and picking at native resolution. Render the whole island once, then let
+          // the compositor move it during gestures. Refine the texture only after the camera rests.
+          const pixelRatio = Math.min(Math.min(window.devicePixelRatio || 1, 1.75) * detailZoom,
+            3, Math.sqrt(2_000_000 / (width * height)));
+          if (resized || pixelRatio !== dpr) {
+            renderer.setPixelRatio(pixelRatio);
+            renderer.setSize(width, height, false);
+            dpr = pixelRatio;
+            sceneDirty = true;
+          }
+          host.style.transform = layer.current.style.transform = view.canvasTransform;
+          const moving = current.board.animatePiece(performance.now());
+          if (sceneDirty || moving) renderer.render(current.board.scene, fullView.camera);
+          sceneDirty = moving;
+          if (moving) draw();
+          if (overlaysDirty) {
+            projectOverlays(current, layer.current);
+            overlaysDirty = false;
+          }
         } catch {
           failed();
         }
       });
+    }
+
+    function cameraChanged() {
+      draw();
+      window.clearTimeout(detailTimer);
+      detailTimer = window.setTimeout(() => {
+        const current = runtime.current;
+        if (!current) return;
+        const zoom = current.board.view.magnification;
+        detailZoom = zoom >= 2 ? 2 : zoom >= 1.35 ? 1.5 : 1;
+        overlaysDirty = true;
+        draw();
+      }, 180);
     }
 
     function wheel(event: WheelEvent) {
@@ -173,7 +214,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       setAlternatives(null);
       const factor = Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * 0.011);
       current.board.view.zoomAt(factor, localPoint(event, viewport));
-      draw();
+      cameraChanged();
     }
 
     try {
@@ -204,10 +245,12 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       if (stopped) return;
       board = createIslandBoardScene(latest.current.map, loaded, anchors);
       const current: Runtime = {
-        board, draw, display: { marks: [], targets: [] },
+        board, draw, cameraChanged, display: { marks: [], targets: [] },
+        refreshOverlays() { overlaysDirty = true; draw(); },
         update(next) {
           try {
             current.display = current.board.setState(next);
+            sceneDirty = true;
             renderer!.shadowMap.needsUpdate = true;
             setDisplay(current.display);
             draw();
@@ -227,9 +270,9 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
   useLayoutEffect(() => {
     runtime.current?.update(latest.current);
     setAlternatives(null);
-  }, [buildings, roads, robberTileId, choices?.vertices, choices?.edges, choices?.tiles, canPick]);
+  }, [buildings, roads, robberTileId, props.piece, choices?.vertices, choices?.edges, choices?.tiles, canPick]);
 
-  useLayoutEffect(() => { runtime.current?.draw(); }, [display, alternatives]);
+  useLayoutEffect(() => { runtime.current?.refreshOverlays(); }, [display, alternatives]);
 
   function choose(target: PickTarget) {
     if (!runtime.current?.display.targets.some((candidate) => candidate.key === target.key)) return;
@@ -248,6 +291,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     } else {
       current.dragged = true;
     }
+    menuPressed.current = false;
     current.points.set(event.pointerId, point);
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -273,7 +317,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       current.dragged = true;
       view.panBy(point.x - origin.x, point.y - origin.y);
     }
-    board.draw();
+    board.cameraChanged();
   }
 
   function pointerUp(event: ReactPointerEvent<HTMLDivElement>) {
@@ -296,7 +340,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     if (multiplier) view.zoomAt(multiplier, { x: view.width / 2, y: view.height / 2 });
     else view.reset();
     setAlternatives(null);
-    active.draw();
+    active.cameraChanged();
   }
 
   const options = alternatives?.keys.flatMap((key) => display?.targets.find((target) => target.key === key) ?? []) ?? [];
@@ -306,10 +350,12 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     <div className="island-board3d__stage" ref={stage}
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
       onPointerCancel={(event) => gesture.current.points.delete(event.pointerId)}
-      onLostPointerCapture={(event) => gesture.current.points.delete(event.pointerId)}>
+      onLostPointerCapture={(event) => {
+        if (event.target === event.currentTarget) gesture.current.points.delete(event.pointerId);
+      }}>
       <div className="island-board3d__canvas" ref={canvasHost} />
       <div className="island-board3d__marks" ref={layer}>
-        {display?.marks.map((mark) => <Marker key={mark.key} mark={mark} />)}
+        {display?.marks.map((mark) => <Marker key={mark.key} mark={mark} producing={props.producing} />)}
         {display?.targets.map((target) => {
           const option = options.findIndex(({ key }) => key === target.key) + 1;
           return <button key={target.key} type="button" aria-label={target.label} data-island-position={target.key}
@@ -330,7 +376,13 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       <button type="button" aria-label="复位视角" title="复位视角" disabled={status !== "ready"} onClick={() => zoom()}>↺</button>
       <button type="button" aria-label="放大棋盘" title="放大棋盘" disabled={status !== "ready"} onClick={() => zoom(1.32)}>+</button>
     </div>
-    {options.length > 1 && <div className="island-board3d__options" data-above={alternatives?.above} role="group" aria-label="选择落点">
+    {options.length > 1 && <div className="island-board3d__options" data-above={alternatives?.above} role="group" aria-label="选择落点"
+      onPointerDownCapture={() => { menuPressed.current = true; }}
+      onClickCapture={(event) => {
+        // A mobile browser can retarget the tap that opened this menu onto its first button.
+        if (event.detail > 0 && !menuPressed.current) { event.preventDefault(); event.stopPropagation(); }
+        menuPressed.current = false;
+      }}>
       {options.map((target, index) => <button key={target.key} type="button" onClick={() => choose(target)}>
         <span>{index + 1}</span>{target.label}
       </button>)}

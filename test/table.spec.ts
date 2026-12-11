@@ -8,7 +8,7 @@ import {
 import type { PlayerView, SeatCount, SeatId, View } from "../src/shared/model";
 import type { Action, Command, Receipt, ServerMessage } from "../src/shared/protocol";
 import templates from "../island-maps.json" with { type: "json" };
-import { chooseAction, chooseDiscard, choosePartnerBankTrade } from "./table-strategy";
+import { chooseAction, chooseDiscard, choosePartnerBankTrade } from "../src/game/strategy";
 
 const MAP = templates.maps[0];
 const INDEX_ORDER = [0, 1, 2, 3, 3, 2, 1, 0];
@@ -281,7 +281,7 @@ test("four mobile seats complete a real SVG game and recover a committed roll", 
     await test.step("create an invitation, fill four seats, and open the public screen", async () => {
       await host.page.goto("/");
       await host.page.getByLabel("昵称", { exact: true }).fill(NAMES[0]);
-      await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(3);
+      await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(8);
       await host.page.getByRole("radio", { name: /初禾原/ }).check();
       await host.button("创建房间").click();
       await expect(host.page.locator('[data-phase="lobby"]')).toBeVisible();
@@ -598,7 +598,7 @@ test.describe("paired tables", () => {
       const widths = Array.from({ length: seatCount }, (_, seat) => [360, 390, 412, 430][seat % 4]);
       const contexts: SeatBrowser[] = [];
       const modelBrowser = seatCount === 8 ? await browser.browserType().launch({
-        channel: "chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        channel: "chrome", executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
       }) : null;
       try {
         const tabs = await Promise.all(widths.map(async (width, seat) => {
@@ -624,7 +624,7 @@ test.describe("paired tables", () => {
           await expect(host.page.getByRole("radio", { name: "4 人", exact: true })).toBeChecked();
           await host.page.getByRole("radio", { name: `${seatCount} 人`, exact: true }).check();
           await host.page.getByRole("radio", { name: map.name, exact: true }).check();
-          await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(3);
+          await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(8);
           if (seatCount >= 7) await expect(host.page.getByText("实验房规", { exact: true })).toBeVisible();
           await host.page.getByLabel("昵称", { exact: true }).fill(PAIRED_NAMES[0]);
           await host.button("创建房间").click();
