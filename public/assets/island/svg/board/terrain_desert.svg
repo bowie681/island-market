@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" color="#34352d" role="img" aria-label="沙漠"><title>沙漠</title><path d="M12 1 21.526 6.5v11L12 23l-9.526-5.5v-11Z" fill="#e3cba1" stroke="#615343" stroke-width=".75"/><path d="M4.4 11.8Q6.3 7.5 11.7 8 7.6 9.1 7 11.5Zm8.4 2.2q2.3-3.8 6.1-3.4-1.8 1-2.8 3.1Z" fill="#f6e3b9" /><path d="m14.3 18.1 1.3-1.4 2.9.2.9 1.1-1.6 1.1-2.9-.2Z" fill="#9d8874" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="沙漠">
+  <defs>
+    <linearGradient id="sand" x2=".15" y2="1">
+      <stop stop-color="#fff1bb"/>
+      <stop offset=".6" stop-color="#f8d69f"/>
+      <stop offset="1" stop-color="#dea469"/>
+    </linearGradient>
+  </defs>
+  <path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z" fill="url(#sand)"/>
+  <circle cx="67" cy="34" r="10" fill="#ffb943"/>
+  <path d="M13 51q19-7 43-6Q74 45 88 33l19 13v18Q75 60 13 73Z" fill="#e8ae6d"/>
+  <path d="M13 51q19-7 43-6Q74 45 88 33q-5 12-28 20T13 67Z" fill="#ffedb4"/>
+  <path d="M13 70q17-14 44-7t50-8v20Q61 69 22 91l-9-5Z" fill="#ffdf94"/>
+  <path d="M13 70q13-9 25-10t32 4Q45 61 13 80Z" fill="#efb87b"/>
+  <path d="M34 67h25l-7 3H29ZM43 94q9-7 38-6L60 99Z" fill="#d39662"/>
+  <path d="M37 66V55Q24 54 25 42q3-5 6 0 0 6 6 7V34c1-6 9-6 9 0v9q7 0 6-7c1-3 6-3 6 0q1 14-12 14v16Z" fill="#5a8658" stroke="#436146" stroke-width="2"/>
+  <path d="M40 64V34M28 42q0 8 6 9" fill="none" stroke="#a7bb6b" stroke-width="2" stroke-linecap="round"/>
+  <path d="m31 83 5-5 5 1 2 5Zm15-5 3-4 6 3-2 2Z" fill="#b67d51"/>
+</svg>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Music2, VolumeOff } from "lucide-react";
 
 const preference = "island.music.enabled";
 const soundtrack = "/assets/island/audio/web/tidal-harbor.m4a";
@@ -28,7 +29,9 @@ export function BackgroundMusic() {
       } else {
         audio.pause();
       }
-    } catch {
+    } catch (error) {
+      // A second tap can pause the track before play() settles.
+      if (error instanceof DOMException && error.name === "AbortError") return;
       setUnavailable(true);
       return;
     }
@@ -38,8 +41,8 @@ export function BackgroundMusic() {
   return <div className="music-control">
     <audio ref={player} src={soundtrack} preload="none" loop
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-    <button type="button" className="music-toggle" aria-label="背景音乐" aria-pressed={playing} onClick={() => void toggle()}>
-      <span aria-hidden="true">♫</span> 音乐{playing ? "开" : "关"}
+    <button type="button" className="music-toggle" aria-label="背景音乐" title={playing ? "关闭背景音乐" : "播放背景音乐"} aria-pressed={playing} onClick={() => void toggle()}>
+      {playing ? <Music2 size={17} /> : <VolumeOff size={17} />}<span>音乐{playing ? "开" : "关"}</span>
     </button>
     {unavailable && <span role="status" className="music-status">音乐暂不可播放</span>}
   </div>;

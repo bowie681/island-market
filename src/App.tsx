@@ -1,26 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
-import { createNumberRoom, createRoom, inviteUrl, ROOM_CODE, roomApi, roomPath, roomRequest, sessionFor } from "./client/http";
+import { inviteUrl, roomApi, roomPath, roomRequest, sessionFor } from "./client/http";
 import { useRoom, useRoomCountdown } from "./client/useRoom";
 import type { ActiveRoom } from "./client/useRoom";
+import { useRememberRoom } from "./client/recentRoom";
+import { Home } from "./components/Home";
 import { BackgroundMusic } from "./components/BackgroundMusic";
 import { useTableFeedback } from "./components/useTableFeedback";
 import { QuoteSummary } from "./components/TableMarket";
 import { TableDock } from "./components/TableDock";
 import { DicePanel } from "./components/DicePanel";
-import { IslandBoard, IslandSilhouette, MapPreview } from "./components/IslandBoard";
+import { IslandBoard, MapPreview } from "./components/IslandBoard";
 import type { BoardChoices, PickKind } from "./components/IslandBoard";
 import NumberCoveTable from "./components/NumberCoveTable";
 import { PlayerActions } from "./components/PlayerActions";
 import type { BuildMode } from "./components/PlayerActions";
-import { mapsForSeats, PLAYABLE_MAPS } from "./shared/maps";
-import { SEAT_STYLES, WINNING_SCORE } from "./shared/model";
-import type { IslandMap, Phase, SeatCount, SeatId, View } from "./shared/model";
+import { PLAYABLE_MAPS } from "./shared/maps";
+import { SEAT_STYLES } from "./shared/model";
+import type { IslandMap, Phase, SeatId, View } from "./shared/model";
 import type { Action, JoinedSession, SeatSession, Session } from "./shared/protocol";
 
 const ASSETS = "/assets/island";
-const SEAT_OPTIONS = [4, 5, 6, 7, 8] as const satisfies readonly SeatCount[];
-const GAMES = [{ id: "island", name: "Island Market" }, { id: "number-cove", name: "Number Cove" }] as const;
 type Route = { kind: "home" } | { kind: "room" | "screen"; code: string; invite: string };
 
 function getRoute(): Route {
@@ -37,131 +37,14 @@ function getRoute(): Route {
 
 function Brand({ room, screen }: { room?: string; screen?: boolean }) {
   return <header className="site-header">
-    <a className="brand" href="/" aria-label="Island Market home">
-      <svg width="38" height="38" fill="none" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M20 3.4 34.4 11.7V28.3L20 36.6 5.6 28.3V11.7Z" fill="#285b55" />
-        <path d="m9 24 7.5-10.4 4.7 6.2 3.2-3.5 6.6 7.7M10 27.7c2.5 1.7 5 1.7 7.5 0s5-1.7 7.5 0c1.8 1.2 3.6 1.5 5.5.7" stroke="#f2e4b8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="25.7" cy="12.6" r="1.6" fill="#efb866" />
-      </svg>
-      <span lang="en">Island Market</span>
-    </a>
+    {room && <a className="brand" href="/" aria-label="Island Market home">
+      <img width="144" height="48" src="/assets/island/market-title.webp" alt="海岛集市" />
+    </a>}
     <div className="header-controls">
       {room && <span className="header-room">{screen ? "公共屏" : "房间"} <strong>{room}</strong></span>}
       <BackgroundMusic />
     </div>
   </header>;
-}
-
-function Home({ created, open }: { created: (session: JoinedSession) => void; open: (url: string) => void }) {
-  const [game, setGame] = useState<(typeof GAMES)[number]["id"]>("island");
-  const [seatCount, setSeatCount] = useState<SeatCount>(4);
-  const [mapId, setMapId] = useState(PLAYABLE_MAPS[0].id);
-  const [name, setName] = useState("");
-  const [target, setTarget] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [joinError, setJoinError] = useState("");
-  const maps = mapsForSeats(seatCount);
-  const map = maps.find((option) => option.id === mapId) ?? maps[0];
-  const create = async (practice = false) => {
-    if ((!practice && !name.trim()) || busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const session = game === "island"
-        ? await createRoom(name.trim() || "岛主", map.id, seatCount, practice)
-        : await createNumberRoom(name.trim(), seatCount);
-      created(session);
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "暂时无法创建房间。");
-      setBusy(false);
-    }
-  };
-  function join(event: FormEvent) {
-    event.preventDefault();
-    const code = target.trim().toUpperCase();
-    if (ROOM_CODE.test(code)) {
-      open(roomPath(code));
-      return;
-    }
-    try {
-      const url = new URL(target.trim(), location.origin);
-      const path = /^\/room\/([a-z0-9]{8})(\/screen)?\/?$/i.exec(url.pathname);
-      if (url.origin !== location.origin || !path || !ROOM_CODE.test(path[1].toUpperCase())) throw new Error();
-      open(url.pathname + url.search);
-    } catch {
-      setJoinError("请输入 8 位房间号或本站邀请链接。");
-    }
-  }
-  return <main className="home-shell">
-      <div className="home-copy">
-        <h1 lang="en">Island Market</h1>
-        <p>{game === "island"
-          ? `一个人和三名电脑试玩，或约 4 至 8 人围桌。轮流投骰、交易与建造，先拿到 ${WINNING_SCORE} 分的玩家获胜。`
-          : "4 至 8 人一起猜数。每人选一个数字，等全桌提交后一起揭晓。"}</p>
-        <div className="home-shortcuts">
-          {game === "island" && seatCount === 4 && <button type="button" className="primary" disabled={busy}
-            onClick={() => void create(true)}>单人试玩</button>}
-          <a href="#join-room">加入已有房间</a>
-        </div>
-      </div>
-      <figure className="home-visual">
-        {game === "island" ? <>
-          <MapPreview key={map.id} map={map} />
-          <figcaption><strong>{map.name}</strong><span>{map.tiles.length} 个地块 · {map.ports.length} 个港口</span></figcaption>
-        </> : <img src={`${ASSETS}/table.webp`} alt="由木制村庄、六边形地块与陶骰组成的海岛棋桌" width="1152" height="960" />}
-      </figure>
-      <section className="home-panel" aria-labelledby="create-heading">
-        <h2 id="create-heading">创建房间</h2>
-        <form onSubmit={(event) => { event.preventDefault(); void create(); }}>
-          <fieldset className="home-options game-options">
-            <legend>选择游戏</legend>
-            {GAMES.map((option) => <label key={option.id} className="home-option">
-              <input type="radio" name="game" value={option.id} checked={game === option.id}
-                disabled={busy} onChange={() => { setGame(option.id); setError(""); }} />
-              <span>{option.name}</span>
-            </label>)}
-          </fieldset>
-          <fieldset className="home-options seat-options">
-            <legend>独立席位</legend>
-            {SEAT_OPTIONS.map((count) => <label key={count} className="home-option">
-              <input type="radio" name="seat-count" value={count} checked={seatCount === count}
-                disabled={busy} onChange={() => { setSeatCount(count); setError(""); }} />
-              <span>{count} 人</span>
-            </label>)}
-          </fieldset>
-          {game === "island" && seatCount > 4 && <p className="room-rules" aria-live="polite">
-            <strong>{seatCount >= 7 ? "实验房规" : "配对规则"}</strong>
-            <span>主行动结束后，由本回合的配对玩家行动。</span>
-          </p>}
-          <label className="field">
-            <span>昵称</span>
-            <input name="name" autoComplete="nickname" value={name} onChange={(event) => setName(event.target.value)}
-              placeholder="请输入昵称" maxLength={18} required disabled={busy} />
-          </label>
-          {game === "island" && <fieldset className="map-picker">
-            <legend>选择地图</legend>
-            {maps.map((option) => <label key={option.id} className="map-option" data-selected={map.id === option.id}>
-              <input type="radio" name="map" value={option.id} checked={map.id === option.id}
-                aria-label={option.name} disabled={busy} onChange={() => setMapId(option.id)} />
-              <IslandSilhouette map={option} />
-              <span><strong>{option.name}</strong><small>{option.focus}</small></span>
-            </label>)}
-          </fieldset>}
-          {game === "island" && <p className="map-description" aria-live="polite">{map.description}</p>}
-          {error && <p className="error-message" role="alert">{error}</p>}
-          <button type="submit" className="primary home-create" disabled={busy}>{busy ? "正在创建…" : "创建房间"}</button>
-        </form>
-        <form id="join-room" className="home-join" onSubmit={join}>
-          <label className="field"><span>已有房间</span>
-            <input value={target} onChange={(event) => { setTarget(event.target.value); setJoinError(""); }}
-              name="room" placeholder="房间号或邀请链接" required />
-          </label>
-          <button className="secondary" type="submit">前往房间</button>
-          {joinError && <p className="error-message" role="alert">{joinError}</p>}
-        </form>
-      </section>
-    </main>;
 }
 
 function JoinPage({ code, invite, joined, reason }: {
@@ -318,7 +201,9 @@ function Scoreboard({ view, gains }: { view: View; gains?: number[] }) {
       return <li key={id} className="score-seat" data-active={active} data-seat={id} data-score={seat?.score}>
         <span className="seat-symbol" style={{ color: style.color }} role="img" aria-label={style.name}>{style.symbol}</span>
         <div className="score-person">
-          <strong className="score-name" title={seat?.name}>{seat?.name ?? "空席"}</strong>
+          <strong className="score-name" title={seat?.name}>{seat?.name.startsWith("电脑·")
+            ? <><span className="score-name-prefix">电脑·</span>{seat.name.slice(3)}</>
+            : seat?.name ?? "空席"}</strong>
           {mine && <span className="self-tag">你</span>}
           {active && <span className="sr-only">当前行动</span>}
           {role && <span className="score-role" data-role={role}>{role === "primary" ? "主行动" : "配对行动"}</span>}
@@ -548,6 +433,7 @@ function LiveRoom({ code, session, invite, recoveryKey, joined }: {
   code: string; session: SeatSession | null; invite: string; recoveryKey?: string; joined: (session: JoinedSession) => void;
 }) {
   const room = useRoom(code, session);
+  useRememberRoom(code, room.view?.viewer === "player", room.view?.phase === "finished");
   if (room.credentialLost && session) return <JoinPage code={code} invite={invite} joined={joined} reason={room.message} />;
   const view = room.view;
   const map = view && view.gameKind !== "number-cove" && PLAYABLE_MAPS.find(
@@ -616,6 +502,7 @@ export default function App() {
   function navigate(url: string, replace = false) {
     if (replace) history.replaceState(null, "", url);
     else history.pushState(null, "", url);
+    window.scrollTo(0, 0);
     setRoute(getRoute());
   }
   function enter(session: JoinedSession) {

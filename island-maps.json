@@ -196,7 +196,7 @@
       "rulesId": "base_4",
       "origin": "本次设计",
       "focus": "新手首局",
-      "description": "沙漠靠海，内陆有多个能同时接触三类资源的路口。第一次玩，可以从这样的路口练习比较点数。",
+      "description": "先找三种地形交会的路口。点数下方的圆点越多，这块地越容易产出资源。",
       "landmark": "靠东海岸的沙漠",
       "robberStartTileId": "t:2,-1",
       "tiles": [
@@ -1126,7 +1126,7 @@
       "rulesId": "paired_2025",
       "origin": "本次设计",
       "focus": "配对局入门",
-      "description": "两片沙漠分在南北两端，岛腹留下多种资源相接的路口。适合第一次练习主玩家和第二行动者交棒。",
+      "description": "南北两端各有一片沙漠。先在岛中央找资源丰富的路口，再向海岸铺路。",
       "landmark": "南北两端各一片沙漠",
       "robberStartTileId": "t:1,-3",
       "tiles": [
@@ -1553,7 +1553,7 @@
       "rulesId": "paired_2025",
       "origin": "本次设计",
       "focus": "沿岸交易",
-      "description": "多个红号落在外海边缘，专属港与本地资源呼应。第二行动者也有理由沿岸建村，利用和银行交易的机会。",
+      "description": "多个红色点数靠近海岸。在盛产某种资源的地块旁建村，再找能用它换货的港口。",
       "landmark": "外海高频地块和两个羊港",
       "robberStartTileId": "t:0,-1",
       "tiles": [
@@ -2406,8 +2406,8 @@
       "name": "环岛集市",
       "rulesId": "house_37_v1",
       "origin": "原方案第 3 节",
-      "focus": "八人首测",
-      "description": "沿用原方案第 3 节的坐标和港口。相同地形和红号都不共边，适合作为七至八人房规的首轮参照。",
+      "focus": "环岛贸易",
+      "description": "相同地形彼此隔开，6 和 8 也分散在岛上。试试把两座村庄建在不同的高产地块旁。",
       "landmark": "中央沙漠与环岛十二港",
       "robberStartTileId": "t:0,0",
       "tiles": [

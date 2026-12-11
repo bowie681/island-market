@@ -1,1 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" color="#34352d" role="img" aria-label="森林"><title>森林</title><path d="M12 1 21.526 6.5v11L12 23l-9.526-5.5v-11Z" fill="#88a376" stroke="#615343" stroke-width=".75"/><path d="M6 12V8l1.7-1.6L8 4.4l2.5.7.7 2.7-1.1 1.7-1.4.8v1.6Zm8 8v-3l-1.1-1.1-.2-2.2 1.8-1 1.6.7 1.1 2.1-1.4 1.6-.1 2.1Z" fill="#3d6f56" /><path d="M7.4 11.9h1v1.3h-1zm6.8 7.6h1V21h-1z" fill="#695447" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="森林">
+  <defs>
+    <linearGradient id="moss" x2=".15" y2="1">
+      <stop stop-color="#83c74b"/>
+      <stop offset=".54" stop-color="#3b9b48"/>
+      <stop offset="1" stop-color="#177451"/>
+    </linearGradient>
+    <g id="pine" stroke-linejoin="round">
+      <path d="M-2-7h4v9h-4z" fill="#754728" stroke="#493d26" stroke-width="1.4"/>
+      <path d="M0-35-8-22h3l-7 9h4l-8 10Q0 0 16-3l-8-10h4l-7-9h3Z" fill="#006344" stroke="#0b5139" stroke-width="2"/>
+      <path d="M0-35-8-22l7-1-11 10 10-1L-15-3l12-3 4-14Z" fill="#4bab47"/>
+      <path d="m0-34-8 12 4-1Zm-6 16-6 5 8-2Zm-1 9-7 6 6-2Z" fill="#96d74f"/>
+      <path d="m1-29 6 7-5-1m1 3 7 7-6-2m1 4 9 8L5-6" fill="#12884b"/>
+    </g>
+  </defs>
+  <path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z" fill="url(#moss)"/>
+  <path d="M13 46Q40 40 65 50T107 40v20Q74 78 46 61Q27 52 13 61Z" fill="#90d648" opacity=".55"/>
+  <path d="M14 73Q25 68 37 72T63 69Q81 56 106 58v18Q70 80 52 95Z" fill="#15704b" opacity=".52"/>
+  <path d="M32 58q-10-4 2-6l28-5 26 2q20 4 1 8L60 62Z" fill="#134c3a" opacity=".6"/>
+  <use href="#pine" transform="translate(38 54) scale(.79)"/>
+  <use href="#pine" transform="translate(80 53) scale(.87)"/>
+  <use href="#pine" transform="translate(58 54) scale(1.04)"/>
+  <g fill="#b5dc60">
+    <path d="m25 72-3-6 5 4 3-8-1 10Zm61-5 3-6 1 4 6-3-6 6Z"/>
+    <circle cx="35" cy="66" r="1.4"/>
+    <circle cx="32" cy="68" r="1"/>
+    <circle cx="83" cy="86" r="1.4"/>
+  </g>
+  <path d="m79 90 4-6 2 5 4-2-5 6ZM31 84l2-4 4 4 4-5-1 7Z" fill="#095749"/>
+</svg>

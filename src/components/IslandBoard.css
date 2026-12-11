@@ -1,3 +1,6 @@
+.home-visual .svg-board, .home-visual .island-svg { background: transparent; }
+.home-visual .board-ocean { display: none; }
+
 .board-content .board-toolbar {
   display: flex;
   align-items: center;
@@ -8,7 +11,7 @@
 
 .board-content .board-mode, .board-content .map-zoom {
   border-color: transparent;
-  background: #eaf0e9;
+  background: #e8eff1;
   padding: 1px;
 }
 .board-content .board-mode button, .board-content .map-zoom button {
@@ -16,9 +19,9 @@
   min-width: 38px;
   min-height: 44px;
   padding-inline: 4px;
-  color: #214641;
+  color: #123f5d;
 }
-.board-content .board-mode button[aria-pressed="true"] { color: white; background: #214f4d; }
+.board-content .board-mode button[aria-pressed="true"] { color: white; background: #105377; }
 .board-content .map-zoom button { font-size: 19px; }
 .board-content .map-zoom button:nth-child(2) { font-size: 12px; }
 .board-content .map-zoom button:disabled { opacity: .50; }
@@ -28,7 +31,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #234a46;
+  color: #123f5d;
   font: 650 13px/1.15 system-ui, sans-serif;
 }
 .board-list-toggle b { font-variant-numeric: tabular-nums; }
@@ -38,7 +41,7 @@
 .board-content .svg-board { overflow: visible; background: transparent; }
 .board-content .island-svg { overflow: hidden; border-radius: 9px; }
 .board-content .island-svg--zoomed:active { cursor: grabbing; }
-.nearby-pin circle { fill: #104a4d; stroke: #fff7db; stroke-width: .045; }
+.nearby-pin circle { fill: #105377; stroke: #fff7db; stroke-width: .045; }
 .nearby-pin text { fill: white; font-weight: 800; font-size: .33px; }
 .nearby-choices {
   position: absolute;
@@ -50,7 +53,7 @@
   overflow-y: auto;
   padding: 5px;
   background: #fffaf0;
-  border: 1px solid #46625c;
+  border: 1px solid #395b71;
   border-radius: 9px;
   box-shadow: 0 4px 12px #122a3280;
 }
@@ -58,9 +61,9 @@
 .nearby-choices button {
   display: flex; align-items: center; gap: 8px;
   min-height: 44px; padding: 4px 8px; border: 0; border-radius: 4px;
-  background: #f0f2e9; color: #213b34; font-weight: 650;
+  background: #e8eff1; color: #093655; font-weight: 650;
 }
-.nearby-choices button b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #104a4d; color: white; }
+.nearby-choices button b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #105377; color: white; }
 .nearby-choices button:last-child { justify-content: center; background: transparent; }
 
 .placed-site { fill: none; stroke: #fff4bc; stroke-width: .075; }
