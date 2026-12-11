@@ -110,6 +110,10 @@ class SeatBrowser {
     return this.page.getByRole("button", { name, exact: true });
   }
 
+  quoteButton(name: string) {
+    return this.page.getByRole("region", { name: "当前全桌报价" }).getByRole("button", { name, exact: true });
+  }
+
   async waitVersion(version: number) {
     await expect.poll(() => this.view?.version ?? 0, WAIT).toBeGreaterThanOrEqual(version);
     await expect.poll(async () => Number(await this.page.locator("[data-version]").getAttribute("data-version")), WAIT)
@@ -281,17 +285,26 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
     const waiting = host.page.locator(".market-replies > div").filter({ has: host.page.getByText("待回应", { exact: true }) });
     const firstName = names[first.player().you.seatId];
     await expect(waiting).toContainText(firstName);
-    await first.button("查看报价").tap();
-    const declined = await assertSubmitted(first, "respond-trade", () => first.button("暂不交换").click());
+    await expect(host.page.locator(".quote-summary button")).toHaveCount(0);
+    await expect(screenQuote.getByRole("button")).toHaveCount(0);
+    for (const tab of others) {
+      const accept = tab.quoteButton("愿意交换");
+      await expect(accept).toBeInViewport({ ratio: 1 });
+      if (tab.player().you.hand[want] > 0) await expect(accept).toBeEnabled();
+      else await expect(accept).toBeDisabled();
+      await expect(tab.quoteButton("暂不交换")).toBeEnabled();
+    }
+    const declined = await assertSubmitted(first, "respond-trade", () => first.quoteButton("暂不交换").tap());
     await sync(declined.version);
     await expect(waiting).not.toContainText(firstName);
-    const reconsidered = await assertSubmitted(first, "respond-trade", () => first.button("再考虑一下").click());
+    const reconsidered = await assertSubmitted(first, "respond-trade", () => first.quoteButton("再考虑一下").tap());
     await sync(reconsidered.version);
     await expect(waiting).toContainText(firstName);
-    const firstBid = await assertSubmitted(first, "respond-trade", () => first.button("我愿意交换").click());
+    const firstBid = await assertSubmitted(first, "respond-trade", () => first.quoteButton("愿意交换").tap());
     await sync(firstBid.version);
     expect(chosen.player().you.marketOffer?.responses).toEqual({});
-    await expect(first.page.getByText("已应约，等待对方确认成交", { exact: true })).toBeVisible();
+    await expect(first.page.locator(".quote-summary")).toContainText("已应约，等待对方确认成交");
+    expect(await viewer.evaluate(() => window.scrollY)).toBe(0);
     await expect(host.button(`确认与${names[first.player().you.seatId]}成交`)).toBeVisible();
 
     const revised = await assertSubmitted(host, "offer-trade", async () => {
@@ -305,7 +318,7 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
     expect(first.player().you.marketOffer).toMatchObject({ id: listing.id, revision: listing.revision + 1, responses: {} });
     await expect(host.page.locator(".market-partners button")).toHaveCount(0);
     for (const tab of [first, chosen]) {
-      const accepted = await assertSubmitted(tab, "respond-trade", () => tab.button("我愿意交换").click());
+      const accepted = await assertSubmitted(tab, "respond-trade", () => tab.quoteButton("愿意交换").tap());
       await sync(accepted.version);
       expect(tab.player().you.marketOffer?.responses).toEqual({ [tab.player().you.seatId]: "accept" });
     }
@@ -345,7 +358,7 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
     chosen.holdTradeResponse = releaseTogether;
     const [confirmed, withdrawn] = await Promise.all([
       submit(host, "confirm-trade", confirm),
-      submit(chosen, "respond-trade", () => chosen.button("撤回应约").click()),
+      submit(chosen, "respond-trade", () => chosen.quoteButton("撤回应约").tap()),
     ]);
     const completed = [confirmed, withdrawn].filter(receipt => receipt.ok);
     expect(completed).toHaveLength(1);
@@ -692,7 +705,7 @@ async function checkQuote(tab: SeatBrowser, recipient: SeatBrowser, table: SeatB
   expect(JSON.stringify(table.view)).not.toContain(offer.id);
   const canAccept = recipient.player().you.hand[want] > 0;
   if (!canAccept) await expect(recipient.button("我愿意交换")).toBeDisabled();
-  const response = await assertSubmitted(recipient, "respond-trade", () => recipient.button(canAccept ? "我愿意交换" : "暂不交换").click());
+  const response = await assertSubmitted(recipient, "respond-trade", () => recipient.quoteButton(canAccept ? "愿意交换" : "暂不交换").click());
   await tab.waitVersion(response.version);
   const target = recipient.player().you.seatId;
   const finished = canAccept

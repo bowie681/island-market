@@ -21,6 +21,9 @@
 .quote-summary dt { color: #665638; font-size: 12px; font-weight: 750; }
 .quote-summary dd { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 6px; }
 .quote-summary .market-term { color: #302f27; font-weight: 650; }
+.quote-summary .market-form-actions { margin-top: 4px; }
+.quote-summary .market-form-actions button { padding: 5px 8px; min-height: 44px; }
+.quote-summary .market-status { margin: 4px 0 0; font-size: 13px; }
 .public-table > .quote-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; position: sticky; top: 0; z-index: 4; border-radius: 7px; margin-bottom: 6px; }
 .public-table > .quote-summary dl { flex: 1 1 250px; max-width: 680px; }
 .public-table > .quote-summary .quote-seller, .public-table > .quote-summary .market-term { font-size: 16px; }
@@ -63,7 +66,7 @@
   .table-dock .quote-summary dl { margin-top: 1px; }
   .table-dock .quote-summary .market-term img { width: 17px; height: 17px; }
   .table-dock .pocket-hand { padding: 3px 6px; }
-  .table-dock button { min-height: 48px; border: 0; border-radius: 8px; background: transparent; color: inherit;
+  .dock-actions button { min-height: 48px; border: 0; border-radius: 8px; background: transparent; color: inherit;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 650; }
   .table-dock button:disabled { opacity: .54; }
   .table-dock button[data-offer="true"] { color: #ffe2a3; }

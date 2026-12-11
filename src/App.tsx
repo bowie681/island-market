@@ -535,7 +535,7 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
         </section>
       </div>
       <aside className="table-controls" aria-label={privateView ? "我的操作" : "公共状态"}>
-        {privateView && <TableDock view={privateView} picking={Boolean(pickHint)} locked={locked} />}
+        {privateView && <TableDock view={privateView} picking={Boolean(pickHint)} locked={locked} send={room.sendAction} />}
         <DicePanel roll={view.roll} canRoll={Boolean(actions?.canRoll)} disabled={locked}
           onLanded={feedback.onLanded} onRoll={() => room.sendAction({ type: "roll" })} syncKey={room.syncKey} reducedMotion={reduceMotion} />
         {privateView && <PlayerActions key={view.phaseId} view={privateView} locked={locked} send={room.sendAction} mode={mode} choose={choose} />}

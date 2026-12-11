@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { RESOURCE_LABEL, RESOURCES } from "../shared/model";
-import { QuoteSummary, ResourceImage } from "./TableMarket";
+import { QuoteReply, QuoteSummary, ResourceImage } from "./TableMarket";
+import type { Action } from "../shared/protocol";
 import type { PlayerView } from "../shared/model";
 
 function jump(id: string) {
@@ -22,7 +23,7 @@ function Icon({ name }: { name: keyof typeof icons }) {
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]} /></svg>;
 }
 
-export function TableDock({ view, picking, locked }: { view: PlayerView; picking: boolean; locked: boolean }) {
+export function TableDock({ view, picking, locked, send }: { view: PlayerView; picking: boolean; locked: boolean; send: (action: Action) => void }) {
   const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = panel.current!;
@@ -48,16 +49,17 @@ export function TableDock({ view, picking, locked }: { view: PlayerView; picking
     target = "table-board";
     label = view.phase === "robber" ? "选择地块" : view.phase.includes("road") ? "选择道路" :
       view.phase === "setup-settlement" ? "选择路口" : "选择位置";
-  } else if (marketOffer && ((marketOffer.from === seatId && accepts) ||
-      (marketOffer.from !== seatId && !marketOffer.responses[seatId]))) {
+  } else if (marketOffer?.from === seatId && accepts) {
     target = "table-market";
-    label = marketOffer.from === seatId ? "选择交易方" : "查看报价";
+    label = "选择交易方";
   } else if (mine && view.phase === "action") {
     target = "table-actions";
     label = "回合操作";
   }
   return <div ref={panel} className="table-dock">
-    {marketOffer && <QuoteSummary offer={marketOffer} seats={view.seats} />}
+    {marketOffer && <QuoteSummary offer={marketOffer} seats={view.seats}>
+      {marketOffer.from !== seatId && <QuoteReply offer={marketOffer} view={view} locked={locked} send={send} compact />}
+    </QuoteSummary>}
     <div className="pocket-hand" aria-label="我的资源速览" role="group">
       <strong>我的资源</strong>
       {RESOURCES.map(resource => <span key={resource} className="pocket-resource" title={RESOURCE_LABEL[resource]}>

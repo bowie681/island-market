@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   canPay, countCards, emptyCounts, islandResourceLimit, RESOURCE_LABEL, RESOURCES, SEAT_STYLES,
 } from "../shared/model";
@@ -80,25 +80,43 @@ function Terms({ bundle }: { bundle: Bundle }) {
   </span>)}</>;
 }
 
-export function QuoteSummary({ offer, seats }: { offer: TableOffer; seats: PublicSeat[] }) {
+export function QuoteSummary({ offer, seats, children }: { offer: TableOffer; seats: PublicSeat[]; children?: ReactNode }) {
   const seller = seats.find(seat => seat.id === offer.from)!;
   return <section className="quote-summary" aria-label="当前全桌报价" aria-live="polite" aria-atomic="true">
     <div className="quote-seller"><SeatName seat={seller} /> 报价</div>
     <dl><div><dt>给出</dt><dd><Terms bundle={offer.give} /></dd></div>
       <div><dt>想换</dt><dd><Terms bundle={offer.want} /></dd></div></dl>
+    {children}
   </section>;
+}
+
+export function QuoteReply({ offer, view, locked, send, compact = false }: Controls & { offer: MarketOffer; compact?: boolean }) {
+  const response = offer.responses[view.you.seatId];
+  const canAfford = canPay(view.you.hand, offer.want);
+  const respond = (choice: "accept" | "decline" | "pending") =>
+    send({ type: "respond-trade", offerId: offer.id, revision: offer.revision, response: choice });
+  const status = response === "accept" ? "已应约，等待对方确认成交" : response === "decline" ? "你已选择暂不交换" :
+    !canAfford ? "你的手牌不足以应约" : compact ? "" : "应约后，由发起人确认成交";
+  return <>
+    {status && <p className="market-status" role="status">{status}</p>}
+    <div className="market-form-actions">
+      {response !== "accept" && <button className="primary" type="button" disabled={locked || !canAfford}
+        onClick={() => respond("accept")}>{compact ? "愿意交换" : "我愿意交换"}</button>}
+      {response ? <button className="secondary" type="button" disabled={locked}
+        onClick={() => respond("pending")}>{response === "accept" ? "撤回应约" : "再考虑一下"}</button> :
+        <button className="secondary" type="button" disabled={locked} onClick={() => respond("decline")}>暂不交换</button>}
+    </div>
+  </>;
 }
 
 function Listing({ offer, view, locked, send }: Controls & { offer: MarketOffer }) {
   const [editing, setEditing] = useState<number | null>(null);
   const me = view.you.seatId;
   const mine = offer.from === me;
-  const canAfford = canPay(view.you.hand, mine ? offer.give : offer.want);
+  const canAfford = canPay(view.you.hand, offer.give);
   const willing = view.seats.filter(seat => offer.responses[seat.id] === "accept");
   const declined = view.seats.filter(seat => offer.responses[seat.id] === "decline");
   const awaiting = view.seats.filter(seat => seat.id !== offer.from && !offer.responses[seat.id]);
-  const response = offer.responses[me];
-  const respond = (response: "accept" | "decline" | "pending" | "cancel") => send({ type: "respond-trade", offerId: offer.id, revision: offer.revision, response });
   return <section id="table-market" className="table-market private-panel" aria-label="全桌集市" data-offer-id={offer.id} data-revision={offer.revision}>
     <header className="market-header"><h2>全桌集市</h2><span>{mine ? "我的报价" : <><SeatName seat={view.seats[offer.from]} /> 的报价</>}</span></header>
     <dl className="market-terms"><div><dt>你给出</dt><dd><Terms bundle={mine ? offer.give : offer.want} /></dd></div>
@@ -116,14 +134,9 @@ function Listing({ offer, view, locked, send }: Controls & { offer: MarketOffer 
       {!canAfford && <p className="market-note">手牌已变化，请调整给出的资源。</p>}
       {editing === offer.revision ? <OfferForm key={offer.revision} view={view} send={send} locked={locked} offer={offer} close={() => setEditing(null)} /> :
         <div className="market-form-actions"><button className="secondary" type="button" disabled={locked} onClick={() => setEditing(offer.revision)}>修改报价</button>
-          <button className="text-button" type="button" disabled={locked} onClick={() => respond("cancel")}>撤回报价</button></div>}
-    </> : <>
-      <p className="market-status" role="status">{response === "accept" ? "已应约，等待对方确认成交" : response === "decline" ? "你已选择暂不交换" : canAfford ? "应约后，由发起人确认成交" : "你的手牌不足以应约"}</p>
-      <div className="market-form-actions">{response !== "accept" && <button className="primary" type="button" disabled={locked || !canAfford} onClick={() => respond("accept")}>我愿意交换</button>}
-        {response ? <button className="secondary" type="button" disabled={locked} onClick={() => respond("pending")}>{response === "accept" ? "撤回应约" : "再考虑一下"}</button> :
-          <button className="secondary" type="button" disabled={locked} onClick={() => respond("decline")}>暂不交换</button>}
-      </div>
-    </>}
+          <button className="text-button" type="button" disabled={locked} onClick={() =>
+            send({ type: "respond-trade", offerId: offer.id, revision: offer.revision, response: "cancel" })}>撤回报价</button></div>}
+    </> : <QuoteReply offer={offer} view={view} locked={locked} send={send} />}
   </section>;
 }
 
