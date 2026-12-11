@@ -6,14 +6,14 @@
 
 Scan a QR code to join from your phone, keep your hand private, and put the shared board on a TV.
 
-[Upstream demo](https://island-market.diaochenhao.workers.dev/) · [Quick start](#quick-start) · [How to play](#how-to-play) · [Contributing](CONTRIBUTING.md) · [简体中文](README.zh-CN.md)
+[Play online](https://island-market.diaochenhao.workers.dev/) · [Quick start](#quick-start) · [How to play](#how-to-play) · [Contributing](CONTRIBUTING.md) · [简体中文](README.zh-CN.md)
 
-[![CI](https://github.com/bowie681/island-market/actions/workflows/ci.yml/badge.svg?branch=blue-board-upgrade)](https://github.com/bowie681/island-market/actions/workflows/ci.yml)
+[![CI](https://github.com/calvindiao/island-market/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/calvindiao/island-market/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 </div>
 
-## Upstream multiplayer demo
+## Play online
 
 1. [Open Island Market](https://island-market.diaochenhao.workers.dev/). Pick a game, set the number of seats, and enter a nickname. Select **创建房间** (Create room).
 2. Ask each player to scan the room's QR code and take a seat on their phone. Select **开始游戏** (Start game) when every seat is filled.
@@ -26,13 +26,15 @@ The hosted demo uses Simplified Chinese. The game picker may show **海岛集市
 Install Git and Node.js 26 with npm. The local server uses its own SQLite storage and runs without a Cloudflare account.
 
 ```sh
-git clone --branch blue-board-upgrade https://github.com/bowie681/island-market.git
+git clone https://github.com/calvindiao/island-market.git
 cd island-market
 npm ci
 npm run dev
 ```
 
 Open [http://127.0.0.1:8787](http://127.0.0.1:8787). For solo practice, choose Island Market, four seats and a map, then select **单人试玩**. Three computer opponents play at the same table. To manually control several seats on one computer, use a separate browser profile per seat. Ordinary tabs in the same profile share a seat. For solo practice on a phone, use your own HTTPS instance. The Chinese guide also covers trusted HTTPS on the same Wi-Fi.
+
+![The practice lobby with Moonring Lagoon selected for four seats](docs/practice-lobby.webp)
 
 ## How to play
 

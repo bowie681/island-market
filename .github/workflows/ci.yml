@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, blue-board-upgrade]
+    branches: [main]
   pull_request:
-    branches: [main, blue-board-upgrade]
+    branches: [main]
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:

@@ -2,7 +2,7 @@
 
 4–8 人用各自的手机扫码入座，各看自己的手牌。电视或平板可以打开公共棋盘。
 
-[上游多人演示](https://island-market.diaochenhao.workers.dev/) · [本地启动](#本地启动) · [English](README.md)
+[在线试玩](https://island-market.diaochenhao.workers.dev/) · [本地启动](#本地启动) · [English](README.md)
 
 ## 单人试玩
 
@@ -10,11 +10,13 @@
 
 桌面可以用鼠标拖动骰子，手机可按住骰子滑动并松手，或点「摇手机投骰」后摇动手机。骰子停稳后显示点数和本次产出。手机的运动传感器通常需要 HTTPS 和浏览器授权。
 
-## 上游多人演示
+## 在线试玩
 
-1. 打开[上游多人牌桌](https://island-market.diaochenhao.workers.dev/)，选择游戏和人数，输入昵称，再点「创建房间」。
+1. 打开[在线牌桌](https://island-market.diaochenhao.workers.dev/)，选择游戏和人数，输入昵称，再点「创建房间」。
 2. 让每位玩家用自己的手机扫描邀请二维码。满员后，房主点「开始游戏」。
 3. 要用电视显示棋盘，在房间菜单打开「公共屏」。玩家仍在自己手机上操作。
+
+![四人单人试玩大厅，当前选中月环潟湖](docs/practice-lobby.webp)
 
 ## 自动验收
 
@@ -27,7 +29,7 @@
 安装 Git 和 Node.js 26（含 npm）。本地房间使用独立的 SQLite 存储，无需 Cloudflare 账号。
 
 ```sh
-git clone --branch blue-board-upgrade https://github.com/bowie681/island-market.git
+git clone https://github.com/calvindiao/island-market.git
 cd island-market
 npm ci
 npm run dev
