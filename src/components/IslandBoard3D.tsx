@@ -14,6 +14,8 @@ export interface IslandBoard3DProps {
     tiles: readonly { id: string; q: number; r: number; terrain: string; number: number | null }[];
     ports: readonly { tileId: string; side: number; resource: string | null; ratio: number; vertexIds: readonly string[] }[];
   };
+  piece?: import("./useTableFeedback").PieceArrival;
+  producing?: string[];
   buildings: Readonly<Record<string, { seat: number; kind: "settlement" | "city" }>>;
   roads: Readonly<Record<string, number>>;
   robberTileId: string;
@@ -58,13 +60,13 @@ function projectOverlays(runtime: Runtime, layer: HTMLDivElement) {
   }
 }
 
-function Marker({ mark }: { mark: BoardMark }) {
+function Marker({ mark, producing }: { mark: BoardMark; producing?: string[] }) {
   const attributes = {
     "aria-label": mark.label, "data-island-position": mark.key, role: "img",
     className: `island-board3d__mark island-board3d__mark--${mark.kind}`,
   };
   if (mark.kind === "number") {
-    return <span {...attributes} data-hot={mark.number === 6 || mark.number === 8}>
+    return <span {...attributes} data-producing={producing?.includes(mark.key.slice("number:".length)) || undefined} data-hot={mark.number === 6 || mark.number === 8}>
       <strong>{mark.number}</strong>
       <span className="island-board3d__pips" aria-hidden="true">
         {Array.from({ length: probabilityDots(mark.number) }, (_, index) => <i key={index} />)}
@@ -158,7 +160,9 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
             view.resize(width, height);
             dpr = pixelRatio;
           }
+          const moving = current.board.animatePiece(performance.now());
           renderer.render(current.board.scene, view.camera);
+          if (moving) draw();
           projectOverlays(current, layer.current);
         } catch {
           failed();
@@ -227,7 +231,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
   useLayoutEffect(() => {
     runtime.current?.update(latest.current);
     setAlternatives(null);
-  }, [buildings, roads, robberTileId, choices?.vertices, choices?.edges, choices?.tiles, canPick]);
+  }, [buildings, roads, robberTileId, props.piece, choices?.vertices, choices?.edges, choices?.tiles, canPick]);
 
   useLayoutEffect(() => { runtime.current?.draw(); }, [display, alternatives]);
 
@@ -309,7 +313,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       onLostPointerCapture={(event) => gesture.current.points.delete(event.pointerId)}>
       <div className="island-board3d__canvas" ref={canvasHost} />
       <div className="island-board3d__marks" ref={layer}>
-        {display?.marks.map((mark) => <Marker key={mark.key} mark={mark} />)}
+        {display?.marks.map((mark) => <Marker key={mark.key} mark={mark} producing={props.producing} />)}
         {display?.targets.map((target) => {
           const option = options.findIndex(({ key }) => key === target.key) + 1;
           return <button key={target.key} type="button" aria-label={target.label} data-island-position={target.key}

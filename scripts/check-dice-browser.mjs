@@ -34,6 +34,8 @@ try {
     for (let right = 1; right <= 6; right++) {
       await page.evaluate(([a, b]) => window.showRoll([a, b], false), [left, right]);
       await page.waitForSelector('.island-dice[data-motion="rolling"]');
+      assert.equal(await page.getByTestId("roll-total").innerText(), "滚动中");
+      assert.equal(await page.getByRole("status").innerText(), "正在投骰…");
       await page.waitForSelector('.island-dice[data-motion="rest"]');
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       assert.equal(await page.getByRole("status").innerText(), left + " + " + right + " = " + (left + right));
@@ -138,6 +140,10 @@ try {
   }
   assert.equal(await phone.evaluate(() => window.submissions), 0, "still shaking");
   assert.ok(await phone.evaluate(() => window.hits) > 0, "rattle before settling, even with reduced motion");
+  await phone.getByRole("button", { name: "关闭骰子音效" }).tap();
+  const hitsBeforeMute = await phone.evaluate(() => window.hits);
+  for (const x of [-12, 12, -12]) await motion(x);
+  assert.equal(await phone.evaluate(() => window.hits), hitsBeforeMute, "muted shaking must be silent");
   await enable.tap();
   await phone.waitForTimeout(550);
   assert.equal(await phone.evaluate(() => window.submissions), 0, "disabling cancels the armed throw");

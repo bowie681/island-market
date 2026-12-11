@@ -4,18 +4,30 @@
 
 [在线试玩](https://island-market.diaochenhao.workers.dev/) · [本地启动](#本地启动) · [English](README.md)
 
+## 单人试玩
+
+本地启动后，选择 Island Market 和「4 人」，从八张地图中选一张，点「单人试玩」即可开局。昵称可留空。三名电脑会自己选点、建造、交易和投骰。房主可以暂停，再次打开同一房间链接会恢复进度。
+
+桌面可以用鼠标拖动骰子，手机可按住骰子滑动并松手，或点「摇手机投骰」后摇动手机。骰子停稳后显示点数和本次产出。手机的运动传感器通常需要 HTTPS 和浏览器授权。
+
 ## 在线试玩
 
 1. 打开[在线牌桌](https://island-market.diaochenhao.workers.dev/)，选择游戏和人数，输入昵称，再点「创建房间」。
 2. 让每位玩家用自己的手机扫描邀请二维码。满员后，房主点「开始游戏」。
 3. 要用电视显示棋盘，在房间菜单打开「公共屏」。玩家仍在自己手机上操作。
 
+## 自动验收
+
+`npm test` 验证游戏规则，并让电脑在八张四人地图上各完成一局。`npm run test:practice` 启动临时本地房间，用桌面与触屏浏览器测试单人试玩。如果本机已有 Chromium，可把 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 设为可执行文件路径，也可安装 Google Chrome。
+
+手机视口测试将缩放、连续落子和投骰的帧间隔 P95、超过 50 毫秒的帧数以及输入到首次反馈帧的时延写入 `test-results/local` 的 JSON 附件。在同一台设备、同一浏览器下，把 `ISLAND_PERF_BASELINE` 指向上一版本同项测试的 JSON 可进行回归对比。
+
 ## 本地启动
 
 安装 Git 和 Node.js 26（含 npm）。本地房间使用独立的 SQLite 存储，无需 Cloudflare 账号。
 
 ```sh
-git clone https://github.com/calvindiao/island-market.git
+git clone --branch blue-board-upgrade https://github.com/bowie681/island-market.git
 cd island-market
 npm ci
 npm run dev

@@ -2,7 +2,7 @@
 
 # Island Market
 
-**A browser board game for 4–8 people at the same table.**
+**A browser board game for solo practice or 4–8 people at the same table.**
 
 Scan a QR code to join from your phone, keep your hand private, and put the shared board on a TV.
 
@@ -26,13 +26,13 @@ The hosted demo uses Simplified Chinese. The game picker may show **海岛集市
 Install Git and Node.js 26 with npm. The local server uses its own SQLite storage and runs without a Cloudflare account.
 
 ```sh
-git clone https://github.com/calvindiao/island-market.git
+git clone --branch blue-board-upgrade https://github.com/bowie681/island-market.git
 cd island-market
 npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:8787](http://127.0.0.1:8787). To play several seats on one computer, use a separate browser profile per seat. Ordinary tabs in the same profile share a seat. Use the hosted demo for play across phones.
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787). For solo practice, choose Island Market, four seats and a map, then select **单人试玩**. Three computer opponents play at the same table. To manually control several seats on one computer, use a separate browser profile per seat. Ordinary tabs in the same profile share a seat. Use the hosted demo for play across phones.
 
 ## How to play
 

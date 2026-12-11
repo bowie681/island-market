@@ -15,7 +15,7 @@ const playerName = z.string().trim().min(1).max(24)
 const key = z.string().trim().regex(ACCESS_KEY);
 const createBody = z.union([
   z.strictObject({ name: playerName, gameKind: z.literal("island").optional(),
-    mapId: z.string().min(1).max(80), seatCount: seatCountSchema.optional() }),
+    practice: z.boolean().optional(), mapId: z.string().min(1).max(80), seatCount: seatCountSchema.optional() }),
   z.strictObject({ name: playerName, gameKind: z.literal("number-cove"), seatCount: seatCountSchema }),
 ]);
 const joinBody = z.strictObject({ name: playerName, invite: key });
@@ -65,7 +65,7 @@ async function createRoom(request: Request, url: URL, env: Env) {
   const { name } = values.data;
   const setup: RoomSetup = values.data.gameKind === "number-cove"
     ? { gameKind: "number-cove", seatCount: values.data.seatCount }
-    : { gameKind: "island", mapId: values.data.mapId, seatCount: values.data.seatCount ?? 4 };
+    : { gameKind: "island", mapId: values.data.mapId, practice: values.data.practice, seatCount: values.data.seatCount ?? 4 };
   if (!supportsRoomSetup(setup)) return error("请选择与人数相符的地图。", 400);
 
   const credentials = await newCredentials();

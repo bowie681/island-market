@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { DiceHeading } from "./DiceHeading";
+import { useLayoutEffect, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { DiceFaces, DiceScene } from "./IslandDiceScene";
 import { createDiceSound } from "./IslandDiceSound";
 import { DICE_ROLL_MS, FINAL_TAP_MS, FIRST_LANDING_MS, SECOND_LANDING_MS } from "./IslandDiceTiming";
@@ -8,6 +9,7 @@ import "./IslandDice.css";
 export interface IslandDiceProps {
   roll: { id: string; dice: DiceFaces } | null;
   canRoll: boolean;
+  onLanded?: (id: string) => void;
   onRoll: () => void | Promise<unknown>;
   reducedMotion?: boolean;
   disabled?: boolean;
@@ -23,7 +25,7 @@ function remember(key: string, enabled: boolean) {
 }
 
 const restFaces: DiceFaces = [1, 1];
-export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMotion = false, syncKey = 0 }: IslandDiceProps) {
+export function IslandDice({ roll, canRoll, onRoll, onLanded, disabled = false, reducedMotion = false, syncKey = 0 }: IslandDiceProps) {
   const [preferFlat, setPreferFlat] = useState(() => remembered("flat"));
   const [muted, setMuted] = useState(() => remembered("muted"));
   const [systemReduced, setSystemReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -136,7 +138,7 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
     };
   }, [useCanvas]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prior = previous.current;
     previous.current = { id: currentId, syncKey };
     currentFaces.current = faces;
@@ -154,6 +156,7 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
     };
     if (simpleMotion) {
       scene.current?.settle(faces);
+      onLanded?.(currentId);
       timers.current = [window.setTimeout(() => impact(2), 80)];
       return;
     }
@@ -169,7 +172,11 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
       window.setTimeout(() => impact(0, .82), SECOND_LANDING_MS),
       window.setTimeout(() => setTumble(null), SECOND_LANDING_MS),
       window.setTimeout(() => impact(2, .8), FINAL_TAP_MS),
-      window.setTimeout(() => setPlaying(false), DICE_ROLL_MS),
+      window.setTimeout(() => {
+        scene.current?.settle(faces);
+        setPlaying(false);
+        onLanded?.(currentId);
+      }, DICE_ROLL_MS),
     ];
   }, [currentId, syncKey, simpleMotion]);
 
@@ -240,9 +247,10 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
   if (canRoll && !disabled) caption = phone.enabled ? "摇动手机，停稳投骰" : "按住滑动，松手投骰";
   if (phone.shaking) caption = "停稳后投骰";
   if (pressed) caption = "松手投骰";
-  if (waiting) caption = "正在投骰…";
+  if (waiting || playing) caption = "正在投骰…";
   return <section className="island-dice" aria-label="骰盘" data-view={ready && useCanvas ? "3d" : "2d"}
       data-motion={playing ? "rolling" : "rest"} data-roll-id={currentId ?? ""}>
+    <DiceHeading rolling={playing} total={roll && !playing ? faces[0] + faces[1] : undefined} />
     <button ref={pad} type="button" className="island-dice__pad" aria-label="投骰"
         disabled={!canRoll || disabled || waiting} data-pressed={(pressed || phone.shaking) && !simpleMotion}
         onContextMenu={e => e.preventDefault()}

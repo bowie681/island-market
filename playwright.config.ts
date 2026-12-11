@@ -14,7 +14,8 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   outputDir: externalOrigin ? "test-results/public" : "test-results/local",
-  use: { baseURL, channel: "chrome", reducedMotion: "reduce", trace: "retain-on-failure" },
+  use: { baseURL, channel: "chrome", screenshot: "only-on-failure",
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }, reducedMotion: "reduce", trace: "retain-on-failure" },
   webServer: externalOrigin ? undefined : {
     command: `node node_modules/wrangler/bin/wrangler.js dev --local --ip 127.0.0.1 --port ${port} --persist-to "$ISLAND_E2E_STATE"`,
     cwd: process.env.ISLAND_TEST_RELEASE,

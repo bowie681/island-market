@@ -9,7 +9,7 @@ const repetitions = Number(process.env.ISLAND_RESUME_RUNS ?? 20);
 assert(Number.isSafeInteger(repetitions) && repetitions > 0);
 const p95 = a => Math.round([...a].sort((x, y) => x - y)[Math.ceil(a.length * .95) - 1]);
 const profiles = [
-  { name: "Chromium Android profile", engine: chromium, options: { channel: "chrome" }, profile: devices["Pixel 7"], width: 360 },
+  { name: "Chromium Android profile", engine: chromium, options: { channel: "chrome", executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }, profile: devices["Pixel 7"], width: 360 },
   { name: "WebKit iPhone profile", engine: webkit, options: {}, profile: devices["iPhone 13"], width: 390 },
 ];
 async function rehearse(origin, settings) {

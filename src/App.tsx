@@ -4,6 +4,7 @@ import { createNumberRoom, createRoom, inviteUrl, ROOM_CODE, roomApi, roomPath, 
 import { useRoom, useRoomCountdown } from "./client/useRoom";
 import type { ActiveRoom } from "./client/useRoom";
 import { BackgroundMusic } from "./components/BackgroundMusic";
+import { useTableFeedback } from "./components/useTableFeedback";
 import { DicePanel } from "./components/DicePanel";
 import { IslandBoard, IslandSilhouette, MapPreview } from "./components/IslandBoard";
 import type { BoardChoices, PickKind } from "./components/IslandBoard";
@@ -60,14 +61,13 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
   const [joinError, setJoinError] = useState("");
   const maps = mapsForSeats(seatCount);
   const map = maps.find((option) => option.id === mapId) ?? maps[0];
-  const create = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!name.trim() || busy) return;
+  const create = async (practice = false) => {
+    if ((!practice && !name.trim()) || busy) return;
     setBusy(true);
     setError("");
     try {
       const session = game === "island"
-        ? await createRoom(name.trim(), map.id, seatCount)
+        ? await createRoom(name.trim() || "岛主", map.id, seatCount, practice)
         : await createNumberRoom(name.trim(), seatCount);
       created(session);
     } catch (failure) {
@@ -95,7 +95,7 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
       <div className="home-copy">
         <h1 lang="en">Island Market</h1>
         <p>{game === "island"
-          ? `4 至 8 人围桌。轮流投骰、交易与建造，先拿到 ${WINNING_SCORE} 分的玩家获胜。`
+          ? `一个人和三名电脑试玩，或约 4 至 8 人围桌。轮流投骰、交易与建造，先拿到 ${WINNING_SCORE} 分的玩家获胜。`
           : "4 至 8 人一起猜数。每人选一个数字，等全桌提交后一起揭晓。"}</p>
       </div>
       <figure className="home-visual">
@@ -106,7 +106,7 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
       </figure>
       <section className="home-panel" aria-labelledby="create-heading">
         <h2 id="create-heading">创建房间</h2>
-        <form onSubmit={create}>
+        <form onSubmit={(event) => { event.preventDefault(); void create(); }}>
           <fieldset className="home-options game-options">
             <legend>选择游戏</legend>
             {GAMES.map((option) => <label key={option.id} className="home-option">
@@ -143,6 +143,8 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
           </fieldset>}
           {game === "island" && <p className="map-description" aria-live="polite">{map.description}</p>}
           {error && <p className="error-message" role="alert">{error}</p>}
+          {game === "island" && seatCount === 4 && <button type="button" className="secondary home-create"
+            onClick={() => void create(true)} disabled={busy}>单人试玩</button>}
           <button type="submit" className="primary home-create" disabled={busy}>{busy ? "正在创建…" : "创建房间"}</button>
         </form>
         <form className="home-join" onSubmit={join}>
@@ -294,11 +296,12 @@ function playersName(view: View, id: SeatId | null) {
   return view.seats.find((seat) => seat.id === id)?.name ?? "玩家";
 }
 
-function Scoreboard({ view }: { view: View }) {
+function Scoreboard({ view, gains }: { view: View; gains?: number[] }) {
   return <ol className="scoreboard" aria-label="公开比分" style={{ "--score-columns": view.seatCount } as CSSProperties}>
     {SEAT_STYLES.slice(0, view.seatCount).map((style, id) => {
       const seat = view.seats.find((player) => player.id === id);
       const mine = view.viewer === "player" && view.you.seatId === id;
+      const gained = gains?.[id] ?? 0;
       const active = view.actor === id && view.phase !== "finished";
       const role = view.seatCount > 4 && view.phase !== "finished"
         ? id === view.primarySeatId ? "primary" : id === view.secondarySeatId ? "partner" : undefined
@@ -315,6 +318,7 @@ function Scoreboard({ view }: { view: View }) {
           {active && <span className="sr-only">当前行动</span>}
           {role && <span className="score-role" data-role={role}>{role === "primary" ? "主行动" : "配对行动"}</span>}
           {seat && view.phase !== "lobby" && <div className="score-counts">
+            {gained > 0 && <span className="production-gain" aria-label={`获得 ${gained} 张资源牌`}>+{gained}</span>}
             <span title="资源牌数量" aria-label={`资源牌 ${seat.resourceCount} 张`}>资 {seat.resourceCount}</span>
             <span title="发展卡数量" aria-label={`发展卡 ${seat.developmentCount} 张`}>发 {seat.developmentCount}</span>
             {awards.map((award) => <img key={award.id} src={`${ASSETS}/svg/awards/${award.id}.svg`} title={award.name} alt={award.name} />)}
@@ -453,6 +457,7 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
 }) {
   const [build, setBuild] = useState<{ phaseId: number; mode: BuildMode | null } | null>(null);
   const boardRef = useRef<HTMLElement>(null);
+  const feedback = useTableFeedback(view, room.syncKey);
   const reduceMotion = useReducedMotion();
   const privateView = view.viewer === "player" ? view : null;
   const locked = !room.control.write || room.pending || room.connection !== "ready" || view.pausedRemainingMs !== null;
@@ -511,17 +516,17 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
     data-turn-role={view.turnRole}>
     <RoomMeta code={code} room={room} session={session} recoveryKey={recoveryKey} />
     <TurnBanner room={room} view={view} />
-    <Scoreboard view={view} />
+    <Scoreboard view={view} gains={feedback.production?.gains} />
     <div className="table-grid">
       <section ref={boardRef} className="map-panel" aria-label="棋盘">
         <div className="section-heading"><h2>{map.name}</h2><span>{map.tiles.length} 格 · {map.ports.length} 港</span></div>
         {pickHint && <p className="map-instruction" role="status">{pickHint}</p>}
         <IslandBoard map={map} buildings={view.buildings} roads={view.roads} robberTileId={view.robberTileId}
-          choices={choices} highlightNumber={view.roll ? view.roll.dice[0] + view.roll.dice[1] : undefined} onPick={pick} />
+          choices={choices} piece={feedback.piece} producing={feedback.production?.tiles} onPick={pick} />
       </section>
       <aside className="table-controls" aria-label={privateView ? "我的操作" : "公共状态"}>
         <DicePanel roll={view.roll} canRoll={Boolean(actions?.canRoll)} disabled={locked}
-          onRoll={() => room.sendAction({ type: "roll" })} syncKey={room.syncKey} reducedMotion={reduceMotion} />
+          onLanded={feedback.onLanded} onRoll={() => room.sendAction({ type: "roll" })} syncKey={room.syncKey} reducedMotion={reduceMotion} />
         {privateView && <PlayerActions key={view.phaseId} view={privateView} locked={locked} send={room.sendAction} mode={mode} choose={choose} />}
       </aside>
     </div>

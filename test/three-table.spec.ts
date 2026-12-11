@@ -73,6 +73,7 @@ test("a 3D seat builds on Twin Ridges and drag-rolls the same dice seen on three
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     const dice = host.locator(".island-dice");
     await expect(dice).not.toHaveAttribute("data-roll-id", "");
+    await expect(host.getByTestId("roll-total")).toHaveText("滚动中");
     const rollId = (await dice.getAttribute("data-roll-id"))!;
     await expect(dice).toHaveAttribute("data-motion", "rest");
     const total = await host.getByTestId("roll-total").innerText();

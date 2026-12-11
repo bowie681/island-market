@@ -39,6 +39,7 @@ export function projectView(state: Snapshot, seatId: SeatId | null, now: number)
     roads: { ...state.roads },
     robberTileId: state.robberTileId,
     roll: state.roll ? {
+      ...(state.roll.production && { production: structuredClone(state.roll.production) }),
       id: state.roll.id, dice: [state.roll.dice[0], state.roll.dice[1]], seatId: state.roll.seatId, turn: state.roll.turn,
     } : null,
     awards: { longestRoad: state.awards.longestRoad, largestArmy: state.awards.largestArmy },
@@ -46,7 +47,8 @@ export function projectView(state: Snapshot, seatId: SeatId | null, now: number)
     freeRoadsRemaining: state.freeRoadsRemaining,
     winner: state.winner ? { seatId: state.winner.seatId, score: state.winner.score } : null,
     event: state.event
-      ? { kind: state.event.kind, seatId: state.event.seatId, targetSeatId: state.event.targetSeatId } : null,
+      ? { kind: state.event.kind, seatId: state.event.seatId, targetSeatId: state.event.targetSeatId,
+          ...(state.event.pieceId && { pieceId: state.event.pieceId }) } : null,
   };
   if (seatId === null || !state.seats[seatId]) return { ...publicState, viewer: "public" };
   const seat = state.seats[seatId];
@@ -55,6 +57,8 @@ export function projectView(state: Snapshot, seatId: SeatId | null, now: number)
     ...publicState,
     viewer: "player",
     you: {
+      ...(state.tradeReply?.from === seatId && state.tradeReply.phaseId === state.phaseId
+        && { tradeReply: { seatId: state.tradeReply.to, accepted: state.tradeReply.accepted } }),
       seatId,
       host: seatId === 0,
       hand: { ...seat.hand },

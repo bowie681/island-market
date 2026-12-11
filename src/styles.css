@@ -534,3 +534,19 @@ strong { font-weight: 750; }
   .header-room strong { font-size: 12px; }
   .music-toggle { padding-inline: 7px; }
 }
+
+.home-create + .home-create { margin-top: 8px; }
+.production-gain { color: #175636; background: #daefbd; border-radius: 4px; padding-inline: 3px; font-weight: 800; }
+.island-board3d__mark[data-producing] { outline: 3px solid #ffe47e; }
+@media (prefers-reduced-motion: no-preference) {
+  .arriving-road path { stroke-dasharray: 1; animation: pave-road 380ms ease-out; }
+  .arriving-building { transform-box: fill-box; transform-origin: center bottom; animation: place-building 400ms ease-out; }
+  .production-gain, .producing-tile, .island-board3d__mark[data-producing] { animation: harvest-glow 900ms ease-out; }
+}
+@keyframes pave-road { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes place-building {
+  from { opacity: .2; transform: translateY(-40%) scale(.92); }
+  75% { transform: translateY(2%) scale(1.06, .96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes harvest-glow { from { opacity: .4; } 40% { opacity: 1; } 65% { opacity: .65; } }

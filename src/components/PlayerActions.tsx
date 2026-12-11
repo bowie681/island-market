@@ -312,6 +312,9 @@ export function PlayerActions({ view, locked, send, mode, choose }: Controls & {
       </div>
     </section>}
     <PrivateHand view={view} />
+    {view.you.tradeReply && <p role="status" className="private-note">
+      {view.seats[view.you.tradeReply.seatId].name}{view.you.tradeReply.accepted ? "已接受报价" : "已拒绝报价"}
+    </p>}
     <Offers view={view} locked={locked} send={send} revise={(id) => {
       setRevising(id);
       setOpenedRevision(view.you.offers.find((offer) => offer.id === id)?.revision ?? null);

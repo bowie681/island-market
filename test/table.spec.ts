@@ -8,7 +8,7 @@ import {
 import type { PlayerView, SeatCount, SeatId, View } from "../src/shared/model";
 import type { Action, Command, Receipt, ServerMessage } from "../src/shared/protocol";
 import templates from "../island-maps.json" with { type: "json" };
-import { chooseAction, chooseDiscard, choosePartnerBankTrade } from "./table-strategy";
+import { chooseAction, chooseDiscard, choosePartnerBankTrade } from "../src/game/strategy";
 
 const MAP = templates.maps[0];
 const INDEX_ORDER = [0, 1, 2, 3, 3, 2, 1, 0];
@@ -598,7 +598,7 @@ test.describe("paired tables", () => {
       const widths = Array.from({ length: seatCount }, (_, seat) => [360, 390, 412, 430][seat % 4]);
       const contexts: SeatBrowser[] = [];
       const modelBrowser = seatCount === 8 ? await browser.browserType().launch({
-        channel: "chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        channel: "chrome", executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
       }) : null;
       try {
         const tabs = await Promise.all(widths.map(async (width, seat) => {

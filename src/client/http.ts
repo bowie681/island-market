@@ -23,8 +23,8 @@ export async function roomRequest<T>(path: string, payload?: object, signal?: Ab
   return response.json() as Promise<T>;
 }
 
-export function createRoom(name: string, mapId: string, seatCount: SeatCount = 4) {
-  return roomRequest<JoinedSession>("/api/rooms", { name, mapId, ...(seatCount === 4 ? {} : { seatCount }) });
+export function createRoom(name: string, mapId: string, seatCount: SeatCount = 4, practice = false) {
+  return roomRequest<JoinedSession>("/api/rooms", { name, mapId, ...(practice && { practice }), ...(seatCount === 4 ? {} : { seatCount }) });
 }
 
 export function createNumberRoom(name: string, seatCount: SeatCount) {

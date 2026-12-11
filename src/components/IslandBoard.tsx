@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useId, useMemo, useRef, useState } from "react";
 import type { ComponentType, KeyboardEvent, PointerEvent, ReactNode } from "react";
+import type { PieceArrival } from "./useTableFeedback";
 import { geometry, screenPoint, tileCenter, tileCorners } from "../shared/maps";
 import type { GridPoint } from "../shared/maps";
 import { RESOURCE_LABEL, SEAT_STYLES } from "../shared/model";
@@ -13,6 +14,8 @@ export interface BoardChoices {
 }
 
 interface BoardProps {
+  piece?: PieceArrival;
+  producing?: string[];
   map: IslandMap;
   buildings: Record<string, Building>;
   roads: Record<string, SeatId>;
@@ -115,7 +118,7 @@ export function IslandBoard(props: BoardProps & { highlightNumber?: number; allo
   </div>;
 }
 
-function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, highlightNumber, modeToggle, showZoom = true }:
+function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, piece, producing, highlightNumber, modeToggle, showZoom = true }:
   BoardProps & { highlightNumber?: number; modeToggle?: ReactNode; showZoom?: boolean }) {
   const board = geometry(map);
   const water = useId();
@@ -210,7 +213,7 @@ function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, 
         const isRobber = tile.id === robberTileId;
         const pickable = tileOptions.has(tile.id);
         const number = tile.number;
-        const produced = number !== null && number === highlightNumber && !isRobber;
+        const produced = producing?.includes(tile.id) || (number !== null && number === highlightNumber && !isRobber);
         const pips = number === null ? 0 : 6 - Math.abs(number - 7);
         const offset = ROBBER_OFFSET[tile.terrain];
         return <g key={tile.id} data-tile-id={tile.id} data-pickable={pickable || undefined}
@@ -223,7 +226,7 @@ function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, 
           <polygon points={asPolygon(poly)} fill={LAND_COLOR[tile.terrain]} stroke="#32483a" strokeWidth=".055" />
           <image href={`${SVG_ROOT}/board/${TILE_SVG[tile.terrain]}.svg`}
             x={cx - 12 / 11} y={cy - 12 / 11} width={24 / 11} height={24 / 11} pointerEvents="none" />
-          {produced && <polygon points={asPolygon(poly)} fill="none" stroke="#fee47b" strokeWidth=".074" pointerEvents="none" />}
+          {produced && <polygon className="producing-tile" points={asPolygon(poly)} fill="#ffea7a44" stroke="#fee47b" strokeWidth=".074" pointerEvents="none" />}
           {tile.number !== null && <g className="tile-token" pointerEvents="none">
             <circle cx={cx} cy={cy + 0.035} r=".29" fill="#544f35" opacity=".25" />
             <circle cx={cx} cy={cy} r=".28" fill={produced ? "#fff0ad" : "#fff5dd"} stroke="#746347" strokeWidth=".027" />
@@ -280,10 +283,10 @@ function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, 
           aria-label={pickable ? `在道路位置 ${id.slice(2)} 铺路` : undefined}
           onClick={pickable ? () => pick("edge", id) : undefined}
           onKeyDown={pickable ? (event) => onActivate(event, () => onPick("edge", id)) : undefined}>
-          {seat !== undefined && <g pointerEvents="none">
+          {seat !== undefined && <g className={piece?.id === id ? "arriving-road" : undefined} pointerEvents="none">
             <title>{`${SEAT_STYLES[seat].name}席的道路`}</title>
-            <path d={inset} stroke="#fff1cb" strokeWidth=".17" strokeLinecap="round" />
-            <path d={inset} stroke={SEAT_STYLES[seat].color} strokeWidth=".107" strokeLinecap="round" />
+            <path d={inset} pathLength="1" stroke="#fff1cb" strokeWidth=".17" strokeLinecap="round" />
+            <path d={inset} pathLength="1" stroke={SEAT_STYLES[seat].color} strokeWidth=".107" strokeLinecap="round" />
             <text x={mid[0]} y={mid[1] + 0.056} textAnchor="middle" fontSize=".168" stroke="#fff5dd"
               strokeWidth=".042" paintOrder="stroke" fill={SEAT_STYLES[seat].color}>{SEAT_STYLES[seat].symbol}</text>
           </g>}
@@ -310,11 +313,11 @@ function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, 
           tabIndex={pickable ? 0 : undefined} aria-label={pickable ? `${structure ? "升级" : "建村于"}路口 ${id.slice(2)}` : undefined}
           onClick={pickable ? () => pick("vertex", id) : undefined}
           onKeyDown={pickable ? (event) => onActivate(event, () => onPick("vertex", id)) : undefined}>
-          {structure && <>
+          {structure && <g className={piece?.id === id ? "arriving-building" : undefined}>
             <title>{`${SEAT_STYLES[structure.seat].name}席的${structure.kind === "city" ? "城市" : "村庄"}`}</title>
             <path d={silhouette} fill={color} stroke="#fff3ce" strokeWidth=".052" strokeLinejoin="round" />
             <text x="0" y=".092" textAnchor="middle" fill="#fff5dd" fontSize=".153" pointerEvents="none">{symbol}</text>
-          </>}
+          </g>}
           {pickable && <>
             <circle r=".27" fill="transparent" />
             <circle className="vertex-selection" r={structure ? ".245" : ".14"} fill={structure ? "none" : "#ffe98c"} stroke={structure ? "#ffe98c" : "#62492b"} strokeWidth=".042" pointerEvents="none" />

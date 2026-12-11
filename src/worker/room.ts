@@ -1,3 +1,4 @@
+import { isPractice, nextComputerSeat, playComputer } from "../game/practice";
 import { DurableObject } from "cloudflare:workers";
 import type { ActiveGame, GameSnapshot, RoomSetup } from "../platform/contracts";
 import { createGame, isUnsupportedSnapshot, restoreGame } from "../platform/games";
@@ -71,6 +72,11 @@ export class IslandRoom extends DurableObject<Env> {
         seat_id INTEGER NOT NULL,
         kind TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS computer_turn (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        version INTEGER NOT NULL,
+        due_at INTEGER NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS room_retention (
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
         purge_at INTEGER
@@ -113,7 +119,7 @@ export class IslandRoom extends DurableObject<Env> {
       gameKind: room.game.snapshot.gameKind,
       seatId,
       host: seatId === 0,
-      ...(seatId === 0 ? { invite: room.invite } : {}),
+      ...(seatId === 0 && !room.game.snapshot.practice ? { invite: room.invite } : {}),
     };
   }
 
@@ -423,15 +429,7 @@ export class IslandRoom extends DurableObject<Env> {
         ? { id: command.id, version: resolution.state.snapshot.version, ok: true }
         : deny(resolution.error);
       if (resolution.ok) {
-        const next = resolution.state.snapshot;
-        this.writeVersion(next, identity.seatId, command.action.type, input.now);
-        if (next.phase === "finished") {
-          const purgeAt = input.now + FINISHED_ROOM_RETENTION_MS;
-          const optIn = this.sql.exec(
-            "UPDATE room_retention SET purge_at = ? WHERE singleton = 1 AND purge_at IS NULL RETURNING singleton", purgeAt,
-          );
-          if (optIn.toArray().length) await this.ctx.storage.setAlarm(purgeAt);
-        }
+        await this.commitAction(resolution.state.snapshot, identity.seatId, command.action.type, input.now);
       }
       this.sql.exec(
         "INSERT INTO receipts (game_id, seat_id, command_id, fingerprint, receipt) VALUES (?, ?, ?, ?, ?)",
@@ -449,7 +447,48 @@ export class IslandRoom extends DurableObject<Env> {
     if (result.state) this.broadcast(result.state);
   }
 
+  // Called inside the same transaction as the command or alarm that advanced the snapshot.
+  private async commitAction(state: GameSnapshot, seat: SeatId, kind: string, now: number) {
+    this.writeVersion(state, seat, kind, now);
+    if (isPractice(state)) {
+      this.sql.exec("DELETE FROM computer_turn");
+      if (nextComputerSeat(state) !== null) {
+        const due = now + (kind === "roll" ? 1250 : 580);
+        this.sql.exec("INSERT INTO computer_turn (singleton, version, due_at) VALUES (1, ?, ?)", state.version, due);
+        await this.ctx.storage.setAlarm(due);
+        return;
+      }
+      await this.ctx.storage.deleteAlarm();
+    }
+    if (state.phase === "finished") {
+      const purgeAt = now + FINISHED_ROOM_RETENTION_MS;
+      this.sql.exec("UPDATE room_retention SET purge_at = ? WHERE singleton = 1", purgeAt);
+      await this.ctx.storage.setAlarm(purgeAt);
+    }
+  }
+
   async alarm() {
+    const advanced = await this.ctx.storage.transaction(async () => {
+      const pending = this.sql.exec<{ version: number; due_at: number }>(
+        "SELECT version, due_at FROM computer_turn WHERE singleton = 1",
+      ).toArray()[0];
+      if (!pending) return null;
+      const input = ruleInput();
+      if (pending.due_at > input.now) {
+        await this.ctx.storage.setAlarm(pending.due_at);
+        return null;
+      }
+      const state = this.readRoom()?.game.snapshot;
+      if (!state || state.version !== pending.version || !isPractice(state)) return null;
+      const move = playComputer(state, input);
+      if (!move) return null;
+      await this.commitAction(move.state, move.seat, move.action.type, input.now);
+      return restoreGame(move.state);
+    });
+    if (advanced) {
+      this.broadcast(advanced);
+      return;
+    }
     const purgeAt = this.sql.exec<{ purge_at: number | null }>(
       "SELECT purge_at FROM room_retention WHERE singleton = 1",
     ).toArray()[0]?.purge_at;
@@ -461,6 +500,7 @@ export class IslandRoom extends DurableObject<Env> {
     const purged = this.ctx.storage.transactionSync(() => {
       if (this.readRoom()?.game.snapshot.phase !== "finished") return false;
       this.sql.exec(`
+        DELETE FROM computer_turn;
         DELETE FROM receipts;
         DELETE FROM events;
         DELETE FROM member_tabs;

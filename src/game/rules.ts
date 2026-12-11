@@ -26,6 +26,8 @@ export interface RuleInput {
 }
 
 export interface Snapshot {
+  practice?: true;
+  tradeReply?: { from: SeatId; to: SeatId; phaseId: number; accepted: boolean };
   readonly gameKind: "island";
   readonly schemaVersion: 2;
   readonly rulesId: IslandRulesId;
@@ -172,6 +174,8 @@ function draw(state: Snapshot, seat: SeatId, bundle: Bundle) {
 }
 
 function distribute(state: Snapshot, requests: Counts[]) {
+  const gains = state.seats.map(() => 0);
+  const paid = new Set<Resource>();
   for (const resource of RESOURCES) {
     const recipients = state.seats.filter(({ id }) => requests[id][resource] > 0);
     const total = recipients.reduce((sum, { id }) => sum + requests[id][resource], 0);
@@ -179,21 +183,27 @@ function distribute(state: Snapshot, requests: Counts[]) {
     for (const { id } of recipients) {
       const amount = Math.min(requests[id][resource], state.bank[resource]);
       draw(state, id, { [resource]: amount });
+      gains[id] += amount;
+      if (amount) paid.add(resource);
     }
   }
+  return { gains, paid };
 }
 
 function produce(state: Snapshot, total: number) {
   const board = geometry(state.map);
   const requests = state.seats.map(() => emptyCounts());
-  for (const tile of board.producing.get(total) ?? []) {
-    if (tile.id === state.robberTileId || tile.terrain === "desert") continue;
+  const producing = (board.producing.get(total) ?? []).filter(tile => tile.id !== state.robberTileId
+    && board.tileVertices.get(tile.id)?.some(id => state.buildings[id]));
+  for (const tile of producing) {
+    if (tile.terrain === "desert") continue;
     for (const vertexId of board.tileVertices.get(tile.id) ?? []) {
       const building = state.buildings[vertexId];
       if (building) requests[building.seat][tile.terrain] += building.kind === "city" ? 2 : 1;
     }
   }
-  distribute(state, requests);
+  const { gains, paid } = distribute(state, requests);
+  return { gains, tiles: producing.filter(tile => tile.terrain !== "desert" && paid.has(tile.terrain)).map(tile => tile.id) };
 }
 
 function grantOpeningResources(state: Snapshot, seat: SeatId, vertexId: string) {
@@ -422,6 +432,7 @@ function proposeTrade(state: Snapshot, seat: SeatId, action: Extract<Action, { t
     id: current?.id ?? random.id(), revision: current ? current.revision + 1 : 1,
     from: seat, to: targetSeatId, phaseId: state.phaseId, give, want,
   };
+  delete state.tradeReply;
   state.offers = [...state.offers.filter(({ id }) => id !== offer.id), offer];
   return null;
 }
@@ -440,6 +451,9 @@ function respondTrade(state: Snapshot, seat: SeatId, action: Extract<Action, { t
     changeHand(to, offer.want, -1);
     changeHand(from, offer.want, 1);
     state.event = { kind: "trade", seatId: offer.from, targetSeatId: offer.to };
+  }
+  if (state.practice && action.response !== "cancel") {
+    state.tradeReply = { from: offer.from, to: seat, phaseId: state.phaseId, accepted: action.response === "accept" };
   }
   state.offers = state.offers.filter(({ id }) => id !== offer.id);
   return null;
@@ -487,7 +501,7 @@ function apply(state: Snapshot, seat: SeatId, action: Action, input: RuleInput):
         pay(state, seat, COSTS.settlement);
         updateRoadAward(state);
       }
-      state.event = { kind: "settlement", seatId: seat };
+      state.event = { kind: "settlement", seatId: seat, pieceId: action.vertexId };
       break;
     }
     case "place-road": {
@@ -517,7 +531,7 @@ function apply(state: Snapshot, seat: SeatId, action: Action, input: RuleInput):
         state.freeRoadsRemaining -= 1;
         if (state.freeRoadsRemaining === 0 || legalRoads(state, seat).length === 0) resumeAfterEffect(state, now);
       }
-      state.event = { kind: "road", seatId: seat };
+      state.event = { kind: "road", seatId: seat, pieceId: action.edgeId };
       break;
     }
     case "upgrade-city":
@@ -526,7 +540,7 @@ function apply(state: Snapshot, seat: SeatId, action: Action, input: RuleInput):
       if (!canPay(player.hand, COSTS.city)) return "insufficient-resources";
       pay(state, seat, COSTS.city);
       state.buildings[action.vertexId] = { seat, kind: "city" };
-      state.event = { kind: "city", seatId: seat };
+      state.event = { kind: "city", seatId: seat, pieceId: action.vertexId };
       break;
     case "roll": {
       if (!own || state.phase !== "roll") return "not-allowed";
@@ -541,7 +555,7 @@ function apply(state: Snapshot, seat: SeatId, action: Action, input: RuleInput):
         }
         transition(state, Object.keys(state.discards).length ? "discard" : "robber", now);
       } else {
-        produce(state, total);
+        state.roll.production = produce(state, total);
         transition(state, "action", now);
       }
       state.event = { kind: "roll", seatId: seat };
