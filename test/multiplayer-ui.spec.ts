@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the homepage offers only the three island maps for each seat count", async ({ page }) => {
+test("the homepage offers eight island maps for each seat count", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
   const games = page.getByRole("group", { name: "选择游戏" });
@@ -12,6 +12,7 @@ test("the homepage offers only the three island maps for each seat count", async
   await expect(chooseSeats(4)).toBeChecked();
   await expect(seats.getByRole("radio")).toHaveCount(5);
   await expect(maps.getByRole("radio", { name: "初禾原" })).toBeChecked();
+  const newMaps = ["月环潟湖", "风钩海湾", "双岬海角", "星芒浅滩", "长潮水道"];
 
   for (const [count, names] of [
     [4, ["初禾原", "白帆商港", "双岭隘口"]],
@@ -21,8 +22,10 @@ test("the homepage offers only the three island maps for each seat count", async
     [8, ["环岛集市", "镜湖商岸", "长风走廊"]],
   ] as const) {
     await chooseSeats(count).check();
-    await expect(maps.getByRole("radio")).toHaveCount(3);
-    for (const name of names) await expect(maps.getByRole("radio", { name, exact: true })).toBeVisible();
+    await expect(maps.getByRole("radio")).toHaveCount(8);
+    for (const name of [...names, ...newMaps]) await expect(maps.getByRole("radio", { name, exact: true })).toBeVisible();
+    await maps.getByRole("radio", { name: "月环潟湖", exact: true }).check();
+    await expect(page.getByRole("group", { name: "月环潟湖棋盘", exact: true })).toBeVisible();
     await maps.getByRole("radio", { name: names[2], exact: true }).check();
     await expect(maps.getByRole("radio", { name: names[2], exact: true })).toBeChecked();
     await expect(page.getByText("实验房规", { exact: true })).toHaveCount(count >= 7 ? 1 : 0);

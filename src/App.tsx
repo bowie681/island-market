@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent } from "react";
 import { createNumberRoom, createRoom, inviteUrl, ROOM_CODE, roomApi, roomPath, roomRequest, sessionFor } from "./client/http";
 import { useRoom, useRoomCountdown } from "./client/useRoom";
 import type { ActiveRoom } from "./client/useRoom";
+import { BackgroundMusic } from "./components/BackgroundMusic";
 import { DicePanel } from "./components/DicePanel";
 import { IslandBoard, IslandSilhouette, MapPreview } from "./components/IslandBoard";
 import type { BoardChoices, PickKind } from "./components/IslandBoard";
@@ -41,7 +42,10 @@ function Brand({ room, screen }: { room?: string; screen?: boolean }) {
       </svg>
       <span lang="en">Island Market</span>
     </a>
-    {room && <span className="header-room">{screen ? "公共屏" : "房间"} <strong>{room}</strong></span>}
+    <div className="header-controls">
+      {room && <span className="header-room">{screen ? "公共屏" : "房间"} <strong>{room}</strong></span>}
+      <BackgroundMusic />
+    </div>
   </header>;
 }
 
@@ -87,9 +91,7 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
       setJoinError("请输入 8 位房间号或本站邀请链接。");
     }
   }
-  return <>
-    <Brand />
-    <main className="home-shell">
+  return <main className="home-shell">
       <div className="home-copy">
         <h1 lang="en">Island Market</h1>
         <p>{game === "island"
@@ -97,7 +99,10 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
           : "4 至 8 人一起猜数。每人选一个数字，等全桌提交后一起揭晓。"}</p>
       </div>
       <figure className="home-visual">
-        <img src={`${ASSETS}/table.webp`} alt="由木制村庄、六边形地块与陶骰组成的海岛棋桌" width="1152" height="960" />
+        {game === "island" ? <>
+          <MapPreview key={map.id} map={map} />
+          <figcaption><strong>{map.name}</strong><span>{map.tiles.length} 个地块 · {map.ports.length} 个港口</span></figcaption>
+        </> : <img src={`${ASSETS}/table.webp`} alt="由木制村庄、六边形地块与陶骰组成的海岛棋桌" width="1152" height="960" />}
       </figure>
       <section className="home-panel" aria-labelledby="create-heading">
         <h2 id="create-heading">创建房间</h2>
@@ -149,8 +154,7 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
           {joinError && <p className="error-message" role="alert">{joinError}</p>}
         </form>
       </section>
-    </main>
-  </>;
+    </main>;
 }
 
 function JoinPage({ code, invite, joined, reason }: {
@@ -175,7 +179,6 @@ function JoinPage({ code, invite, joined, reason }: {
     }
   }
   return <>
-    <Brand room={code} />
     <main className="entry-shell">
       <section className="entry-panel">
         <h1>{recover ? "恢复原席" : "加入牌桌"}</h1>
@@ -535,7 +538,6 @@ function LiveRoom({ code, session, invite, recoveryKey, joined }: {
     ({ id, templateVersion }) => id === view.mapId && templateVersion === view.templateVersion,
   );
   return <>
-    <Brand room={code} screen={!session} />
     {!view ? <main className="entry-shell">
       <section className="entry-panel connection-panel" data-connection={room.connection}>
         <h1>{session ? "正在连接牌桌" : "正在连接公共屏"}</h1>
@@ -574,12 +576,12 @@ function PlayerRoom({ code, invite, initial, onJoined }: {
     });
     return () => controller.abort();
   }, [code, initial, attempt]);
-  if (error && !session) return <><Brand room={code} /><main className="entry-shell">
+  if (error && !session) return <><main className="entry-shell">
     <section className="entry-panel"><h1>无法连接房间</h1><p role="alert">{error}</p>
       <button className="primary" type="button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>重试</button>
     </section>
   </main></>;
-  if (!session) return <><Brand room={code} /><main className="entry-shell">
+  if (!session) return <><main className="entry-shell">
     <section className="entry-panel"><h1>正在查找席位</h1><p role="status">正在连接房间。</p></section>
   </main></>;
   if (session.kind === "guest") return <JoinPage code={code} invite={invite} joined={onJoined} />;
@@ -604,8 +606,14 @@ export default function App() {
     setJoined(session);
     navigate(roomPath(session.roomCode), route.kind === "room");
   }
-  if (route.kind === "home") return <Home created={enter} open={navigate} />;
-  if (route.kind === "screen") return <LiveRoom key={`screen-${route.code}`} code={route.code} invite="" session={null} joined={enter} />;
-  return <PlayerRoom key={route.code} code={route.code} invite={route.invite}
-    initial={joined?.roomCode === route.code ? joined : undefined} onJoined={enter} />;
+  const content = route.kind === "home"
+    ? <Home created={enter} open={navigate} />
+    : route.kind === "screen"
+      ? <LiveRoom key={`screen-${route.code}`} code={route.code} invite="" session={null} joined={enter} />
+      : <PlayerRoom key={route.code} code={route.code} invite={route.invite}
+          initial={joined?.roomCode === route.code ? joined : undefined} onJoined={enter} />;
+  return <div className={route.kind === "home" ? "home-page" : undefined}>
+    <Brand room={route.kind === "home" ? undefined : route.code} screen={route.kind === "screen"} />
+    {content}
+  </div>;
 }

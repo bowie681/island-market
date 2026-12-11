@@ -281,7 +281,7 @@ test("four mobile seats complete a real SVG game and recover a committed roll", 
     await test.step("create an invitation, fill four seats, and open the public screen", async () => {
       await host.page.goto("/");
       await host.page.getByLabel("昵称", { exact: true }).fill(NAMES[0]);
-      await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(3);
+      await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(8);
       await host.page.getByRole("radio", { name: /初禾原/ }).check();
       await host.button("创建房间").click();
       await expect(host.page.locator('[data-phase="lobby"]')).toBeVisible();
@@ -624,7 +624,7 @@ test.describe("paired tables", () => {
           await expect(host.page.getByRole("radio", { name: "4 人", exact: true })).toBeChecked();
           await host.page.getByRole("radio", { name: `${seatCount} 人`, exact: true }).check();
           await host.page.getByRole("radio", { name: map.name, exact: true }).check();
-          await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(3);
+          await expect(host.page.getByRole("group", { name: "选择地图" }).getByRole("radio")).toHaveCount(8);
           if (seatCount >= 7) await expect(host.page.getByText("实验房规", { exact: true })).toBeVisible();
           await host.page.getByLabel("昵称", { exact: true }).fill(PAIRED_NAMES[0]);
           await host.button("创建房间").click();

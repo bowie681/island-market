@@ -52,7 +52,7 @@ const LAND_LABEL: Record<Terrain, string> = {
   wood: "森林", brick: "丘陵", wool: "牧场", grain: "麦田", ore: "矿山", desert: "沙漠",
 };
 const LAND_COLOR: Record<Terrain, string> = {
-  wood: "#718e62", brick: "#bb775b", wool: "#aac57f", grain: "#d4ad57", ore: "#819a9c", desert: "#e1be85",
+  wood: "#397753", brick: "#bd6745", wool: "#8cac4b", grain: "#e1ae45", ore: "#728e9d", desert: "#e3bd80",
 };
 const ROBBER_OFFSET: Record<Terrain, GridPoint> = {
   wood: [-0.47, 0.08], brick: [-0.47, 0.27], wool: [0.47, 0.08],
@@ -119,6 +119,11 @@ function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, 
   BoardProps & { highlightNumber?: number; modeToggle?: ReactNode; showZoom?: boolean }) {
   const board = geometry(map);
   const water = useId();
+  const coast = useMemo(() => [...board.edges.values()]
+    .filter(({ tiles }) => tiles.length === 1)
+    .map(({ vertices: [start, end] }) =>
+      `M${screenPoint(board.vertices.get(start)!.point)}L${screenPoint(board.vertices.get(end)!.point)}`)
+    .join(""), [board]);
   const [zoom, setZoom] = useState(1);
   const [shift, setShift] = useState<GridPoint>([0, 0]);
   const drag = useRef<{ id: number; x: number; y: number; shift: GridPoint; moved: boolean } | null>(null);
@@ -184,12 +189,21 @@ function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, 
       role="group" aria-label={`${map.name}棋盘`}
       onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release}>
       <defs>
+        <linearGradient id={water + "-color"} x2=".78" y2="1">
+          <stop stopColor="#2b8cb2" />
+          <stop offset="1" stopColor="#104e7a" />
+        </linearGradient>
         <pattern id={water} width="1.25" height=".9" patternUnits="userSpaceOnUse">
-          <path d="M.2 .44q.17 -.14 .34 0t.34 0" fill="none" stroke="#b7dac8" strokeOpacity=".2" strokeWidth=".025" />
+          <path d="M.2 .44q.17 -.14 .34 0t.34 0" fill="none" stroke="#a2e0fa" strokeOpacity=".24" strokeWidth=".025" />
         </pattern>
       </defs>
-      <rect x={left - 3} y={top - 3} width={width + 6} height={height + 6} fill="#356762" />
+      <rect x={left - 3} y={top - 3} width={width + 6} height={height + 6} fill={`url(#${water}-color)`} />
       <rect x={left - 3} y={top - 3} width={width + 6} height={height + 6} fill={`url(#${water})`} />
+      <g fill="none" strokeLinecap="round" pointerEvents="none" aria-hidden="true">
+        <path d={coast} stroke="#6db9d7" strokeWidth=".48" />
+        <path d={coast} stroke="#c4ebdb" strokeWidth=".34" />
+        <path d={coast} stroke="#edcf91" strokeWidth=".24" />
+      </g>
       {map.tiles.map((tile) => {
         const [cx, cy] = screenPoint(tileCenter(tile));
         const poly = tileCorners(tile).map(screenPoint);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { DiceFaces, DiceScene } from "./IslandDiceScene";
 import { createDiceSound } from "./IslandDiceSound";
+import { DICE_ROLL_MS, FINAL_TAP_MS, FIRST_LANDING_MS, SECOND_LANDING_MS } from "./IslandDiceTiming";
 import "./IslandDice.css";
 
 export interface IslandDiceProps {
@@ -30,6 +31,7 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
   const [pressed, setPressed] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [tumble, setTumble] = useState<DiceFaces | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pad = useRef<HTMLButtonElement>(null);
   const scene = useRef<DiceScene | null>(null);
@@ -50,6 +52,7 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
     setPlaying(false);
+    setTumble(null);
   }
   function clearWait() {
     window.clearTimeout(waitTimer.current);
@@ -117,17 +120,31 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
     if (!changed && !recovered && !simpleMotion) return;
     clearWait();
     stopEffects();
-    if (!currentId || !changed || recovered || simpleMotion || document.hidden) {
+    if (!currentId || !changed || recovered || document.hidden) {
       scene.current?.settle(faces);
+      return;
+    }
+    const impact = (index: number, volume?: number) => {
+      if (!muteRef.current && !document.hidden) sound.current?.hit(index, volume);
+    };
+    if (simpleMotion) {
+      scene.current?.settle(faces);
+      timers.current = [window.setTimeout(() => impact(2), 80)];
       return;
     }
     scene.current?.play(faces);
     setPlaying(true);
-    const impact = (index: number) => { if (!muteRef.current && !document.hidden) sound.current?.hit(index); };
+    setTumble([3, 6]);
     timers.current = [
-      window.setTimeout(() => impact((faces[0] + faces[1]) % 2), 317),
-      window.setTimeout(() => impact(2), 517),
-      window.setTimeout(() => setPlaying(false), 735),
+      window.setTimeout(() => impact(0, .45), 105),
+      window.setTimeout(() => setTumble([5, 2]), 140),
+      window.setTimeout(() => setTumble([2, 4]), 285),
+      window.setTimeout(() => impact(1), FIRST_LANDING_MS),
+      window.setTimeout(() => setTumble([faces[0], 5]), FIRST_LANDING_MS),
+      window.setTimeout(() => impact(0, .82), SECOND_LANDING_MS),
+      window.setTimeout(() => setTumble(null), SECOND_LANDING_MS),
+      window.setTimeout(() => impact(2, .8), FINAL_TAP_MS),
+      window.setTimeout(() => setPlaying(false), DICE_ROLL_MS),
     ];
   }, [currentId, syncKey, simpleMotion]);
 
@@ -147,6 +164,7 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
 
   function submit() {
     if (!canRoll || disabled || pending.current) return;
+    if (!muteRef.current) sound.current?.unlock();
     pending.current = true;
     setWaiting(true);
     // A lost connection can postpone a receipt. The room still validates the phase and deduplicates its command.
@@ -201,8 +219,8 @@ export function IslandDice({ roll, canRoll, onRoll, disabled = false, reducedMot
         onPointerCancel={e => release(e, false)} onLostPointerCapture={e => release(e, false)}
         onClick={e => { if (e.detail === 0) submit(); }}>
       {useCanvas && <canvas ref={canvas} className="island-dice__canvas" aria-hidden="true" />}
-      {(!ready || !useCanvas) && <span className="island-dice__flat" aria-hidden="true">
-        {faces.map((v, i) => <img key={i} draggable={false} alt="" src={"/assets/island/svg/board/dice_" + v + ".svg"} />)}
+      {(!ready || !useCanvas) && <span className="island-dice__flat" key={currentId} aria-hidden="true">
+        {(tumble ?? faces).map((v, i) => <img key={i} draggable={false} alt="" src={"/assets/island/svg/board/dice_" + v + ".svg"} />)}
       </span>}
     </button>
     <div className="island-dice__caption">

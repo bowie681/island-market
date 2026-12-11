@@ -38,7 +38,7 @@ Open [http://127.0.0.1:8787](http://127.0.0.1:8787). To play several seats on on
 
 | Game | What players do |
 | --- | --- |
-| **Island Market** | Place villages and roads, roll for resources, trade, and build toward 10 points. Four-player rooms use 19 tiles, 5–6 use 30, and 7–8 use 37. Each group has three maps. |
+| **Island Market** | Place villages and roads, roll for resources, trade, and build toward 10 points. Four-player rooms use 19 tiles, 5–6 use 30, and 7–8 use 37. Each group has eight maps. |
 | **Number Cove** | Secretly pick an integer from 0 to 10. The closest guesses to the group average each earn a point. Highest score after three rounds wins, with ties allowed. |
 
 Island Market starts in 2D. Select **3D** to switch views. Players at one table can use either view. To browse the maps, open `island-map-atlas.html` directly in a browser after cloning.
@@ -52,7 +52,7 @@ Reopening the same room in the same browser restores your seat. Save a one-time 
 | [`src/worker/`](src/worker/) | Cloudflare Worker and one SQLite-backed Durable Object per room |
 | [`src/game/`](src/game/) and [`src/platform/`](src/platform/) | Game rules, room integration, and private and public views |
 | [`src/client/`](src/client/) and [`src/components/`](src/components/) | React UI, WebSocket sync, and Three.js board and dice |
-| [`island-maps.json`](island-maps.json) | Nine playable maps and their coordinates |
+| [`island-maps.json`](island-maps.json) | Twenty-four playable maps and their coordinates |
 | [`public/assets/island/`](public/assets/island/) and [`art/blender/`](art/blender/) | Web assets and editable Blender sources |
 | [`test/`](test/) and [`scripts/`](scripts/) | Rules and room tests, browser scenarios, and release checks |
 
