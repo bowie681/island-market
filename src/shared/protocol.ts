@@ -37,7 +37,7 @@ export const actionSchema = z.discriminatedUnion("type", [
   tag("skip-free-roads"),
   tag("bank-trade").extend({ give: resource, want: resource }),
   tag("offer-trade").extend({ targetSeatId: seatIdSchema.optional(), give: bundle, want: bundle, replace: offerKey.optional() }),
-  tag("respond-trade").extend({ offerId: id, revision: version, response: z.enum(["accept", "decline", "cancel"]) }),
+  tag("respond-trade").extend({ offerId: id, revision: version, response: z.enum(["accept", "decline", "pending", "cancel"]) }),
   tag("confirm-trade").extend({ ...offerKey.shape, partnerSeatId: seatIdSchema }),
 ]);
 export type Action = z.infer<typeof actionSchema>;

@@ -260,6 +260,16 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
     }
     expect(table.view?.viewer).toBe("public");
     expect(JSON.stringify(table.view)).not.toContain(listing.id);
+    const waiting = host.page.locator(".market-replies > div").filter({ has: host.page.getByText("待回应", { exact: true }) });
+    const firstName = names[first.player().you.seatId];
+    await expect(waiting).toContainText(firstName);
+    await first.button("查看报价").tap();
+    const declined = await assertSubmitted(first, "respond-trade", () => first.button("暂不交换").click());
+    await sync(declined.version);
+    await expect(waiting).not.toContainText(firstName);
+    const reconsidered = await assertSubmitted(first, "respond-trade", () => first.button("再考虑一下").click());
+    await sync(reconsidered.version);
+    await expect(waiting).toContainText(firstName);
     const firstBid = await assertSubmitted(first, "respond-trade", () => first.button("我愿意交换").click());
     await sync(firstBid.version);
     expect(chosen.player().you.marketOffer?.responses).toEqual({});

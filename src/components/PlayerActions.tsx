@@ -259,7 +259,9 @@ export function PlayerActions({ view, locked, send, mode, choose }: Controls & {
         {actions.victims.map((id) => {
           const target = view.seats.find((seat) => seat.id === id)!;
           return <button type="button" className="secondary" key={id} data-steal-seat-id={id} disabled={locked}
-            onClick={() => send({ type: "steal", targetSeatId: id })}>从 <SeatName seat={target} /> 抽一张</button>;
+            onClick={() => send({ type: "steal", targetSeatId: id })}>
+              <SeatName seat={target} /> · {target.score} 分 · {target.resourceCount} 张资源
+            </button>;
         })}
       </div>
     </section>}

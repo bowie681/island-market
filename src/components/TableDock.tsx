@@ -35,6 +35,10 @@ export function TableDock({ view, picking, locked }: { view: PlayerView; picking
     target = "table-board";
     label = view.phase === "robber" ? "选择地块" : view.phase.includes("road") ? "选择道路" :
       view.phase === "setup-settlement" ? "选择路口" : "选择位置";
+  } else if (marketOffer && ((marketOffer.from === seatId && accepts) ||
+      (marketOffer.from !== seatId && !marketOffer.responses[seatId]))) {
+    target = "table-market";
+    label = marketOffer.from === seatId ? "选择交易方" : "查看报价";
   } else if (mine && view.phase === "action") {
     target = "table-actions";
     label = "回合操作";

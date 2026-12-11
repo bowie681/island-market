@@ -472,6 +472,9 @@ function respondTrade(state: Snapshot, seat: SeatId, action: Extract<Action, { t
     if (action.response === "cancel") {
       if (seat !== market.from) return "trade-unavailable";
       delete state.marketOffer;
+    } else if (action.response === "pending") {
+      if (seat === market.from || !market.responses[seat]) return "trade-unavailable";
+      delete market.responses[seat];
     } else {
       if (seat === market.from || market.responses[seat] === action.response) return "trade-unavailable";
       if (action.response === "accept" && !canPay(state.seats[seat].hand, market.want)) return "trade-unavailable";
@@ -480,7 +483,7 @@ function respondTrade(state: Snapshot, seat: SeatId, action: Extract<Action, { t
     return null;
   }
   const offer = state.offers.find(offer => matchesOffer(offer, action, state));
-  if (!offer || (action.response === "cancel" ? offer.from !== seat : offer.to !== seat)) return "trade-unavailable";
+  if (!offer || action.response === "pending" || (action.response === "cancel" ? offer.from !== seat : offer.to !== seat)) return "trade-unavailable";
   if (action.response === "accept") {
     const error = settleTrade(state, offer, offer.to);
     if (error) return error;

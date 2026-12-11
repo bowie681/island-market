@@ -43,3 +43,10 @@ summary.market-header > span::after { content: "＋"; margin-inline-start: .35em
 #table-hand .hand-card img { width: 20px; height: 20px; }
 #table-hand .hand-card strong { font-size: 19px; }
 #table-hand .hand-card span { grid-column: 1 / -1; }
+
+.market-replies { display: grid; gap: 5px; margin: 0; font-size: 13px; }
+.market-replies:has(> div) { margin: 0 0 12px; }
+.market-replies > div { display: grid; grid-template-columns: 4.5em 1fr; gap: 6px; }
+.market-replies dt { color: var(--muted); }
+.market-replies dd { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 0; min-width: 0; }
+.market-replies .seat-name { overflow-wrap: anywhere; }

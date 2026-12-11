@@ -86,19 +86,24 @@ function Listing({ offer, view, locked, send }: Controls & { offer: MarketOffer 
   const mine = offer.from === me;
   const canAfford = canPay(view.you.hand, mine ? offer.give : offer.want);
   const willing = view.seats.filter(seat => offer.responses[seat.id] === "accept");
-  const declined = view.seats.filter(seat => offer.responses[seat.id] === "decline").length;
+  const declined = view.seats.filter(seat => offer.responses[seat.id] === "decline");
+  const awaiting = view.seats.filter(seat => seat.id !== offer.from && !offer.responses[seat.id]);
   const response = offer.responses[me];
-  const respond = (response: "accept" | "decline" | "cancel") => send({ type: "respond-trade", offerId: offer.id, revision: offer.revision, response });
+  const respond = (response: "accept" | "decline" | "pending" | "cancel") => send({ type: "respond-trade", offerId: offer.id, revision: offer.revision, response });
   return <section id="table-market" className="table-market private-panel" aria-label="全桌集市" data-offer-id={offer.id} data-revision={offer.revision}>
     <header className="market-header"><h2>全桌集市</h2><span>{mine ? "我的报价" : <><SeatName seat={view.seats[offer.from]} /> 的报价</>}</span></header>
     <dl className="market-terms"><div><dt>你给出</dt><Terms bundle={mine ? offer.give : offer.want} /></div>
       <div><dt>你得到</dt><Terms bundle={mine ? offer.want : offer.give} /></div></dl>
     {mine ? <>
-      <p className="market-status" role="status">{willing.length ? `${willing.length} 人应约，选择一位成交` : declined === view.seats.length - 1 ? "全桌暂不交换，可修改报价" : "等待其他玩家应约"}</p>
+      <p className="market-status" role="status">{willing.length ? `${willing.length} 人应约，选择一位成交` : declined.length === view.seats.length - 1 ? "全桌暂不交换，可修改报价" : "等待其他玩家应约"}</p>
       <div className="market-partners">{willing.map(seat => <button className="primary" type="button" key={seat.id} disabled={locked || !canAfford}
         aria-label={`确认与${seat.name}成交`} onClick={() => send({ type: "confirm-trade", offerId: offer.id, revision: offer.revision, partnerSeatId: seat.id })}>
         <SeatName seat={seat} /><span>确认成交</span>
       </button>)}</div>
+      <dl className="market-replies">
+        {awaiting.length > 0 && <div><dt>待回应</dt><dd>{awaiting.map(seat => <SeatName key={seat.id} seat={seat} />)}</dd></div>}
+        {declined.length > 0 && <div><dt>暂不交换</dt><dd>{declined.map(seat => <SeatName key={seat.id} seat={seat} />)}</dd></div>}
+      </dl>
       {!canAfford && <p className="market-note">手牌已变化，请调整给出的资源。</p>}
       {editing === offer.revision ? <OfferForm key={offer.revision} view={view} send={send} locked={locked} offer={offer} close={() => setEditing(null)} /> :
         <div className="market-form-actions"><button className="secondary" type="button" disabled={locked} onClick={() => setEditing(offer.revision)}>修改报价</button>
@@ -106,7 +111,8 @@ function Listing({ offer, view, locked, send }: Controls & { offer: MarketOffer 
     </> : <>
       <p className="market-status" role="status">{response === "accept" ? "已应约，等待对方确认成交" : response === "decline" ? "你已选择暂不交换" : canAfford ? "应约后，由发起人确认成交" : "你的手牌不足以应约"}</p>
       <div className="market-form-actions">{response !== "accept" && <button className="primary" type="button" disabled={locked || !canAfford} onClick={() => respond("accept")}>我愿意交换</button>}
-        {response !== "decline" && <button className="secondary" type="button" disabled={locked} onClick={() => respond("decline")}>{response === "accept" ? "撤回应约" : "暂不交换"}</button>}
+        {response ? <button className="secondary" type="button" disabled={locked} onClick={() => respond("pending")}>{response === "accept" ? "撤回应约" : "再考虑一下"}</button> :
+          <button className="secondary" type="button" disabled={locked} onClick={() => respond("decline")}>暂不交换</button>}
       </div>
     </>}
   </section>;

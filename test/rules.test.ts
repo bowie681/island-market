@@ -254,7 +254,13 @@ test("withdrawal, revised terms, expired turns and hand balances govern market c
   const confirm = { type: "confirm-trade", ...key, partnerSeatId: 1 } as const;
   refuse(state, 0, draft, "trade-unavailable");
   refuse(state, 2, accept, "trade-unavailable");
-  state = send(send(state, 1, accept), 1, { ...accept, response: "decline" });
+  for (const response of ["accept", "decline"] as const) {
+    state = send(state, 1, { ...accept, response });
+    state = send(state, 1, { ...accept, response: "pending" });
+    assert.deepEqual(state.marketOffer?.responses, {});
+    refuse(state, 0, confirm, "trade-unavailable");
+    refuse(state, 1, { ...accept, response: "pending" }, "trade-unavailable");
+  }
   refuse(state, 0, confirm, "trade-unavailable");
   state = send(state, 1, accept);
   state = send(state, 0, { ...draft, give: { wood: 2 }, replace: key });
