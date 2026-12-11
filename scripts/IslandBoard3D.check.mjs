@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -183,8 +183,9 @@ try {
   assert(moved.x - initialCenter.x > 20 && moved.y - initialCenter.y > 10, "drag must pan the zoomed board");
   assert.equal(await page.evaluate(() => window.picks.length), countBeforeGestures);
   await page.getByRole("button", { name: "复位视角" }).tap();
-  await frames(page);
-  assert(Math.abs(await spacing() - initialSpacing) < 1);
+  await expect.poll(async () => Math.abs(await spacing() - initialSpacing), {
+    message: "reset must restore the original distance between number tokens after a pan", timeout: 3000,
+  }).toBeLessThan(1);
 
   // Panning/zooming a stationary orthographic scene should use the compositor between gestures.
   const draws = await page.locator(stage).evaluate(async element => {

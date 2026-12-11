@@ -7,6 +7,7 @@ import type { IslandModels } from "./IslandBoard3DModels";
 import { createIslandBoardScene, probabilityDots, targetsAt } from "./IslandBoard3DScene";
 import type { BoardDisplay, BoardMark, IslandBoardScene, PickTarget, ScreenPoint } from "./IslandBoard3DScene";
 import "./IslandBoard3D.css";
+import { BoardResetButton } from "./BoardResetButton";
 
 export interface IslandBoard3DProps {
   map: {
@@ -375,7 +376,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     </div>
     <div className="board-toolbar island-board3d__toolbar">{props.toolbar}<div className="island-board3d__controls map-zoom" role="group" aria-label="棋盘视角">
       <button type="button" aria-label="缩小棋盘" title="缩小棋盘" disabled={status !== "ready"} onClick={() => zoom(0.76)}>−</button>
-      <button type="button" aria-label="复位视角" title="复位视角" disabled={status !== "ready"} onClick={() => zoom()}>全图</button>
+      <BoardResetButton disabled={status !== "ready"} onReset={() => zoom()} />
       <button type="button" aria-label="放大棋盘" title="放大棋盘" disabled={status !== "ready"} onClick={() => zoom(1.32)}>+</button>
     </div></div>
     {options.length > 1 && <div className="island-board3d__options" data-above={alternatives?.above} role="group" aria-label="选择落点"
