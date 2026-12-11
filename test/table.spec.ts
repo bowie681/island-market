@@ -260,6 +260,24 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
     }
     expect(table.view?.viewer).toBe("public");
     expect(JSON.stringify(table.view)).not.toContain(listing.id);
+    const screenQuote = table.page.getByRole("region", { name: "当前全桌报价" });
+    await table.page.reload();
+    await expect(screenQuote).toBeInViewport();
+    await expect(table.page.locator(".pocket-hand")).toHaveCount(0);
+    const viewer = first.page;
+    await viewer.evaluate(() => window.scrollTo(0, 0));
+    for (const client of [viewer, table.page]) {
+      const quote = client.getByRole("region", { name: "当前全桌报价" });
+      await expect(quote).toBeInViewport({ ratio: 1 });
+      await expect(quote.locator(".quote-seller")).toContainText(names[0]);
+      await expect(quote.locator("dd").first()).toContainText(RESOURCE_LABEL[give] + "×1");
+      await expect(quote.locator("dd").last()).toHaveText(RESOURCE_LABEL[want] + "×1");
+      await expect(client.locator("#table-roster .resource-count")).toHaveCount(tabs.length);
+    }
+    await expect(viewer.locator(".pocket-hand")).toBeInViewport({ ratio: 1 });
+    await expect(viewer.locator(".pocket-resource b")).toHaveText(RESOURCES.map(resource => String(first.player().you.hand[resource])));
+    await viewer.screenshot({ path: test.info().outputPath("phone-board-and-offer.png") });
+    await table.page.screenshot({ path: test.info().outputPath("public-board-and-offer.png") });
     const waiting = host.page.locator(".market-replies > div").filter({ has: host.page.getByText("待回应", { exact: true }) });
     const firstName = names[first.player().you.seatId];
     await expect(waiting).toContainText(firstName);
@@ -283,6 +301,7 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
       await host.button("更新全桌报价").click();
     });
     await sync(revised.version);
+    await expect(screenQuote.locator("dd").first()).toHaveText(RESOURCE_LABEL[give] + "×1");
     expect(first.player().you.marketOffer).toMatchObject({ id: listing.id, revision: listing.revision + 1, responses: {} });
     await expect(host.page.locator(".market-partners button")).toHaveCount(0);
     for (const tab of [first, chosen]) {
@@ -298,6 +317,10 @@ async function negotiate(tabs: SeatBrowser[], table: SeatBrowser, host: SeatBrow
     const settled = await assertSubmitted(host, "confirm-trade", confirm);
     await sync(settled.version);
     expect(tabs.every(tab => !tab.player().you.marketOffer)).toBe(true);
+    await expect(screenQuote).toHaveCount(0);
+    await expect(viewer.locator(".quote-summary")).toHaveCount(0);
+    await expect(viewer.locator(".pocket-resource b")).toHaveText(RESOURCES.map(resource => String(first.player().you.hand[resource])));
+    await expect(chosen.page.locator(".pocket-resource b")).toHaveText(RESOURCES.map(resource => String(chosen.player().you.hand[resource])));
     for (const tab of tabs) {
       const seat = tab.player().you.seatId;
       const delta = tab === host ? 1 : tab === chosen ? -1 : 0;

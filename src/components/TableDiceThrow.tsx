@@ -31,7 +31,8 @@ export function TableDiceThrow({ roll, syncKey, reducedMotion, panel }: {
     if (!id || id === prior.id || syncKey !== prior.syncKey || document.hidden) return;
     const pad = panel.current?.querySelector(".island-dice__pad");
     const rect = pad?.getBoundingClientRect();
-    const dockTop = document.querySelector(".table-dock")?.getBoundingClientRect().top;
+    const dockTop = document.querySelector(".dock-actions")?.getClientRects().length
+      ? document.querySelector(".table-dock")?.getBoundingClientRect().top : undefined;
     const bottom = dockTop && dockTop > 0 ? dockTop : window.innerHeight;
     if (rect && Math.min(rect.bottom, bottom) - Math.max(rect.top, 0) >= rect.height * .8) return;
     setPhase(reducedMotion ? "landed" : "rolling");

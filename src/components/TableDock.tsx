@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef } from "react";
+import { RESOURCE_LABEL, RESOURCES } from "../shared/model";
+import { QuoteSummary, ResourceImage } from "./TableMarket";
 import type { PlayerView } from "../shared/model";
 
 function jump(id: string) {
@@ -20,7 +23,17 @@ function Icon({ name }: { name: keyof typeof icons }) {
 }
 
 export function TableDock({ view, picking, locked }: { view: PlayerView; picking: boolean; locked: boolean }) {
-  const { actions, marketOffer, seatId } = view.you;
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = panel.current!;
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty("--table-dock-height", el.offsetHeight + "px");
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => { observer.disconnect(); root.style.removeProperty("--table-dock-height"); };
+  }, []);
+  const { actions, marketOffer, seatId, hand } = view.you;
   const mine = view.actor === seatId;
   const accepts = marketOffer && Object.values(marketOffer.responses).filter(response => response === "accept").length;
   const marketLabel = !marketOffer ? "集市" : marketOffer.from === seatId
@@ -43,13 +56,22 @@ export function TableDock({ view, picking, locked }: { view: PlayerView; picking
     target = "table-actions";
     label = "回合操作";
   }
-  return <nav className="table-dock" aria-label="牌桌快捷操作">
-    <button type="button" onClick={() => jump("table-board")}><Icon name="board" />棋盘</button>
-    <button type="button" onClick={() => jump("table-hand")}><Icon name="hand" />手牌</button>
-    <button type="button" disabled={!marketOffer && !actions.canTrade} data-offer={Boolean(marketOffer)}
-      onClick={() => jump("table-market")}><Icon name="market" />{marketLabel}</button>
-    {actions.canRoll ? <button className="dock-primary" type="submit" form="table-roll"
-      disabled={locked}>掷骰子</button> :
-      <button className="dock-primary" type="button" onClick={() => jump(target)}>{label}</button>}
-  </nav>;
+  return <div ref={panel} className="table-dock">
+    {marketOffer && <QuoteSummary offer={marketOffer} seats={view.seats} />}
+    <div className="pocket-hand" aria-label="我的资源速览" role="group">
+      <strong>我的资源</strong>
+      {RESOURCES.map(resource => <span key={resource} className="pocket-resource" title={RESOURCE_LABEL[resource]}>
+        <ResourceImage resource={resource} /><span>{RESOURCE_LABEL[resource]}</span><b>{hand[resource]}</b>
+      </span>)}
+    </div>
+    <nav className="dock-actions" aria-label="牌桌快捷操作">
+      <button type="button" onClick={() => jump("table-board")}><Icon name="board" />棋盘</button>
+      <button type="button" onClick={() => jump("table-hand")}><Icon name="hand" />手牌</button>
+      <button type="button" disabled={!marketOffer && !actions.canTrade} data-offer={Boolean(marketOffer)}
+        onClick={() => jump("table-market")}><Icon name="market" />{marketLabel}</button>
+      {actions.canRoll ? <button className="dock-primary" type="submit" form="table-roll"
+        disabled={locked}>掷骰子</button> :
+        <button className="dock-primary" type="button" onClick={() => jump(target)}>{label}</button>}
+    </nav>
+  </div>;
 }

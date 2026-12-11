@@ -229,6 +229,10 @@ test("broadcast offers collect private responses and settle only with the maker'
   assert.deepEqual(host.you.marketOffer?.responses, { 1: "accept", 2: "accept" });
   assert.deepEqual(second.you.marketOffer?.responses, { 2: "accept" });
   assert.deepEqual(bystander.you.marketOffer?.responses, {});
+  const screen = projectView(state, null, 1000);
+  assert(screen.viewer === "public");
+  assert.deepEqual(screen.tableOffer, { from: 0, give: { wood: 1 }, want: { brick: 1 } });
+  assert(screen.seats.every(seat => !("hand" in seat)));
   refuse(state, 1, confirm, "trade-unavailable");
   state = send(state, 0, confirm);
   assert.equal(state.marketOffer, undefined);

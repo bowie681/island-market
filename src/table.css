@@ -3,8 +3,27 @@
 .home-shortcuts a { color: #fff8e8; padding-block: 12px; text-underline-offset: 4px; }
 .table-board-column { min-width: 0; }
 .table-shell > .turn-banner, .table-shell > .winner-banner { margin-bottom: 9px; }
-.table-shell:not(.public-table) #table-roster .scoreboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.table-dock { display: none; }
+.table-dock { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.dock-actions { display: none; }
+.pocket-hand { display: grid; grid-template-columns: auto repeat(5,minmax(0,1fr)); gap: 3px; align-items: center; padding: 6px; color: var(--ink); background: #f6f2e6; }
+.pocket-hand > strong { width: 2.1em; margin: 0 3px; font-size: 12px; line-height: 1.15; }
+.pocket-resource { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: 2px; font-size: 11px; line-height: 1.1; }
+.pocket-resource img { grid-area: 1/1; width: 20px; height: 20px; }
+.pocket-resource b, #table-roster .resource-count b { font-variant-numeric: tabular-nums; }
+#table-roster .resource-count { color: var(--ink); font-size: 13px; }
+#table-roster .resource-count b { font-size: 15px; }
+.pocket-resource b { grid-area: 1/2; font-size: 17px; font-variant-numeric: tabular-nums; }
+.pocket-resource > span { grid-area: 2/1/3/3; text-align: center; }
+.quote-summary { min-width: 0; color: #302f27; background: #fff1ce; padding: 8px 12px; border-inline-start: 4px solid #ba8542; }
+.quote-seller { font-size: 13px; overflow-wrap: anywhere; font-weight: 650; }
+.quote-summary dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 3px 0 0; }
+.quote-summary dl > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 5px; }
+.quote-summary dt { color: #665638; font-size: 12px; font-weight: 750; }
+.quote-summary dd { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 6px; }
+.quote-summary .market-term { color: #302f27; font-weight: 650; }
+.public-table > .quote-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; position: sticky; top: 0; z-index: 4; border-radius: 7px; margin-bottom: 6px; }
+.public-table > .quote-summary dl { flex: 1 1 250px; max-width: 680px; }
+.public-table > .quote-summary .quote-seller, .public-table > .quote-summary .market-term { font-size: 16px; }
 .island-dice__pad:disabled { touch-action: pan-y; }
 
 @media (max-width: 760px) {
@@ -18,15 +37,32 @@
   .home-shortcuts { margin-top: 10px; gap: 5px 12px; }
   .home-shortcuts .primary { padding-inline: 13px; }
   .home-shortcuts a { font-size: 13px; }
-  .table-shell:not(.public-table) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .table-shell:not(.public-table) #table-roster .scoreboard { display: flex; overflow-x: auto; padding-block: 2px 4px; scroll-snap-type: x proximity; }
-  #table-roster .score-seat { flex: 1 0 120px; scroll-snap-align: start; }
-  html:has(.table-dock) { scroll-padding: 8px 0 calc(80px + env(safe-area-inset-bottom)); }
+  .table-shell:not(.public-table) { padding-bottom: calc(var(--table-dock-height, 112px) + 12px); }
+  html:has(.table-dock) { scroll-padding: 8px 0 calc(var(--table-dock-height, 112px) + 8px); }
+  #table-roster .scoreboard { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; margin: 4px 0 6px; }
+  #table-roster .score-seat { grid-template-columns: auto minmax(0,1fr) auto; gap: 2px; padding: 4px; min-height: 39px; align-items: center; }
+  #table-roster .score-person { display: contents; }
+  #table-roster .seat-symbol { grid-area: 1/1; font-size: 12px; line-height: 1; }
+  #table-roster .score-name { grid-area: 1/2; font-size: 12px; line-height: 16px; }
+  #table-roster .seat-score { grid-area: 1/3; font-size: 9px; }
+  #table-roster .seat-score strong { font-size: 13px; margin-right: 1px; }
+  #table-roster .score-counts { grid-row: 2; grid-column: 1/-1; gap: 3px; font-size: 10px; }
+  #table-roster .score-role { grid-area: 3/1/4/3; }
+  #table-roster .self-tag { grid-area: 2/3; justify-self: end; }
+  #table-roster .score-seat:has(.self-tag) .score-counts { grid-column: 1/3; }
+  #table-roster .resource-count { font-size: 11px; }
+  #table-roster .resource-count b { font-size: 13px; }
+  #table-roster .score-role { font-size: 9px; }
   .table-dock {
-    position: fixed; inset: auto 0 0; z-index: 12; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(98px, 1.45fr);
-    align-items: stretch; gap: 3px; padding: 6px max(9px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
+    position: fixed; inset: auto 0 0; z-index: 12; display: block; border: 0; border-radius: 0;
+    padding: 0 max(0px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px, env(safe-area-inset-left));
     background: #173f42; color: #fff9e9; border-top: 1px solid #64928a; box-shadow: 0 -3px 14px #143c3626;
   }
+  .dock-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) minmax(98px,1.45fr); gap: 3px; padding: 3px 9px; }
+  .table-dock .quote-summary { padding: 4px 8px; }
+  .table-dock .quote-summary dl { margin-top: 1px; }
+  .table-dock .quote-summary .market-term img { width: 17px; height: 17px; }
+  .table-dock .pocket-hand { padding: 3px 6px; }
   .table-dock button { min-height: 48px; border: 0; border-radius: 8px; background: transparent; color: inherit;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 650; }
   .table-dock button:disabled { opacity: .54; }
@@ -38,3 +74,10 @@
 /* Keep each seat's accessible active-player label inside the scrollable score strip. */
 #table-roster .score-seat { position: relative; }
 .home-shortcuts .primary:not(:disabled):hover { background: #ffe8bb; color: #193937; }
+
+@media (max-width: 760px) and (max-height: 850px) and (orientation: portrait) {
+  .table-shell:has(.table-dock .quote-summary) .board-content :is(.island-svg, .island-board3d__stage) {
+    height: clamp(200px, calc(100svh - var(--table-dock-height, 152px) - 335px), 400px);
+    aspect-ratio: auto;
+  }
+}

@@ -50,10 +50,13 @@ export function projectView(state: Snapshot, seatId: SeatId | null, now: number)
       ? { kind: state.event.kind, seatId: state.event.seatId, targetSeatId: state.event.targetSeatId,
           ...(state.event.pieceId && { pieceId: state.event.pieceId }) } : null,
   };
-  if (seatId === null || !state.seats[seatId]) return { ...publicState, viewer: "public" };
+  const market = state.marketOffer;
+  if (seatId === null || !state.seats[seatId]) return {
+    ...publicState, viewer: "public",
+    ...(market && { tableOffer: { from: market.from, give: { ...market.give }, want: { ...market.want } } }),
+  };
   const seat = state.seats[seatId];
   const theft = state.lastTheft;
-  const market = state.marketOffer;
   const ownResponse = market?.responses[seatId];
   return {
     ...publicState,

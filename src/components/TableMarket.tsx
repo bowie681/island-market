@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   canPay, countCards, emptyCounts, islandResourceLimit, RESOURCE_LABEL, RESOURCES, SEAT_STYLES,
 } from "../shared/model";
-import type { Bundle, Counts, MarketOffer, PlayerView, PublicSeat, Resource } from "../shared/model";
+import type { Bundle, Counts, MarketOffer, PlayerView, PublicSeat, Resource, TableOffer } from "../shared/model";
 import type { Action } from "../shared/protocol";
 import "./TableMarket.css";
 
@@ -75,9 +75,18 @@ function OfferForm({ view, locked, send, offer, close }: Controls & { offer?: Ma
 }
 
 function Terms({ bundle }: { bundle: Bundle }) {
-  return <dd>{RESOURCES.filter(resource => bundle[resource]).map(resource => <span className="market-term" key={resource}>
+  return <>{RESOURCES.filter(resource => bundle[resource]).map(resource => <span className="market-term" key={resource}>
     <ResourceImage resource={resource} />{RESOURCE_LABEL[resource]}<b>×{bundle[resource]}</b>
-  </span>)}</dd>;
+  </span>)}</>;
+}
+
+export function QuoteSummary({ offer, seats }: { offer: TableOffer; seats: PublicSeat[] }) {
+  const seller = seats.find(seat => seat.id === offer.from)!;
+  return <section className="quote-summary" aria-label="当前全桌报价" aria-live="polite" aria-atomic="true">
+    <div className="quote-seller"><SeatName seat={seller} /> 报价</div>
+    <dl><div><dt>给出</dt><dd><Terms bundle={offer.give} /></dd></div>
+      <div><dt>想换</dt><dd><Terms bundle={offer.want} /></dd></div></dl>
+  </section>;
 }
 
 function Listing({ offer, view, locked, send }: Controls & { offer: MarketOffer }) {
@@ -92,8 +101,8 @@ function Listing({ offer, view, locked, send }: Controls & { offer: MarketOffer 
   const respond = (response: "accept" | "decline" | "pending" | "cancel") => send({ type: "respond-trade", offerId: offer.id, revision: offer.revision, response });
   return <section id="table-market" className="table-market private-panel" aria-label="全桌集市" data-offer-id={offer.id} data-revision={offer.revision}>
     <header className="market-header"><h2>全桌集市</h2><span>{mine ? "我的报价" : <><SeatName seat={view.seats[offer.from]} /> 的报价</>}</span></header>
-    <dl className="market-terms"><div><dt>你给出</dt><Terms bundle={mine ? offer.give : offer.want} /></div>
-      <div><dt>你得到</dt><Terms bundle={mine ? offer.want : offer.give} /></div></dl>
+    <dl className="market-terms"><div><dt>你给出</dt><dd><Terms bundle={mine ? offer.give : offer.want} /></dd></div>
+      <div><dt>你得到</dt><dd><Terms bundle={mine ? offer.want : offer.give} /></dd></div></dl>
     {mine ? <>
       <p className="market-status" role="status">{willing.length ? `${willing.length} 人应约，选择一位成交` : declined.length === view.seats.length - 1 ? "全桌暂不交换，可修改报价" : "等待其他玩家应约"}</p>
       <div className="market-partners">{willing.map(seat => <button className="primary" type="button" key={seat.id} disabled={locked || !canAfford}

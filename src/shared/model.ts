@@ -202,8 +202,11 @@ export interface AvailableActions {
   bankRates: Counts;
   playCardIds: string[];
 }
+export type TableOffer = Pick<MarketOffer, "from" | "give" | "want">;
+
 export interface PublicView extends PublicState {
   viewer: "public";
+  tableOffer?: TableOffer;
 }
 export interface PlayerView extends PublicState {
   viewer: "player";

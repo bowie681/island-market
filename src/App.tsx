@@ -5,6 +5,7 @@ import { useRoom, useRoomCountdown } from "./client/useRoom";
 import type { ActiveRoom } from "./client/useRoom";
 import { BackgroundMusic } from "./components/BackgroundMusic";
 import { useTableFeedback } from "./components/useTableFeedback";
+import { QuoteSummary } from "./components/TableMarket";
 import { TableDock } from "./components/TableDock";
 import { DicePanel } from "./components/DicePanel";
 import { IslandBoard, IslandSilhouette, MapPreview } from "./components/IslandBoard";
@@ -323,7 +324,7 @@ function Scoreboard({ view, gains }: { view: View; gains?: number[] }) {
           {role && <span className="score-role" data-role={role}>{role === "primary" ? "主行动" : "配对行动"}</span>}
           {seat && view.phase !== "lobby" && <div className="score-counts">
             <span className="resource-count" title="资源牌数量" aria-label={`资源牌 ${seat.resourceCount} 张`}>
-              资 {seat.resourceCount}
+              资源 <b>{seat.resourceCount}</b>
               {gained > 0 && <span className="production-gain" title={`获得 ${gained} 张资源牌`}>+{gained}</span>}
             </span>
             <span title="发展卡数量" aria-label={`发展卡 ${seat.developmentCount} 张`}>发 {seat.developmentCount}</span>
@@ -522,7 +523,8 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
     data-turn-role={view.turnRole}>
     <RoomMeta code={code} room={room} session={session} recoveryKey={recoveryKey} />
     <TurnBanner room={room} view={view} />
-    {!privateView && <Scoreboard view={view} gains={feedback.production?.gains} />}
+    {view.viewer === "public" && view.tableOffer && <QuoteSummary offer={view.tableOffer} seats={view.seats} />}
+    <div id="table-roster"><Scoreboard view={view} gains={feedback.production?.gains} /></div>
     <div className="table-grid">
       <div className="table-board-column">
         <section id="table-board" ref={boardRef} className="map-panel" aria-label="棋盘">
@@ -531,15 +533,14 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
           <IslandBoard map={map} buildings={view.buildings} roads={view.roads} robberTileId={view.robberTileId}
             choices={choices} piece={feedback.piece} producing={feedback.production?.tiles} onPick={pick} />
         </section>
-        {privateView && <div id="table-roster"><Scoreboard view={view} gains={feedback.production?.gains} /></div>}
       </div>
       <aside className="table-controls" aria-label={privateView ? "我的操作" : "公共状态"}>
+        {privateView && <TableDock view={privateView} picking={Boolean(pickHint)} locked={locked} />}
         <DicePanel roll={view.roll} canRoll={Boolean(actions?.canRoll)} disabled={locked}
           onLanded={feedback.onLanded} onRoll={() => room.sendAction({ type: "roll" })} syncKey={room.syncKey} reducedMotion={reduceMotion} />
         {privateView && <PlayerActions key={view.phaseId} view={privateView} locked={locked} send={room.sendAction} mode={mode} choose={choose} />}
       </aside>
     </div>
-    {privateView && <TableDock view={privateView} picking={Boolean(pickHint)} locked={locked} />}
   </main>;
 }
 
