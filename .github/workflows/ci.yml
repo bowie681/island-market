@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, blue-board-upgrade]
   pull_request:
-    branches: [main]
+    branches: [main, blue-board-upgrade]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,3 +26,56 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - name: Install the test browser
+        run: |
+          npx playwright install --with-deps chromium
+          node --input-type=module -e 'import { chromium } from "@playwright/test"; console.log("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=" + chromium.executablePath())' >> "$GITHUB_ENV"
+      - name: Desktop and touch practice, 3D board, room recovery
+        run: npx playwright test test/practice.spec.ts test/three-table.spec.ts test/room-protocol.spec.ts
+      - name: Dice faces, gestures and sound
+        run: node scripts/check-dice-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-checks
+          path: test-results/
+          retention-days: 14
+
+  extended:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          npx playwright install --with-deps chromium webkit
+          node --input-type=module -e 'import { chromium } from "@playwright/test"; console.log("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=" + chromium.executablePath())' >> "$GITHUB_ENV"
+          mkdir -p reports
+      - name: Full games on all table sizes
+        run: npx playwright test
+      - name: WebSocket recovery and command replay
+        run: npx tsx scripts/check-room-runtime.mjs
+      - name: Android and iPhone browser profile recovery
+        run: node scripts/check-mobile-resume.mjs
+        env:
+          ISLAND_MOBILE_REPORT: reports/mobile-resume.json
+      - name: Twenty-minute late-game board soak
+        run: npx tsx scripts/check-board-soak.mjs
+        env:
+          ISLAND_SOAK_REPORT: reports/board-soak.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extended-game-checks
+          path: |
+            test-results/
+            reports/
+          retention-days: 30
