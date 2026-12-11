@@ -144,14 +144,29 @@ export class IslandBoardView {
     return { x: (this.scratch.x + 1) * this.width / 2, y: (1 - this.scratch.y) * this.height / 2 };
   }
 
-  private update() {
+  get panBounds() {
+    const size = this.bounds.getSize(new THREE.Vector2());
+    return {
+      x: -this.pan.x * this.scale, y: this.pan.y * this.scale,
+      limitX: this.zoom === 1 ? 0 : Math.max(0, (size.x * this.scale - this.width * .9) / 2),
+      limitY: this.zoom === 1 ? 0 : Math.max(0, (size.y * this.scale - this.height * .9) / 2),
+    };
+  }
+
+  // The gesture controller applies edge resistance in screen coordinates.
+  dragTo(x: number, y: number) {
+    this.pan.set(-x / this.scale, y / this.scale);
+    this.update(true);
+  }
+
+  private update(dragging = false) {
     const halfWidth = this.width / this.scale / 2;
     const halfHeight = this.height / this.scale / 2;
-    const size = this.bounds.getSize(new THREE.Vector2());
-    const panX = Math.max(0, size.x * 0.5 - halfWidth * 0.9) * (this.zoom === 1 ? 0 : 1);
-    const panY = Math.max(0, size.y * 0.5 - halfHeight * 0.9) * (this.zoom === 1 ? 0 : 1);
-    this.pan.x = THREE.MathUtils.clamp(this.pan.x, -panX, panX);
-    this.pan.y = THREE.MathUtils.clamp(this.pan.y, -panY, panY);
+    if (!dragging) {
+      const { limitX, limitY } = this.panBounds;
+      this.pan.x = THREE.MathUtils.clamp(this.pan.x, -limitX / this.scale, limitX / this.scale);
+      this.pan.y = THREE.MathUtils.clamp(this.pan.y, -limitY / this.scale, limitY / this.scale);
+    }
     const ground = new THREE.Vector3(this.center.x + this.pan.x, 0, -(this.center.y + this.pan.y) / EYE.y);
     this.camera.position.copy(ground).addScaledVector(EYE, 24);
     this.camera.lookAt(ground);

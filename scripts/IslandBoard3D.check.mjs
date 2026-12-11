@@ -90,6 +90,23 @@ try {
   const pivot2D = await center(svg);
   const fingers = spread => [{ id: 1, x: pivot2D.x - spread, y: pivot2D.y }, { id: 2, x: pivot2D.x + spread, y: pivot2D.y }];
   const picksBeforeZoom = await page.evaluate(() => window.picks.length);
+  const offset = () => svg.evaluate(el => el.getScreenCTM().e);
+  const drag = async (steps, pause = 0) => {
+    const time = Date.now() / 1000;
+    for (const [i, dx] of steps.entries()) {
+      await touch.send("Input.dispatchTouchEvent", { type: i ? "touchMove" : "touchStart",
+        timestamp: time + i * .016, touchPoints: [{ x: pivot2D.x + dx, y: pivot2D.y }] });
+    }
+    await frames(page);
+    const held = await offset();
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [],
+      timestamp: time + steps.length * .016 + pause });
+    return held;
+  };
+  const origin = await offset();
+  const stretch = await drag([0, 40, 100]);
+  assert(stretch - origin > 5 && stretch - origin < 18, "full-map drag must resist at the edge");
+  await expect.poll(offset).toBeCloseTo(origin, 2);
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: fingers(24) });
   await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: fingers(47) });
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -100,7 +117,29 @@ try {
   await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: pivot2D.x + 30, y: pivot2D.y + 10 }] });
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   assert.notEqual(await readBox(), zoomedBox, "drag should pan a zoomed SVG map");
+  const start = await offset();
+  const held = await drag([0, 12, 30, 54]);
+  assert(held - start > 40 && held - start < 46, "drag should have some weight");
+  await page.waitForTimeout(300);
+  const coast = await offset() - held;
+  assert(coast > 4 && coast <= 42.1, "a flick should glide briefly and brake");
+  const paused = await drag([0, -18, -42], .14);
+  await page.waitForTimeout(280);
+  assert(Math.abs(await offset() - paused) < .1, "holding still before release must stop momentum");
+  await drag([0, -12, -30, -54]);
+  await page.touchscreen.tap(pivot2D.x, pivot2D.y);
+  const stopped = await offset();
+  await page.waitForTimeout(280);
+  assert(Math.abs(await offset() - stopped) < .1, "a tap must stop a fling");
+  assert.equal(await nearby.count(), 0);
   assert.equal(await page.evaluate(() => window.picks.length), picksBeforeZoom);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await drag([0, 12, 30, 54]);
+  await page.waitForTimeout(280);
+  assert(Math.abs(await offset() - reduced) < .1, "reduced motion disables coasting");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  console.log("SVG touch: 54px drag moved " + (held - start).toFixed(1) + "px, glide " + coast.toFixed(1)
+    + "px, edge resistance, pause, tap-to-stop and reduced motion passed.");
   await page.getByRole("button", { name: "复位视角" }).tap();
   // Chromium may deliver the compatibility click after the touch input completes.
   await page.waitForFunction(expected => {

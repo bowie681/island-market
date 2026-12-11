@@ -40,7 +40,9 @@
 .board-content .board-list-toggle + .map-zoom { margin-inline-start: 0; }
 .board-content .svg-board { overflow: visible; background: transparent; }
 .board-content .island-svg { overflow: hidden; border-radius: 9px; }
-.board-content .island-svg--zoomed:active { cursor: grabbing; }
+.table-shell:not(.public-table) .board-content :is(.island-svg, .island-board3d__stage) { touch-action: none; }
+.board-content :is(.island-svg--zoomed, .island-board3d__stage[data-zoomed=true]) { cursor: grab; }
+.board-content :is(.island-svg--zoomed, .island-board3d__stage[data-zoomed=true]):active { cursor: grabbing; }
 .nearby-pin circle { fill: #105377; stroke: #fff7db; stroke-width: .045; }
 .nearby-pin text { fill: white; font-weight: 800; font-size: .33px; }
 .nearby-choices {

@@ -1,3 +1,4 @@
+import { useBoardPan } from "./BoardPan";
 import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { GridPoint } from "../shared/maps";
@@ -11,6 +12,7 @@ function fingers(points: Map<number, GridPoint>) {
 }
 
 export function useBoardCamera(bounds: Bounds, interactive: boolean) {
+  const pan = useBoardPan();
   const svg = useRef<SVGSVGElement>(null);
   const camera = useRef({ zoom: 1, dx: 0, dy: 0 });
   const gesture = useRef({ points: new Map<number, GridPoint>(), moved: false, start: [0, 0] as GridPoint });
@@ -18,17 +20,18 @@ export function useBoardCamera(bounds: Bounds, interactive: boolean) {
 
   // Moving the viewBox keeps the tiles, pieces and hit areas in one coordinate
   // system. Only update the React controls once a gesture ends.
-  function position(next: number, dx: number, dy: number) {
+  function position(next: number, dx: number, dy: number, dragging = false) {
     const [left, top, width, height] = bounds;
     const spanX = width / next;
     const spanY = height / next;
     const limitX = (width - spanX) / 2;
     const limitY = (height - spanY) / 2;
-    camera.current = { zoom: next, dx: clamp(dx, limitX), dy: clamp(dy, limitY) };
+    camera.current = { zoom: next, dx: dragging ? dx : clamp(dx, limitX), dy: dragging ? dy : clamp(dy, limitY) };
     svg.current?.setAttribute("viewBox", [left + limitX + camera.current.dx, top + limitY + camera.current.dy, spanX, spanY].join(" "));
     svg.current?.classList.toggle("island-svg--zoomed", next > 1);
   }
   function changeZoom(value: number) {
+    pan.stop();
     const next = Math.min(3, Math.max(1, value));
     position(next, camera.current.dx, camera.current.dy);
     setZoom(next);
@@ -37,9 +40,10 @@ export function useBoardCamera(bounds: Bounds, interactive: boolean) {
     if (!interactive || event.button !== 0) return;
     const g = gesture.current;
     const point: GridPoint = [event.clientX, event.clientY];
+    const interrupted = pan.stop();
     if (!g.points.size) {
       g.start = point;
-      g.moved = false;
+      g.moved = interrupted;
     } else {
       g.moved = true;
       for (const id of g.points.keys()) event.currentTarget.setPointerCapture(id);
@@ -50,11 +54,12 @@ export function useBoardCamera(bounds: Bounds, interactive: boolean) {
   function move(event: PointerEvent<SVGSVGElement>) {
     const g = gesture.current;
     const previous = g.points.get(event.pointerId);
-    const matrix = svg.current?.getScreenCTM();
-    if (!previous || !matrix) return;
+    if (!previous) return;
     const point: GridPoint = [event.clientX, event.clientY];
     const current = camera.current;
     if (g.points.size >= 2) {
+      const matrix = event.currentTarget.getScreenCTM();
+      if (!matrix) return;
       const before = fingers(g.points);
       g.points.set(event.pointerId, point);
       const after = fingers(g.points);
@@ -70,15 +75,25 @@ export function useBoardCamera(bounds: Bounds, interactive: boolean) {
       if (!g.moved && Math.hypot(point[0] - g.start[0], point[1] - g.start[1]) < 6) return;
       const from = g.moved ? previous : g.start;
       g.moved = true;
-      if (current.zoom <= 1) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      position(current.zoom, current.dx + (from[0] - point[0]) / matrix.a, current.dy + (from[1] - point[1]) / matrix.a);
+      pan.move(point[0] - from[0], point[1] - from[1], event, () => {
+        const scale = event.currentTarget.getScreenCTM()?.a || 1;
+        const limit = (1 - 1 / current.zoom) * scale / 2;
+        return {
+          x: -current.dx * scale, y: -current.dy * scale,
+          limitX: bounds[2] * limit, limitY: bounds[3] * limit,
+          draw: (x, y) => position(current.zoom, -x / scale, -y / scale, true),
+        };
+      });
     }
   }
   function release(event: PointerEvent<SVGSVGElement>) {
     const g = gesture.current;
     if (!g.points.delete(event.pointerId)) return;
-    if (event.type === "pointercancel") g.moved = true;
+    if (event.type !== "pointerup") {
+      g.moved = true;
+      pan.stop();
+    } else if (!g.points.size) pan.release(event.timeStamp);
     if (!g.points.size) setZoom(camera.current.zoom);
   }
   return { svg, zoom, changeZoom, gesture, handlers: {

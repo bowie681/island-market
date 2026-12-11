@@ -1,3 +1,4 @@
+import { useBoardPan } from "./BoardPan";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, PointerEvent as ReactPointerEvent } from "react";
 import * as THREE from "three";
@@ -100,6 +101,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
   const layer = useRef<HTMLDivElement>(null);
   const runtime = useRef<Runtime | null>(null);
   const latest = useRef(props);
+  const pan = useBoardPan();
   const gesture = useRef({ points: new Map<number, ScreenPoint>(), dragged: false, start: { x: 0, y: 0 } });
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [display, setDisplay] = useState<BoardDisplay | null>(null);
@@ -130,6 +132,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     function release() {
       if (stopped) return;
       stopped = true;
+      pan.stop();
       controller.abort();
       cancelAnimationFrame(frame);
       window.clearTimeout(detailTimer);
@@ -214,6 +217,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       const current = runtime.current;
       if (!current || (!event.ctrlKey && !event.metaKey)) return;
       event.preventDefault();
+      pan.stop();
       setAlternatives(null);
       const factor = Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * 0.011);
       current.board.view.zoomAt(factor, localPoint(event, viewport));
@@ -268,7 +272,7 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     }).catch(failed);
 
     return release;
-  }, [map.id, map.ports, map.tiles]);
+  }, [map.id, map.ports, map.tiles, pan]);
 
   useLayoutEffect(() => {
     runtime.current?.update(latest.current);
@@ -287,9 +291,10 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     if (!runtime.current || event.button !== 0) return;
     const { current } = gesture;
     const point = localPoint(event, event.currentTarget);
+    const interrupted = pan.stop();
     if (!current.points.size) {
       current.start = point;
-      current.dragged = false;
+      current.dragged = interrupted;
       setAlternatives(null);
     } else {
       current.dragged = true;
@@ -318,14 +323,25 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
       if (firstMove && Math.hypot(point.x - current.start.x, point.y - current.start.y) < 6) return;
       const origin = firstMove ? current.start : previous;
       current.dragged = true;
-      view.panBy(point.x - origin.x, point.y - origin.y);
+      pan.move(point.x - origin.x, point.y - origin.y, event, () => ({
+        ...view.panBounds,
+        draw: (x, y) => {
+          view.dragTo(x, y);
+          board.cameraChanged();
+        },
+      }));
+      return;
     }
     board.cameraChanged();
   }
 
   function pointerUp(event: ReactPointerEvent<HTMLDivElement>) {
     const { current } = gesture;
-    if (!current.points.delete(event.pointerId) || current.points.size || current.dragged) return;
+    if (!current.points.delete(event.pointerId) || current.points.size) return;
+    if (current.dragged) {
+      pan.release(event.timeStamp);
+      return;
+    }
     const active = runtime.current;
     if (!active) return;
     const view = active.board.view;
@@ -336,7 +352,12 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     if (nearby.length > 1) setAlternatives({ keys: nearby.map(({ key }) => key), above: point.y > view.height / 2 });
   }
 
+  function cancelPointer(event: ReactPointerEvent<HTMLDivElement>) {
+    if (gesture.current.points.delete(event.pointerId)) pan.stop();
+  }
+
   function zoom(multiplier?: number) {
+    pan.stop();
     const active = runtime.current;
     if (!active) return;
     const view = active.board.view;
@@ -352,9 +373,9 @@ export default function IslandBoard3D(props: IslandBoard3DProps) {
     onKeyDown={(event) => { if (event.key === "Escape") setAlternatives(null); }}>
     <div className="island-board3d__stage" ref={stage}
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
-      onPointerCancel={(event) => gesture.current.points.delete(event.pointerId)}
+      onPointerCancel={cancelPointer}
       onLostPointerCapture={(event) => {
-        if (event.target === event.currentTarget) gesture.current.points.delete(event.pointerId);
+        if (event.target === event.currentTarget) cancelPointer(event);
       }}>
       <div className="island-board3d__canvas" ref={canvasHost} />
       <div className="island-board3d__marks" ref={layer}>
