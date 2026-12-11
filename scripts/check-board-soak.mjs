@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium, devices } from "@playwright/test";
+import { chooseAction, chooseDiscard } from "../test/table-strategy.ts";
+import { createTestTable, maps, openingAction, openTablePeers } from "./room-test-client.mjs";
+import { withLocalRoomService } from "./local-room-service.mjs";
+
+const duration = Number(process.env.ISLAND_SOAK_MINUTES ?? 20);
+assert(duration > 0 && duration <= 60);
+await withLocalRoomService(async ({ origin }) => {
+  const map = maps.find(map => map.rulesId === "house_37_v1");
+  const table = await createTestTable(origin, { mapId: map.id, seatCount: 8 }, 8);
+  const peers = await openTablePeers(table);
+  let board;
+  try {
+    const denied = new Set();
+    let phase = null;
+    for (let i = 0; i < 5000; i++) {
+      board = peers.at(-1).view;
+      if (board.seats.some(seat => seat.score >= 8) || board.winner) break;
+      const actor = peers[board.phase === "discard" ? board.discarding[0] : board.actor ?? 0];
+      const view = await actor.version(board.version);
+      if (phase !== view.phaseId) { phase = view.phaseId; denied.clear(); }
+      const action = openingAction(view, map) ?? (view.phase === "discard"
+        ? { type: "discard", requestId: view.you.actions.discard.id, cards: chooseDiscard(view) } : chooseAction(view, denied));
+      const { receipt } = await actor.submit(action);
+      if (receipt.ok) await peers.at(-1).version(receipt.version);
+      else {
+        assert.equal(receipt.error, "bank-unavailable");
+        const key = action.cardId ?? (action.give + ":" + action.want);
+        assert(!denied.has(key)); denied.add(key);
+      }
+    }
+    assert(board.seats.some(seat => seat.score >= 8) || board.winner);
+  } finally { peers.forEach(peer => peer.close()); }
+  const browser = await chromium.launch({ channel: "chrome", args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding"] });
+  try {
+    const page = await browser.newPage({ ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(origin + "/room/" + table.roomCode + "/screen");
+    await page.getByRole("button", { name: "3D", exact: true }).tap();
+    const stage = page.locator('.island-board3d[data-status="ready"] .island-board3d__stage');
+    await stage.waitFor();
+    await stage.scrollIntoViewIfNeeded();
+    async function motion() {
+      return stage.evaluate(async element => {
+        const rect = element.getBoundingClientRect(), frames = [];
+        let previous;
+        for (let i = 0; i < 61; i++) {
+          const stamp = await new Promise(resolve => requestAnimationFrame(resolve));
+          if (previous !== undefined) frames.push(stamp - previous);
+          previous = stamp;
+          element.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, ctrlKey: true,
+            deltaY: i % 2 ? 5 : -5, clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }));
+        }
+        return frames.sort((a, b) => a - b)[Math.ceil(frames.length * .95) - 1];
+      });
+    }
+    const first = await motion();
+    const started = performance.now();
+    let bursts = 1;
+    console.log("Started the 37-hex endgame desktop soak.");
+    while (performance.now() - started < duration * 60_000) {
+      await delay(Math.min(22_000, duration * 60_000 - (performance.now() - started)));
+      await motion();
+      bursts++;
+    }
+    const last = await motion();
+    assert.deepEqual(errors, []);
+    const report = { device: "macOS Chromium, Pixel viewport, 390 CSS px", seconds: Math.round((performance.now() - started) / 1000),
+      bursts, publicScore: Math.max(...board.seats.map(seat => seat.score)), buildings: Object.keys(board.buildings).length,
+      roads: Object.keys(board.roads).length, initialRafP95Ms: Number(first.toFixed(2)), finalRafP95Ms: Number(last.toFixed(2)),
+      measurement: "requestAnimationFrame intervals during zoom; desktop GPU and thermal conditions" };
+    console.log(JSON.stringify(report));
+    if (process.env.ISLAND_SOAK_REPORT) await writeFile(process.env.ISLAND_SOAK_REPORT, JSON.stringify(report, null, 2) + "\n");
+  } finally { await browser.close(); }
+});

@@ -1,0 +1,803 @@
+[
+  {
+    "id": "hex_base",
+    "name": "暖灰木六边底座",
+    "placement": "外接圆半径 1，边长 1，厚 0.10，+Y 顶点；底面中心",
+    "material_or_motion": "木色图集；与六种地形共用",
+    "bounds_blender": [
+      [
+        -0.86603,
+        -1.0,
+        0.0
+      ],
+      [
+        0.86603,
+        1.0,
+        0.1
+      ]
+    ],
+    "size_blender": [
+      1.73206,
+      2.0,
+      0.1
+    ],
+    "anchors": {},
+    "triangles": 44,
+    "suggested_triangle_range": [
+      40,
+      120
+    ],
+    "glb_bytes": 167632,
+    "primitives": 1,
+    "blend": "blend/hex_base.blend",
+    "glb": "glb/hex_base.glb",
+    "preview": "previews/3d/hex_base.png"
+  },
+  {
+    "id": "terrain_forest",
+    "name": "森林",
+    "placement": "底座顶面原点；中央留空",
+    "material_or_motion": "共用地形图集；三株云团树冠",
+    "bounds_blender": [
+      [
+        -0.8591,
+        -0.992,
+        0.0
+      ],
+      [
+        0.8591,
+        0.992,
+        0.424
+      ]
+    ],
+    "size_blender": [
+      1.7182,
+      1.984,
+      0.424
+    ],
+    "anchors": {},
+    "triangles": 1726,
+    "suggested_triangle_range": [
+      700,
+      1800
+    ],
+    "glb_bytes": 247796,
+    "primitives": 1,
+    "blend": "blend/terrain_forest.blend",
+    "glb": "glb/terrain_forest.glb",
+    "preview": "previews/3d/terrain_forest.png",
+    "terrain_clearance": {
+      "center_clearance": 0.4181,
+      "edge_clearance": 0.1621,
+      "relief_height": 0.424
+    }
+  },
+  {
+    "id": "road",
+    "name": "漆木道路",
+    "placement": "底面中心；长 0.70，局部 X 为长轴",
+    "material_or_motion": "player_tint；深色浅槽",
+    "bounds_blender": [
+      [
+        -0.35,
+        -0.053,
+        0.0
+      ],
+      [
+        0.35,
+        0.053,
+        0.0736
+      ]
+    ],
+    "size_blender": [
+      0.7,
+      0.106,
+      0.0736
+    ],
+    "anchors": {},
+    "triangles": 104,
+    "suggested_triangle_range": [
+      60,
+      200
+    ],
+    "glb_bytes": 7128,
+    "primitives": 2,
+    "blend": "blend/road.blend",
+    "glb": "glb/road.glb",
+    "preview": "previews/3d/road.png"
+  },
+  {
+    "id": "village",
+    "name": "村庄",
+    "placement": "底面中心；屋顶宽约 0.27；seat_badge",
+    "material_or_motion": "player_tint；深色屋檐",
+    "bounds_blender": [
+      [
+        -0.135,
+        -0.1085,
+        0.0
+      ],
+      [
+        0.135,
+        0.1085,
+        0.26911
+      ]
+    ],
+    "size_blender": [
+      0.27,
+      0.217,
+      0.26911
+    ],
+    "anchors": {
+      "seat_badge": {
+        "blender": [
+          0.0,
+          0.0,
+          0.275
+        ],
+        "gltf": [
+          0.0,
+          0.275,
+          -0.0
+        ]
+      }
+    },
+    "triangles": 376,
+    "suggested_triangle_range": [
+      300,
+      700
+    ],
+    "glb_bytes": 23768,
+    "primitives": 3,
+    "blend": "blend/village.blend",
+    "glb": "glb/village.glb",
+    "preview": "previews/3d/village.png"
+  },
+  {
+    "id": "die",
+    "name": "六面陶骰",
+    "placement": "几何中心；边长 0.32；六个 roll_to_N 片段",
+    "material_or_motion": "共用 512 点阵；0.733 秒，触地 0.3167 / 0.5167 秒",
+    "bounds_blender": [
+      [
+        -0.16,
+        -0.16,
+        -0.16
+      ],
+      [
+        0.16,
+        0.16,
+        0.16
+      ]
+    ],
+    "size_blender": [
+      0.32,
+      0.32,
+      0.32
+    ],
+    "anchors": {},
+    "triangles": 1200,
+    "suggested_triangle_range": [
+      800,
+      1800
+    ],
+    "glb_bytes": 101168,
+    "primitives": 1,
+    "blend": "blend/die.blend",
+    "glb": "glb/die.glb",
+    "preview": "previews/3d/die.png",
+    "clips": [
+      "roll_to_1",
+      "roll_to_2",
+      "roll_to_3",
+      "roll_to_4",
+      "roll_to_5",
+      "roll_to_6"
+    ]
+  },
+  {
+    "id": "terrain_pasture",
+    "name": "牧场",
+    "placement": "底座顶面原点；中央留空",
+    "material_or_motion": "共用地形图集；缓坡与单只绵羊",
+    "bounds_blender": [
+      [
+        -0.8591,
+        -0.992,
+        0.0
+      ],
+      [
+        0.8591,
+        0.992,
+        0.241
+      ]
+    ],
+    "size_blender": [
+      1.7182,
+      1.984,
+      0.241
+    ],
+    "anchors": {},
+    "triangles": 1140,
+    "suggested_triangle_range": [
+      500,
+      1400
+    ],
+    "glb_bytes": 221760,
+    "primitives": 1,
+    "blend": "blend/terrain_pasture.blend",
+    "glb": "glb/terrain_pasture.glb",
+    "preview": "previews/3d/terrain_pasture.png",
+    "terrain_clearance": {
+      "center_clearance": 0.3564,
+      "edge_clearance": 0.227,
+      "relief_height": 0.241
+    }
+  },
+  {
+    "id": "terrain_wheat",
+    "name": "麦田",
+    "placement": "底座顶面原点；中央留空",
+    "material_or_motion": "共用地形图集；三条田垄与一卷草捆",
+    "bounds_blender": [
+      [
+        -0.8591,
+        -0.992,
+        0.0
+      ],
+      [
+        0.8591,
+        0.992,
+        0.17887
+      ]
+    ],
+    "size_blender": [
+      1.7182,
+      1.984,
+      0.17887
+    ],
+    "anchors": {},
+    "triangles": 948,
+    "suggested_triangle_range": [
+      400,
+      1200
+    ],
+    "glb_bytes": 224260,
+    "primitives": 1,
+    "blend": "blend/terrain_wheat.blend",
+    "glb": "glb/terrain_wheat.glb",
+    "preview": "previews/3d/terrain_wheat.png",
+    "terrain_clearance": {
+      "center_clearance": 0.3216,
+      "edge_clearance": 0.1233,
+      "relief_height": 0.17887
+    }
+  },
+  {
+    "id": "terrain_clay",
+    "name": "黏土丘陵",
+    "placement": "底座顶面原点；中央留空",
+    "material_or_motion": "共用地形图集；阶梯剖面与三砖",
+    "bounds_blender": [
+      [
+        -0.8591,
+        -0.992,
+        0.0
+      ],
+      [
+        0.8591,
+        0.992,
+        0.204
+      ]
+    ],
+    "size_blender": [
+      1.7182,
+      1.984,
+      0.204
+    ],
+    "anchors": {},
+    "triangles": 466,
+    "suggested_triangle_range": [
+      400,
+      1200
+    ],
+    "glb_bytes": 195892,
+    "primitives": 1,
+    "blend": "blend/terrain_clay.blend",
+    "glb": "glb/terrain_clay.glb",
+    "preview": "previews/3d/terrain_clay.png",
+    "terrain_clearance": {
+      "center_clearance": 0.3175,
+      "edge_clearance": 0.1957,
+      "relief_height": 0.204
+    }
+  },
+  {
+    "id": "terrain_ore",
+    "name": "矿山",
+    "placement": "底座顶面原点；中央留空",
+    "material_or_motion": "共用地形图集；两块带矿脉的岩石",
+    "bounds_blender": [
+      [
+        -0.8591,
+        -0.992,
+        -0.00303
+      ],
+      [
+        0.8591,
+        0.992,
+        0.33369
+      ]
+    ],
+    "size_blender": [
+      1.7182,
+      1.984,
+      0.33672
+    ],
+    "anchors": {},
+    "triangles": 760,
+    "suggested_triangle_range": [
+      500,
+      1400
+    ],
+    "glb_bytes": 226212,
+    "primitives": 1,
+    "blend": "blend/terrain_ore.blend",
+    "glb": "glb/terrain_ore.glb",
+    "preview": "previews/3d/terrain_ore.png",
+    "terrain_clearance": {
+      "center_clearance": 0.4413,
+      "edge_clearance": 0.1826,
+      "relief_height": 0.33369
+    }
+  },
+  {
+    "id": "terrain_desert",
+    "name": "沙漠",
+    "placement": "底座顶面原点；盗贼偏心落点见清单",
+    "material_or_motion": "共用地形图集；两道沙脊与风化石",
+    "bounds_blender": [
+      [
+        -0.8591,
+        -0.992,
+        -0.00459
+      ],
+      [
+        0.8591,
+        0.992,
+        0.13159
+      ]
+    ],
+    "size_blender": [
+      1.7182,
+      1.984,
+      0.13618
+    ],
+    "anchors": {
+      "traveler_spawn": {
+        "blender": [
+          0.34,
+          -0.36,
+          0.016
+        ],
+        "gltf": [
+          0.34,
+          0.016,
+          0.36
+        ]
+      }
+    },
+    "triangles": 532,
+    "suggested_triangle_range": [
+      300,
+      900
+    ],
+    "glb_bytes": 201820,
+    "primitives": 1,
+    "blend": "blend/terrain_desert.blend",
+    "glb": "glb/terrain_desert.glb",
+    "preview": "previews/3d/terrain_desert.png",
+    "terrain_clearance": {
+      "center_clearance": 0.4095,
+      "edge_clearance": 0.2195,
+      "relief_height": 0.13159
+    }
+  },
+  {
+    "id": "city",
+    "name": "城市",
+    "placement": "底面中心；总宽约 0.37；seat_badge",
+    "material_or_motion": "player_tint；双屋与矮塔",
+    "bounds_blender": [
+      [
+        -0.1905,
+        -0.1475,
+        0.0
+      ],
+      [
+        0.182,
+        0.14,
+        0.301
+      ]
+    ],
+    "size_blender": [
+      0.3725,
+      0.2875,
+      0.301
+    ],
+    "anchors": {
+      "seat_badge": {
+        "blender": [
+          0.123,
+          0.061,
+          0.306
+        ],
+        "gltf": [
+          0.123,
+          0.306,
+          -0.061
+        ]
+      }
+    },
+    "triangles": 928,
+    "suggested_triangle_range": [
+      500,
+      1100
+    ],
+    "glb_bytes": 54928,
+    "primitives": 3,
+    "blend": "blend/city.blend",
+    "glb": "glb/city.glb",
+    "preview": "previews/3d/city.png"
+  },
+  {
+    "id": "traveler",
+    "name": "盗贼旅行者",
+    "placement": "底面中心；约 0.37 高",
+    "material_or_motion": "深炭色木雕",
+    "bounds_blender": [
+      [
+        -0.1525,
+        -0.122,
+        0.0
+      ],
+      [
+        0.1525,
+        0.122,
+        0.371
+      ]
+    ],
+    "size_blender": [
+      0.305,
+      0.244,
+      0.371
+    ],
+    "anchors": {},
+    "triangles": 830,
+    "suggested_triangle_range": [
+      500,
+      1300
+    ],
+    "glb_bytes": 44616,
+    "primitives": 3,
+    "blend": "blend/traveler.blend",
+    "glb": "glb/traveler.glb",
+    "preview": "previews/3d/traveler.png"
+  },
+  {
+    "id": "harbor",
+    "name": "木栈桥港口",
+    "placement": "底面中心；Blender 局部 +Y 朝海；泊位和标牌锚点",
+    "material_or_motion": "木材、麻绳、空白标牌",
+    "bounds_blender": [
+      [
+        -0.179,
+        -0.3075,
+        0.0005
+      ],
+      [
+        0.179,
+        0.2875,
+        0.2925
+      ]
+    ],
+    "size_blender": [
+      0.358,
+      0.595,
+      0.292
+    ],
+    "anchors": {
+      "berth_center": {
+        "blender": [
+          0.0,
+          0.375,
+          0.0
+        ],
+        "gltf": [
+          0.0,
+          0.0,
+          -0.375
+        ]
+      },
+      "sea_forward": {
+        "blender": [
+          0.0,
+          0.52,
+          0.0
+        ],
+        "gltf": [
+          0.0,
+          0.0,
+          -0.52
+        ]
+      },
+      "sign_overlay": {
+        "blender": [
+          0.0,
+          -0.2,
+          0.238
+        ],
+        "gltf": [
+          0.0,
+          0.238,
+          0.2
+        ]
+      }
+    },
+    "triangles": 616,
+    "suggested_triangle_range": [
+      300,
+      700
+    ],
+    "glb_bytes": 37436,
+    "primitives": 4,
+    "blend": "blend/harbor.blend",
+    "glb": "glb/harbor.glb",
+    "preview": "previews/3d/harbor.png"
+  },
+  {
+    "id": "number_token",
+    "name": "号码牌底片",
+    "placement": "底面中心；半径 0.20；number_overlay",
+    "material_or_motion": "奶油陶；数字与概率点由界面绘制",
+    "bounds_blender": [
+      [
+        -0.2,
+        -0.19696,
+        0.0
+      ],
+      [
+        0.2,
+        0.19696,
+        0.052
+      ]
+    ],
+    "size_blender": [
+      0.4,
+      0.39392,
+      0.052
+    ],
+    "anchors": {
+      "number_overlay": {
+        "blender": [
+          0.0,
+          0.0,
+          0.053
+        ],
+        "gltf": [
+          0.0,
+          0.053,
+          -0.0
+        ]
+      }
+    },
+    "triangles": 140,
+    "suggested_triangle_range": [
+      60,
+      160
+    ],
+    "glb_bytes": 9104,
+    "primitives": 2,
+    "blend": "blend/number_token.blend",
+    "glb": "glb/number_token.glb",
+    "preview": "previews/3d/number_token.png"
+  },
+  {
+    "id": "shore_edge",
+    "name": "可拼接海岸段",
+    "placement": "地块中心；匹配 Blender 右侧边，命名端点",
+    "material_or_motion": "地形图集；按 60° 旋转拼接",
+    "bounds_blender": [
+      [
+        0.86603,
+        -0.5,
+        -0.00371
+      ],
+      [
+        1.14609,
+        0.5,
+        0.06671
+      ]
+    ],
+    "size_blender": [
+      0.28006,
+      1.0,
+      0.07042
+    ],
+    "anchors": {
+      "shore_edge_a": {
+        "blender": [
+          0.86603,
+          -0.5,
+          0.0
+        ],
+        "gltf": [
+          0.86603,
+          0.0,
+          0.5
+        ]
+      },
+      "shore_edge_b": {
+        "blender": [
+          0.86603,
+          0.5,
+          0.0
+        ],
+        "gltf": [
+          0.86603,
+          0.0,
+          -0.5
+        ]
+      },
+      "sea_forward": {
+        "blender": [
+          1.16603,
+          0.0,
+          0.0
+        ],
+        "gltf": [
+          1.16603,
+          0.0,
+          -0.0
+        ]
+      }
+    },
+    "triangles": 112,
+    "suggested_triangle_range": [
+      100,
+      300
+    ],
+    "glb_bytes": 172780,
+    "primitives": 1,
+    "blend": "blend/shore_edge.blend",
+    "glb": "glb/shore_edge.glb",
+    "preview": "previews/3d/shore_edge.png"
+  },
+  {
+    "id": "sea_surface",
+    "name": "海面",
+    "placement": "12 × 12；中心原点；循环 UV",
+    "material_or_motion": "可平铺的青绿色海浪纹理",
+    "bounds_blender": [
+      [
+        -6.0,
+        -6.0,
+        0.0
+      ],
+      [
+        6.0,
+        6.0,
+        0.0
+      ]
+    ],
+    "size_blender": [
+      12.0,
+      12.0,
+      0.0
+    ],
+    "anchors": {},
+    "triangles": 2,
+    "suggested_triangle_range": [
+      2,
+      2
+    ],
+    "glb_bytes": 143192,
+    "primitives": 1,
+    "blend": "blend/sea_surface.blend",
+    "glb": "glb/sea_surface.glb",
+    "preview": "previews/3d/sea_surface.png"
+  },
+  {
+    "id": "table_surface",
+    "name": "桌面",
+    "placement": "16 × 16；中心原点；循环 UV",
+    "material_or_motion": "可平铺的暖灰棕木纹",
+    "bounds_blender": [
+      [
+        -8.0,
+        -8.0,
+        0.0
+      ],
+      [
+        8.0,
+        8.0,
+        0.0
+      ]
+    ],
+    "size_blender": [
+      16.0,
+      16.0,
+      0.0
+    ],
+    "anchors": {},
+    "triangles": 2,
+    "suggested_triangle_range": [
+      2,
+      2
+    ],
+    "glb_bytes": 133808,
+    "primitives": 1,
+    "blend": "blend/table_surface.blend",
+    "glb": "glb/table_surface.glb",
+    "preview": "previews/3d/table_surface.png"
+  },
+  {
+    "id": "dice_tray",
+    "name": "双骰浅木盘",
+    "placement": "底面中心；2.82 × 1.43；dice_left、dice_right",
+    "material_or_motion": "浅木；深青毡布及纤维粗糙度图",
+    "bounds_blender": [
+      [
+        -1.41,
+        -0.715,
+        0.0
+      ],
+      [
+        1.41,
+        0.715,
+        0.119
+      ]
+    ],
+    "size_blender": [
+      2.82,
+      1.43,
+      0.119
+    ],
+    "anchors": {
+      "dice_left": {
+        "blender": [
+          -0.63,
+          0.0,
+          0.049
+        ],
+        "gltf": [
+          -0.63,
+          0.049,
+          -0.0
+        ]
+      },
+      "dice_right": {
+        "blender": [
+          0.63,
+          0.0,
+          0.049
+        ],
+        "gltf": [
+          0.63,
+          0.049,
+          -0.0
+        ]
+      }
+    },
+    "triangles": 392,
+    "suggested_triangle_range": [
+      300,
+      900
+    ],
+    "glb_bytes": 302528,
+    "primitives": 3,
+    "blend": "blend/dice_tray.blend",
+    "glb": "glb/dice_tray.glb",
+    "preview": "previews/3d/dice_tray.png"
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "name": "island-market",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && npm run serve",
+    "serve": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "test:e2e": "npm run build && playwright test",
+    "test:runtime": "npm run build && tsx scripts/check-room-runtime.mjs",
+    "test:scale": "npm run build && tsx scripts/check-room-scale.mjs",
+    "test:mobile-resume": "npm run build && node scripts/check-mobile-resume.mjs",
+    "release:freeze": "npm run build && node scripts/freeze-release.mjs freeze"
+  },
+  "dependencies": {
+    "idb-keyval": "^6.3.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "wrangler": "^4.173.1"
+  }
+}

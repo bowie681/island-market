@@ -1,0 +1,3916 @@
+{
+  "schemaVersion": 1,
+  "coordinates": {
+    "axial": "尖顶六边形，q 向右，r 向右下。屏幕 y 向下。",
+    "center": "整数格心 (2q+r, 3r)。单位边长下的屏幕坐标为 (x*sqrt(3)/2, y/2)。",
+    "cornersClockwiseFromTop": [
+      [
+        0,
+        -2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "edge": "side 0…5 连接角 i 和角 (i+1)%6。边 ID 将两个整数顶点按 (x,y) 排序。海岸编号从外圈最上、同高最左的顶点顺时针开始。",
+    "sea": "没有地块的格子为水。只有与陆格相邻的边和顶点可以使用。港口权益绑定 vertexIds。"
+  },
+  "profiles": {
+    "base_4": {
+      "seats": [
+        4
+      ],
+      "terrains": {
+        "wood": 4,
+        "wool": 4,
+        "grain": 4,
+        "brick": 3,
+        "ore": 3
+      },
+      "deserts": 1,
+      "numberTokens": [
+        2,
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6,
+        8,
+        8,
+        9,
+        9,
+        10,
+        10,
+        11,
+        11,
+        12
+      ],
+      "ports": {
+        "generic": 4,
+        "wood": 1,
+        "wool": 1,
+        "grain": 1,
+        "brick": 1,
+        "ore": 1
+      }
+    },
+    "paired_2025": {
+      "seats": [
+        5,
+        6
+      ],
+      "terrains": {
+        "wood": 6,
+        "wool": 6,
+        "grain": 6,
+        "brick": 5,
+        "ore": 5
+      },
+      "deserts": 2,
+      "numberTokens": [
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        8,
+        8,
+        8,
+        9,
+        9,
+        9,
+        10,
+        10,
+        10,
+        11,
+        11,
+        11,
+        12,
+        12
+      ],
+      "ports": {
+        "generic": 5,
+        "wood": 1,
+        "wool": 2,
+        "grain": 1,
+        "brick": 1,
+        "ore": 1
+      }
+    },
+    "house_37_v1": {
+      "seats": [
+        7,
+        8
+      ],
+      "terrains": {
+        "wood": 8,
+        "wool": 8,
+        "grain": 8,
+        "brick": 6,
+        "ore": 6
+      },
+      "deserts": 1,
+      "numberTokens": [
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        8,
+        8,
+        8,
+        8,
+        9,
+        9,
+        9,
+        9,
+        10,
+        10,
+        10,
+        10,
+        11,
+        11,
+        11,
+        11,
+        12,
+        12
+      ],
+      "ports": {
+        "generic": 7,
+        "wood": 1,
+        "wool": 1,
+        "grain": 1,
+        "brick": 1,
+        "ore": 1
+      }
+    }
+  },
+  "notes": "地图只包含公开模板。checks.openingExample 是最大席位数的合法开局摆法示例，仅供验收。玩家实际按蛇形顺序自选。地图布局均用于试玩，七至八人为实验房规。",
+  "maps": [
+    {
+      "id": "first-harvest-19",
+      "templateVersion": 1,
+      "name": "初禾原",
+      "rulesId": "base_4",
+      "origin": "本次设计",
+      "focus": "新手首局",
+      "description": "沙漠靠海，内陆有多个能同时接触三类资源的路口。第一次玩，可以从这样的路口练习比较点数。",
+      "landmark": "靠东海岸的沙漠",
+      "robberStartTileId": "t:2,-1",
+      "tiles": [
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "wool",
+          "number": 12
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "grain",
+          "number": 9
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wood",
+          "number": 2
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "grain",
+          "number": 6
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "ore",
+          "number": 10
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "ore",
+          "number": 9
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "brick",
+          "number": 5
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "wool",
+          "number": 5
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "wood",
+          "number": 8
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "wool",
+          "number": 8
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "grain",
+          "number": 3
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "wood",
+          "number": 6
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "ore",
+          "number": 10
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "wool",
+          "number": 11
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "grain",
+          "number": 3
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 0,
+          "tileId": "t:0,-2",
+          "side": 0,
+          "edgeId": "e:-2,-8/-1,-7",
+          "vertexIds": [
+            "v:-2,-8",
+            "v:-1,-7"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 4,
+          "tileId": "t:2,-2",
+          "side": 0,
+          "edgeId": "e:2,-8/3,-7",
+          "vertexIds": [
+            "v:2,-8",
+            "v:3,-7"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 7,
+          "tileId": "t:2,-1",
+          "side": 1,
+          "edgeId": "e:4,-4/4,-2",
+          "vertexIds": [
+            "v:4,-4",
+            "v:4,-2"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 10,
+          "tileId": "t:2,0",
+          "side": 2,
+          "edgeId": "e:4,2/5,1",
+          "vertexIds": [
+            "v:5,1",
+            "v:4,2"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 14,
+          "tileId": "t:0,2",
+          "side": 2,
+          "edgeId": "e:2,8/3,7",
+          "vertexIds": [
+            "v:3,7",
+            "v:2,8"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 17,
+          "tileId": "t:-1,2",
+          "side": 3,
+          "edgeId": "e:-1,7/0,8",
+          "vertexIds": [
+            "v:0,8",
+            "v:-1,7"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 20,
+          "tileId": "t:-2,2",
+          "side": 4,
+          "edgeId": "e:-3,5/-3,7",
+          "vertexIds": [
+            "v:-3,7",
+            "v:-3,5"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 24,
+          "tileId": "t:-2,0",
+          "side": 4,
+          "edgeId": "e:-5,-1/-5,1",
+          "vertexIds": [
+            "v:-5,1",
+            "v:-5,-1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 27,
+          "tileId": "t:-1,-1",
+          "side": 5,
+          "edgeId": "e:-4,-4/-3,-5",
+          "vertexIds": [
+            "v:-4,-4",
+            "v:-3,-5"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        }
+      ],
+      "checks": {
+        "landTiles": 19,
+        "vertices": 54,
+        "edges": 72,
+        "outerCoastEdges": 30,
+        "innerCoastEdges": 0,
+        "portCount": 9,
+        "redNeighborPairs": 0,
+        "coastalRed": 2,
+        "allRed": 4,
+        "differentResourceTripleVertices": 21,
+        "matchingSpecialPorts": 0,
+        "supplyPips": {
+          "wood": 13,
+          "wool": 12,
+          "grain": 13,
+          "brick": 10,
+          "ore": 10
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:-1,-1",
+            "roadEdgeId": "e:-2,-2/-1,-1"
+          },
+          {
+            "vertexId": "v:2,2",
+            "roadEdgeId": "e:1,1/2,2"
+          },
+          {
+            "vertexId": "v:1,-1",
+            "roadEdgeId": "e:0,-2/1,-1"
+          },
+          {
+            "vertexId": "v:0,2",
+            "roadEdgeId": "e:-1,1/0,2"
+          },
+          {
+            "vertexId": "v:-2,2",
+            "roadEdgeId": "e:-3,1/-2,2"
+          },
+          {
+            "vertexId": "v:0,-4",
+            "roadEdgeId": "e:-1,-5/0,-4"
+          },
+          {
+            "vertexId": "v:1,5",
+            "roadEdgeId": "e:0,4/1,5"
+          },
+          {
+            "vertexId": "v:-3,-1",
+            "roadEdgeId": "e:-4,-2/-3,-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sail-market-19",
+      "templateVersion": 1,
+      "name": "白帆商港",
+      "rulesId": "base_4",
+      "origin": "本次设计",
+      "focus": "港口贸易",
+      "description": "高频产地靠近外海，部分专属港紧贴同种产地。起手要权衡内陆的第三块地和港口的兑换权。",
+      "landmark": "中心沙漠与外围红号",
+      "robberStartTileId": "t:0,0",
+      "tiles": [
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "ore",
+          "number": 11
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "brick",
+          "number": 8
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wood",
+          "number": 9
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "grain",
+          "number": 8
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "brick",
+          "number": 5
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "wool",
+          "number": 10
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "brick",
+          "number": 2
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "wood",
+          "number": 3
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "wool",
+          "number": 3
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "wood",
+          "number": 9
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "grain",
+          "number": 12
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "ore",
+          "number": 6
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "grain",
+          "number": 10
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "ore",
+          "number": 4
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 3,
+          "tileId": "t:2,-2",
+          "side": 5,
+          "edgeId": "e:1,-7/2,-8",
+          "vertexIds": [
+            "v:1,-7",
+            "v:2,-8"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 6,
+          "tileId": "t:2,-1",
+          "side": 0,
+          "edgeId": "e:3,-5/4,-4",
+          "vertexIds": [
+            "v:3,-5",
+            "v:4,-4"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 9,
+          "tileId": "t:2,0",
+          "side": 1,
+          "edgeId": "e:5,-1/5,1",
+          "vertexIds": [
+            "v:5,-1",
+            "v:5,1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 13,
+          "tileId": "t:0,2",
+          "side": 1,
+          "edgeId": "e:3,5/3,7",
+          "vertexIds": [
+            "v:3,5",
+            "v:3,7"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 16,
+          "tileId": "t:-1,2",
+          "side": 2,
+          "edgeId": "e:0,8/1,7",
+          "vertexIds": [
+            "v:1,7",
+            "v:0,8"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 19,
+          "tileId": "t:-2,2",
+          "side": 3,
+          "edgeId": "e:-3,7/-2,8",
+          "vertexIds": [
+            "v:-2,8",
+            "v:-3,7"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 23,
+          "tileId": "t:-2,0",
+          "side": 3,
+          "edgeId": "e:-5,1/-4,2",
+          "vertexIds": [
+            "v:-4,2",
+            "v:-5,1"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 26,
+          "tileId": "t:-1,-1",
+          "side": 4,
+          "edgeId": "e:-4,-4/-4,-2",
+          "vertexIds": [
+            "v:-4,-2",
+            "v:-4,-4"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 29,
+          "tileId": "t:0,-2",
+          "side": 5,
+          "edgeId": "e:-3,-7/-2,-8",
+          "vertexIds": [
+            "v:-3,-7",
+            "v:-2,-8"
+          ],
+          "resource": null,
+          "ratio": 3
+        }
+      ],
+      "checks": {
+        "landTiles": 19,
+        "vertices": 54,
+        "edges": 72,
+        "outerCoastEdges": 30,
+        "innerCoastEdges": 0,
+        "portCount": 9,
+        "redNeighborPairs": 0,
+        "coastalRed": 4,
+        "allRed": 4,
+        "differentResourceTripleVertices": 18,
+        "matchingSpecialPorts": 4,
+        "supplyPips": {
+          "wood": 12,
+          "wool": 13,
+          "grain": 13,
+          "brick": 10,
+          "ore": 10
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:-3,-1",
+            "roadEdgeId": "e:-4,-2/-3,-1"
+          },
+          {
+            "vertexId": "v:0,-4",
+            "roadEdgeId": "e:-1,-5/0,-4"
+          },
+          {
+            "vertexId": "v:2,-4",
+            "roadEdgeId": "e:1,-5/2,-4"
+          },
+          {
+            "vertexId": "v:1,5",
+            "roadEdgeId": "e:0,4/1,5"
+          },
+          {
+            "vertexId": "v:-1,5",
+            "roadEdgeId": "e:-2,4/-1,5"
+          },
+          {
+            "vertexId": "v:-2,-4",
+            "roadEdgeId": "e:-3,-5/-2,-4"
+          },
+          {
+            "vertexId": "v:3,-1",
+            "roadEdgeId": "e:2,-2/3,-1"
+          },
+          {
+            "vertexId": "v:2,2",
+            "roadEdgeId": "e:1,1/2,2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "saddle-pass-19",
+      "templateVersion": 1,
+      "name": "双岭隘口",
+      "rulesId": "base_4",
+      "origin": "本次设计",
+      "focus": "抢路与谈判",
+      "description": "两个山岭只通过中央沙漠地块连成一片，木材偏西而黏土偏东。想跨岭扩张，就要规划绕沙漠的道路。",
+      "landmark": "连接左右两岸的一格沙漠",
+      "robberStartTileId": "t:0,0",
+      "tiles": [
+        {
+          "id": "t:-2,-2",
+          "q": -2,
+          "r": -2,
+          "terrain": "wood",
+          "number": 6
+        },
+        {
+          "id": "t:3,-2",
+          "q": 3,
+          "r": -2,
+          "terrain": "brick",
+          "number": 11
+        },
+        {
+          "id": "t:-2,-1",
+          "q": -2,
+          "r": -1,
+          "terrain": "wool",
+          "number": 3
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wood",
+          "number": 10
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:3,-1",
+          "q": 3,
+          "r": -1,
+          "terrain": "ore",
+          "number": 5
+        },
+        {
+          "id": "t:-3,0",
+          "q": -3,
+          "r": 0,
+          "terrain": "wood",
+          "number": 4
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "grain",
+          "number": 8
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "wool",
+          "number": 3
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "brick",
+          "number": 9
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:3,0",
+          "q": 3,
+          "r": 0,
+          "terrain": "grain",
+          "number": 2
+        },
+        {
+          "id": "t:-3,1",
+          "q": -3,
+          "r": 1,
+          "terrain": "wool",
+          "number": 9
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "grain",
+          "number": 10
+        },
+        {
+          "id": "t:2,1",
+          "q": 2,
+          "r": 1,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:-3,2",
+          "q": -3,
+          "r": 2,
+          "terrain": "ore",
+          "number": 12
+        },
+        {
+          "id": "t:2,2",
+          "q": 2,
+          "r": 2,
+          "terrain": "ore",
+          "number": 8
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 3,
+          "tileId": "t:-1,-1",
+          "side": 5,
+          "edgeId": "e:-4,-4/-3,-5",
+          "vertexIds": [
+            "v:-4,-4",
+            "v:-3,-5"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 9,
+          "tileId": "t:1,0",
+          "side": 5,
+          "edgeId": "e:1,-1/2,-2",
+          "vertexIds": [
+            "v:1,-1",
+            "v:2,-2"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 14,
+          "tileId": "t:3,-2",
+          "side": 0,
+          "edgeId": "e:4,-8/5,-7",
+          "vertexIds": [
+            "v:4,-8",
+            "v:5,-7"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 20,
+          "tileId": "t:3,0",
+          "side": 2,
+          "edgeId": "e:6,2/7,1",
+          "vertexIds": [
+            "v:7,1",
+            "v:6,2"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 26,
+          "tileId": "t:2,2",
+          "side": 4,
+          "edgeId": "e:5,5/5,7",
+          "vertexIds": [
+            "v:5,7",
+            "v:5,5"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 31,
+          "tileId": "t:1,0",
+          "side": 3,
+          "edgeId": "e:1,1/2,2",
+          "vertexIds": [
+            "v:2,2",
+            "v:1,1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 37,
+          "tileId": "t:-3,2",
+          "side": 1,
+          "edgeId": "e:-3,5/-3,7",
+          "vertexIds": [
+            "v:-3,5",
+            "v:-3,7"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 42,
+          "tileId": "t:-3,1",
+          "side": 4,
+          "edgeId": "e:-6,2/-6,4",
+          "vertexIds": [
+            "v:-6,4",
+            "v:-6,2"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 48,
+          "tileId": "t:-2,-2",
+          "side": 4,
+          "edgeId": "e:-7,-7/-7,-5",
+          "vertexIds": [
+            "v:-7,-5",
+            "v:-7,-7"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        }
+      ],
+      "checks": {
+        "landTiles": 19,
+        "vertices": 64,
+        "edges": 82,
+        "outerCoastEdges": 50,
+        "innerCoastEdges": 0,
+        "portCount": 9,
+        "redNeighborPairs": 0,
+        "coastalRed": 2,
+        "allRed": 4,
+        "differentResourceTripleVertices": 14,
+        "matchingSpecialPorts": 1,
+        "supplyPips": {
+          "wood": 13,
+          "wool": 13,
+          "grain": 13,
+          "brick": 9,
+          "ore": 10
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:3,-1",
+            "roadEdgeId": "e:2,-2/3,-1"
+          },
+          {
+            "vertexId": "v:4,2",
+            "roadEdgeId": "e:3,1/4,2"
+          },
+          {
+            "vertexId": "v:-4,2",
+            "roadEdgeId": "e:-5,1/-4,2"
+          },
+          {
+            "vertexId": "v:5,-1",
+            "roadEdgeId": "e:4,-2/5,-1"
+          },
+          {
+            "vertexId": "v:4,-4",
+            "roadEdgeId": "e:3,-5/4,-4"
+          },
+          {
+            "vertexId": "v:-3,-1",
+            "roadEdgeId": "e:-4,-2/-3,-1"
+          },
+          {
+            "vertexId": "v:-5,-1",
+            "roadEdgeId": "e:-6,-2/-5,-1"
+          },
+          {
+            "vertexId": "v:5,5",
+            "roadEdgeId": "e:4,4/5,5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "twin-fields-30",
+      "templateVersion": 1,
+      "name": "双湾田野",
+      "rulesId": "paired_2025",
+      "origin": "本次设计",
+      "focus": "配对局入门",
+      "description": "两片沙漠分在南北两端，岛腹留下多种资源相接的路口。适合第一次练习主玩家和第二行动者交棒。",
+      "landmark": "南北两端各一片沙漠",
+      "robberStartTileId": "t:1,-3",
+      "tiles": [
+        {
+          "id": "t:1,-3",
+          "q": 1,
+          "r": -3,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:2,-3",
+          "q": 2,
+          "r": -3,
+          "terrain": "wood",
+          "number": 9
+        },
+        {
+          "id": "t:3,-3",
+          "q": 3,
+          "r": -3,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "grain",
+          "number": 3
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "wool",
+          "number": 12
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "brick",
+          "number": 2
+        },
+        {
+          "id": "t:3,-2",
+          "q": 3,
+          "r": -2,
+          "terrain": "wood",
+          "number": 8
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "brick",
+          "number": 5
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "ore",
+          "number": 8
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "wool",
+          "number": 9
+        },
+        {
+          "id": "t:3,-1",
+          "q": 3,
+          "r": -1,
+          "terrain": "ore",
+          "number": 12
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "wood",
+          "number": 3
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "ore",
+          "number": 10
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "wood",
+          "number": 10
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "brick",
+          "number": 9
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "wood",
+          "number": 4
+        },
+        {
+          "id": "t:3,0",
+          "q": 3,
+          "r": 0,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "wool",
+          "number": 10
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "brick",
+          "number": 6
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "grain",
+          "number": 3
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "ore",
+          "number": 6
+        },
+        {
+          "id": "t:2,1",
+          "q": 2,
+          "r": 1,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "grain",
+          "number": 11
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "wood",
+          "number": 4
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "brick",
+          "number": 2
+        },
+        {
+          "id": "t:1,2",
+          "q": 1,
+          "r": 2,
+          "terrain": "wool",
+          "number": 11
+        },
+        {
+          "id": "t:-2,3",
+          "q": -2,
+          "r": 3,
+          "terrain": "ore",
+          "number": 11
+        },
+        {
+          "id": "t:-1,3",
+          "q": -1,
+          "r": 3,
+          "terrain": "grain",
+          "number": 8
+        },
+        {
+          "id": "t:0,3",
+          "q": 0,
+          "r": 3,
+          "terrain": "desert",
+          "number": null
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 1,
+          "tileId": "t:2,-3",
+          "side": 5,
+          "edgeId": "e:0,-10/1,-11",
+          "vertexIds": [
+            "v:0,-10",
+            "v:1,-11"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 5,
+          "tileId": "t:3,-3",
+          "side": 1,
+          "edgeId": "e:4,-10/4,-8",
+          "vertexIds": [
+            "v:4,-10",
+            "v:4,-8"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 8,
+          "tileId": "t:3,-1",
+          "side": 0,
+          "edgeId": "e:5,-5/6,-4",
+          "vertexIds": [
+            "v:5,-5",
+            "v:6,-4"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 11,
+          "tileId": "t:3,0",
+          "side": 1,
+          "edgeId": "e:7,-1/7,1",
+          "vertexIds": [
+            "v:7,-1",
+            "v:7,1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 15,
+          "tileId": "t:1,2",
+          "side": 1,
+          "edgeId": "e:5,5/5,7",
+          "vertexIds": [
+            "v:5,5",
+            "v:5,7"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 18,
+          "tileId": "t:0,3",
+          "side": 2,
+          "edgeId": "e:3,11/4,10",
+          "vertexIds": [
+            "v:4,10",
+            "v:3,11"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 22,
+          "tileId": "t:-2,3",
+          "side": 2,
+          "edgeId": "e:-1,11/0,10",
+          "vertexIds": [
+            "v:0,10",
+            "v:-1,11"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 25,
+          "tileId": "t:-2,2",
+          "side": 3,
+          "edgeId": "e:-3,7/-2,8",
+          "vertexIds": [
+            "v:-2,8",
+            "v:-3,7"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 29,
+          "tileId": "t:-2,0",
+          "side": 3,
+          "edgeId": "e:-5,1/-4,2",
+          "vertexIds": [
+            "v:-4,2",
+            "v:-5,1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 32,
+          "tileId": "t:-1,-1",
+          "side": 4,
+          "edgeId": "e:-4,-4/-4,-2",
+          "vertexIds": [
+            "v:-4,-2",
+            "v:-4,-4"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 36,
+          "tileId": "t:1,-3",
+          "side": 4,
+          "edgeId": "e:-2,-10/-2,-8",
+          "vertexIds": [
+            "v:-2,-8",
+            "v:-2,-10"
+          ],
+          "resource": null,
+          "ratio": 3
+        }
+      ],
+      "checks": {
+        "landTiles": 30,
+        "vertices": 80,
+        "edges": 109,
+        "outerCoastEdges": 38,
+        "innerCoastEdges": 0,
+        "portCount": 11,
+        "redNeighborPairs": 0,
+        "coastalRed": 3,
+        "allRed": 6,
+        "differentResourceTripleVertices": 38,
+        "matchingSpecialPorts": 1,
+        "supplyPips": {
+          "wood": 20,
+          "wool": 18,
+          "grain": 19,
+          "brick": 15,
+          "ore": 16
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:4,2",
+            "roadEdgeId": "e:3,1/4,2"
+          },
+          {
+            "vertexId": "v:1,-1",
+            "roadEdgeId": "e:0,-2/1,-1"
+          },
+          {
+            "vertexId": "v:3,-1",
+            "roadEdgeId": "e:2,-2/3,-1"
+          },
+          {
+            "vertexId": "v:2,2",
+            "roadEdgeId": "e:1,1/2,2"
+          },
+          {
+            "vertexId": "v:-2,2",
+            "roadEdgeId": "e:-3,1/-2,2"
+          },
+          {
+            "vertexId": "v:-2,-4",
+            "roadEdgeId": "e:-3,-5/-2,-4"
+          },
+          {
+            "vertexId": "v:4,-4",
+            "roadEdgeId": "e:3,-5/4,-4"
+          },
+          {
+            "vertexId": "v:3,-7",
+            "roadEdgeId": "e:2,-8/3,-7"
+          },
+          {
+            "vertexId": "v:2,-4",
+            "roadEdgeId": "e:1,-5/2,-4"
+          },
+          {
+            "vertexId": "v:0,8",
+            "roadEdgeId": "e:-1,7/0,8"
+          },
+          {
+            "vertexId": "v:0,2",
+            "roadEdgeId": "e:-1,1/0,2"
+          },
+          {
+            "vertexId": "v:0,-4",
+            "roadEdgeId": "e:-1,-5/0,-4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "salt-market-30",
+      "templateVersion": 1,
+      "name": "盐风商埠",
+      "rulesId": "paired_2025",
+      "origin": "本次设计",
+      "focus": "沿岸交易",
+      "description": "多个红号落在外海边缘，专属港与本地资源呼应。第二行动者也有理由沿岸建村，利用和银行交易的机会。",
+      "landmark": "外海高频地块和两个羊港",
+      "robberStartTileId": "t:0,-1",
+      "tiles": [
+        {
+          "id": "t:1,-3",
+          "q": 1,
+          "r": -3,
+          "terrain": "ore",
+          "number": 8
+        },
+        {
+          "id": "t:2,-3",
+          "q": 2,
+          "r": -3,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:3,-3",
+          "q": 3,
+          "r": -3,
+          "terrain": "wool",
+          "number": 12
+        },
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "wool",
+          "number": 5
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:3,-2",
+          "q": 3,
+          "r": -2,
+          "terrain": "brick",
+          "number": 8
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:3,-1",
+          "q": 3,
+          "r": -1,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "grain",
+          "number": 10
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "brick",
+          "number": 9
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "grain",
+          "number": 11
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "ore",
+          "number": 2
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "grain",
+          "number": 3
+        },
+        {
+          "id": "t:3,0",
+          "q": 3,
+          "r": 0,
+          "terrain": "ore",
+          "number": 12
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "wool",
+          "number": 8
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "wood",
+          "number": 9
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "brick",
+          "number": 3
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:2,1",
+          "q": 2,
+          "r": 1,
+          "terrain": "wood",
+          "number": 6
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "brick",
+          "number": 2
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "grain",
+          "number": 9
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "ore",
+          "number": 10
+        },
+        {
+          "id": "t:1,2",
+          "q": 1,
+          "r": 2,
+          "terrain": "wool",
+          "number": 10
+        },
+        {
+          "id": "t:-2,3",
+          "q": -2,
+          "r": 3,
+          "terrain": "ore",
+          "number": 6
+        },
+        {
+          "id": "t:-1,3",
+          "q": -1,
+          "r": 3,
+          "terrain": "wood",
+          "number": 3
+        },
+        {
+          "id": "t:0,3",
+          "q": 0,
+          "r": 3,
+          "terrain": "grain",
+          "number": 6
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 2,
+          "tileId": "t:2,-3",
+          "side": 0,
+          "edgeId": "e:1,-11/2,-10",
+          "vertexIds": [
+            "v:1,-11",
+            "v:2,-10"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 5,
+          "tileId": "t:3,-3",
+          "side": 1,
+          "edgeId": "e:4,-10/4,-8",
+          "vertexIds": [
+            "v:4,-10",
+            "v:4,-8"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 8,
+          "tileId": "t:3,-1",
+          "side": 0,
+          "edgeId": "e:5,-5/6,-4",
+          "vertexIds": [
+            "v:5,-5",
+            "v:6,-4"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 12,
+          "tileId": "t:3,0",
+          "side": 2,
+          "edgeId": "e:6,2/7,1",
+          "vertexIds": [
+            "v:7,1",
+            "v:6,2"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 15,
+          "tileId": "t:1,2",
+          "side": 1,
+          "edgeId": "e:5,5/5,7",
+          "vertexIds": [
+            "v:5,5",
+            "v:5,7"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 19,
+          "tileId": "t:0,3",
+          "side": 3,
+          "edgeId": "e:2,10/3,11",
+          "vertexIds": [
+            "v:3,11",
+            "v:2,10"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 22,
+          "tileId": "t:-2,3",
+          "side": 2,
+          "edgeId": "e:-1,11/0,10",
+          "vertexIds": [
+            "v:0,10",
+            "v:-1,11"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 26,
+          "tileId": "t:-2,2",
+          "side": 4,
+          "edgeId": "e:-3,5/-3,7",
+          "vertexIds": [
+            "v:-3,7",
+            "v:-3,5"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 29,
+          "tileId": "t:-2,0",
+          "side": 3,
+          "edgeId": "e:-5,1/-4,2",
+          "vertexIds": [
+            "v:-4,2",
+            "v:-5,1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 33,
+          "tileId": "t:-1,-1",
+          "side": 5,
+          "edgeId": "e:-4,-4/-3,-5",
+          "vertexIds": [
+            "v:-4,-4",
+            "v:-3,-5"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 36,
+          "tileId": "t:1,-3",
+          "side": 4,
+          "edgeId": "e:-2,-10/-2,-8",
+          "vertexIds": [
+            "v:-2,-8",
+            "v:-2,-10"
+          ],
+          "resource": null,
+          "ratio": 3
+        }
+      ],
+      "checks": {
+        "landTiles": 30,
+        "vertices": 80,
+        "edges": 109,
+        "outerCoastEdges": 38,
+        "innerCoastEdges": 0,
+        "portCount": 11,
+        "redNeighborPairs": 0,
+        "coastalRed": 6,
+        "allRed": 6,
+        "differentResourceTripleVertices": 30,
+        "matchingSpecialPorts": 6,
+        "supplyPips": {
+          "wood": 19,
+          "wool": 19,
+          "grain": 20,
+          "brick": 15,
+          "ore": 15
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:-1,-7",
+            "roadEdgeId": "e:-2,-8/-1,-7"
+          },
+          {
+            "vertexId": "v:-2,2",
+            "roadEdgeId": "e:-3,1/-2,2"
+          },
+          {
+            "vertexId": "v:0,8",
+            "roadEdgeId": "e:-1,7/0,8"
+          },
+          {
+            "vertexId": "v:4,-4",
+            "roadEdgeId": "e:3,-5/4,-4"
+          },
+          {
+            "vertexId": "v:3,-7",
+            "roadEdgeId": "e:2,-8/3,-7"
+          },
+          {
+            "vertexId": "v:2,8",
+            "roadEdgeId": "e:1,7/2,8"
+          },
+          {
+            "vertexId": "v:1,-7",
+            "roadEdgeId": "e:0,-8/1,-7"
+          },
+          {
+            "vertexId": "v:-3,-1",
+            "roadEdgeId": "e:-4,-2/-3,-1"
+          },
+          {
+            "vertexId": "v:2,-4",
+            "roadEdgeId": "e:1,-5/2,-4"
+          },
+          {
+            "vertexId": "v:1,5",
+            "roadEdgeId": "e:0,4/1,5"
+          },
+          {
+            "vertexId": "v:-1,5",
+            "roadEdgeId": "e:-2,4/-1,5"
+          },
+          {
+            "vertexId": "v:0,2",
+            "roadEdgeId": "e:-1,1/0,2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "crescent-bay-30",
+      "templateVersion": 1,
+      "name": "新月矿湾",
+      "rulesId": "paired_2025",
+      "origin": "本次设计",
+      "focus": "沿湾扩张",
+      "description": "岛东岸有一道深入腹地的海湾，矿山偏北，黏土偏南。陆路绕湾连接两翼，交易可以补足本地产出的缺口。",
+      "landmark": "东侧凹入的海湾",
+      "robberStartTileId": "t:-3,1",
+      "tiles": [
+        {
+          "id": "t:0,-3",
+          "q": 0,
+          "r": -3,
+          "terrain": "ore",
+          "number": 3
+        },
+        {
+          "id": "t:1,-3",
+          "q": 1,
+          "r": -3,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:2,-3",
+          "q": 2,
+          "r": -3,
+          "terrain": "ore",
+          "number": 11
+        },
+        {
+          "id": "t:3,-3",
+          "q": 3,
+          "r": -3,
+          "terrain": "wool",
+          "number": 12
+        },
+        {
+          "id": "t:-1,-2",
+          "q": -1,
+          "r": -2,
+          "terrain": "grain",
+          "number": 9
+        },
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "grain",
+          "number": 10
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "wood",
+          "number": 8
+        },
+        {
+          "id": "t:3,-2",
+          "q": 3,
+          "r": -2,
+          "terrain": "ore",
+          "number": 3
+        },
+        {
+          "id": "t:-2,-1",
+          "q": -2,
+          "r": -1,
+          "terrain": "ore",
+          "number": 6
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wool",
+          "number": 12
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "ore",
+          "number": 8
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "wool",
+          "number": 9
+        },
+        {
+          "id": "t:-3,0",
+          "q": -3,
+          "r": 0,
+          "terrain": "grain",
+          "number": 4
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:-3,1",
+          "q": -3,
+          "r": 1,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "brick",
+          "number": 9
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "grain",
+          "number": 10
+        },
+        {
+          "id": "t:-3,2",
+          "q": -3,
+          "r": 2,
+          "terrain": "grain",
+          "number": 10
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:1,2",
+          "q": 1,
+          "r": 2,
+          "terrain": "brick",
+          "number": 2
+        },
+        {
+          "id": "t:-3,3",
+          "q": -3,
+          "r": 3,
+          "terrain": "brick",
+          "number": 8
+        },
+        {
+          "id": "t:-2,3",
+          "q": -2,
+          "r": 3,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:-1,3",
+          "q": -1,
+          "r": 3,
+          "terrain": "brick",
+          "number": 3
+        },
+        {
+          "id": "t:0,3",
+          "q": 0,
+          "r": 3,
+          "terrain": "wood",
+          "number": 2
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 2,
+          "tileId": "t:1,-3",
+          "side": 0,
+          "edgeId": "e:-1,-11/0,-10",
+          "vertexIds": [
+            "v:-1,-11",
+            "v:0,-10"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 7,
+          "tileId": "t:3,-3",
+          "side": 1,
+          "edgeId": "e:4,-10/4,-8",
+          "vertexIds": [
+            "v:4,-10",
+            "v:4,-8"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 11,
+          "tileId": "t:3,-2",
+          "side": 3,
+          "edgeId": "e:3,-5/4,-4",
+          "vertexIds": [
+            "v:4,-4",
+            "v:3,-5"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 15,
+          "tileId": "t:0,0",
+          "side": 1,
+          "edgeId": "e:1,-1/1,1",
+          "vertexIds": [
+            "v:1,-1",
+            "v:1,1"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 19,
+          "tileId": "t:1,2",
+          "side": 5,
+          "edgeId": "e:3,5/4,4",
+          "vertexIds": [
+            "v:3,5",
+            "v:4,4"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 23,
+          "tileId": "t:0,3",
+          "side": 1,
+          "edgeId": "e:4,8/4,10",
+          "vertexIds": [
+            "v:4,8",
+            "v:4,10"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 28,
+          "tileId": "t:-2,3",
+          "side": 2,
+          "edgeId": "e:-1,11/0,10",
+          "vertexIds": [
+            "v:0,10",
+            "v:-1,11"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 32,
+          "tileId": "t:-3,3",
+          "side": 4,
+          "edgeId": "e:-4,8/-4,10",
+          "vertexIds": [
+            "v:-4,10",
+            "v:-4,8"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 36,
+          "tileId": "t:-3,1",
+          "side": 4,
+          "edgeId": "e:-6,2/-6,4",
+          "vertexIds": [
+            "v:-6,4",
+            "v:-6,2"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 40,
+          "tileId": "t:-2,-1",
+          "side": 4,
+          "edgeId": "e:-6,-4/-6,-2",
+          "vertexIds": [
+            "v:-6,-2",
+            "v:-6,-4"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 44,
+          "tileId": "t:0,-3",
+          "side": 4,
+          "edgeId": "e:-4,-10/-4,-8",
+          "vertexIds": [
+            "v:-4,-8",
+            "v:-4,-10"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        }
+      ],
+      "checks": {
+        "landTiles": 30,
+        "vertices": 84,
+        "edges": 113,
+        "outerCoastEdges": 46,
+        "innerCoastEdges": 0,
+        "portCount": 11,
+        "redNeighborPairs": 0,
+        "coastalRed": 4,
+        "allRed": 6,
+        "differentResourceTripleVertices": 30,
+        "matchingSpecialPorts": 1,
+        "supplyPips": {
+          "wood": 18,
+          "wool": 19,
+          "grain": 20,
+          "brick": 15,
+          "ore": 16
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:1,-5",
+            "roadEdgeId": "e:0,-4/1,-5"
+          },
+          {
+            "vertexId": "v:-1,-5",
+            "roadEdgeId": "e:-2,-4/-1,-5"
+          },
+          {
+            "vertexId": "v:-3,1",
+            "roadEdgeId": "e:-4,2/-3,1"
+          },
+          {
+            "vertexId": "v:0,4",
+            "roadEdgeId": "e:-1,5/0,4"
+          },
+          {
+            "vertexId": "v:0,-2",
+            "roadEdgeId": "e:-1,-1/0,-2"
+          },
+          {
+            "vertexId": "v:-1,1",
+            "roadEdgeId": "e:-2,2/-1,1"
+          },
+          {
+            "vertexId": "v:-2,4",
+            "roadEdgeId": "e:-3,5/-2,4"
+          },
+          {
+            "vertexId": "v:-2,-2",
+            "roadEdgeId": "e:-3,-1/-2,-2"
+          },
+          {
+            "vertexId": "v:-3,7",
+            "roadEdgeId": "e:-4,8/-3,7"
+          },
+          {
+            "vertexId": "v:-4,-2",
+            "roadEdgeId": "e:-5,-1/-4,-2"
+          },
+          {
+            "vertexId": "v:-3,-5",
+            "roadEdgeId": "e:-4,-4/-3,-5"
+          },
+          {
+            "vertexId": "v:2,-8",
+            "roadEdgeId": "e:1,-7/2,-8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "house_37_v1",
+      "templateVersion": 1,
+      "name": "环岛集市",
+      "rulesId": "house_37_v1",
+      "origin": "原方案第 3 节",
+      "focus": "八人首测",
+      "description": "沿用原方案第 3 节的坐标和港口。相同地形和红号都不共边，适合作为七至八人房规的首轮参照。",
+      "landmark": "中央沙漠与环岛十二港",
+      "robberStartTileId": "t:0,0",
+      "tiles": [
+        {
+          "id": "t:0,-3",
+          "q": 0,
+          "r": -3,
+          "terrain": "ore",
+          "number": 8
+        },
+        {
+          "id": "t:1,-3",
+          "q": 1,
+          "r": -3,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:2,-3",
+          "q": 2,
+          "r": -3,
+          "terrain": "brick",
+          "number": 3
+        },
+        {
+          "id": "t:3,-3",
+          "q": 3,
+          "r": -3,
+          "terrain": "grain",
+          "number": 6
+        },
+        {
+          "id": "t:-1,-2",
+          "q": -1,
+          "r": -2,
+          "terrain": "grain",
+          "number": 4
+        },
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "wool",
+          "number": 10
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "grain",
+          "number": 6
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:3,-2",
+          "q": 3,
+          "r": -2,
+          "terrain": "wood",
+          "number": 3
+        },
+        {
+          "id": "t:-2,-1",
+          "q": -2,
+          "r": -1,
+          "terrain": "ore",
+          "number": 10
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wood",
+          "number": 8
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "brick",
+          "number": 9
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "wood",
+          "number": 10
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "ore",
+          "number": 9
+        },
+        {
+          "id": "t:3,-1",
+          "q": 3,
+          "r": -1,
+          "terrain": "wool",
+          "number": 2
+        },
+        {
+          "id": "t:-3,0",
+          "q": -3,
+          "r": 0,
+          "terrain": "brick",
+          "number": 11
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "grain",
+          "number": 9
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "wool",
+          "number": 12
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "grain",
+          "number": 3
+        },
+        {
+          "id": "t:3,0",
+          "q": 3,
+          "r": 0,
+          "terrain": "wood",
+          "number": 6
+        },
+        {
+          "id": "t:-3,1",
+          "q": -3,
+          "r": 1,
+          "terrain": "wool",
+          "number": 8
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "ore",
+          "number": 11
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "wood",
+          "number": 12
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "wool",
+          "number": 5
+        },
+        {
+          "id": "t:2,1",
+          "q": 2,
+          "r": 1,
+          "terrain": "ore",
+          "number": 4
+        },
+        {
+          "id": "t:-3,2",
+          "q": -3,
+          "r": 2,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "brick",
+          "number": 10
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "ore",
+          "number": 3
+        },
+        {
+          "id": "t:1,2",
+          "q": 1,
+          "r": 2,
+          "terrain": "grain",
+          "number": 11
+        },
+        {
+          "id": "t:-3,3",
+          "q": -3,
+          "r": 3,
+          "terrain": "grain",
+          "number": 2
+        },
+        {
+          "id": "t:-2,3",
+          "q": -2,
+          "r": 3,
+          "terrain": "wood",
+          "number": 9
+        },
+        {
+          "id": "t:-1,3",
+          "q": -1,
+          "r": 3,
+          "terrain": "wool",
+          "number": 5
+        },
+        {
+          "id": "t:0,3",
+          "q": 0,
+          "r": 3,
+          "terrain": "brick",
+          "number": 8
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 0,
+          "tileId": "t:0,-3",
+          "side": 0,
+          "edgeId": "e:-3,-11/-2,-10",
+          "vertexIds": [
+            "v:-3,-11",
+            "v:-2,-10"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 3,
+          "tileId": "t:2,-3",
+          "side": 5,
+          "edgeId": "e:0,-10/1,-11",
+          "vertexIds": [
+            "v:0,-10",
+            "v:1,-11"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 7,
+          "tileId": "t:3,-3",
+          "side": 1,
+          "edgeId": "e:4,-10/4,-8",
+          "vertexIds": [
+            "v:4,-10",
+            "v:4,-8"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 10,
+          "tileId": "t:3,-1",
+          "side": 0,
+          "edgeId": "e:5,-5/6,-4",
+          "vertexIds": [
+            "v:5,-5",
+            "v:6,-4"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 14,
+          "tileId": "t:3,0",
+          "side": 2,
+          "edgeId": "e:6,2/7,1",
+          "vertexIds": [
+            "v:7,1",
+            "v:6,2"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 17,
+          "tileId": "t:1,2",
+          "side": 1,
+          "edgeId": "e:5,5/5,7",
+          "vertexIds": [
+            "v:5,5",
+            "v:5,7"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 21,
+          "tileId": "t:0,3",
+          "side": 3,
+          "edgeId": "e:2,10/3,11",
+          "vertexIds": [
+            "v:3,11",
+            "v:2,10"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 24,
+          "tileId": "t:-2,3",
+          "side": 2,
+          "edgeId": "e:-1,11/0,10",
+          "vertexIds": [
+            "v:0,10",
+            "v:-1,11"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 28,
+          "tileId": "t:-3,3",
+          "side": 4,
+          "edgeId": "e:-4,8/-4,10",
+          "vertexIds": [
+            "v:-4,10",
+            "v:-4,8"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 31,
+          "tileId": "t:-3,1",
+          "side": 3,
+          "edgeId": "e:-6,4/-5,5",
+          "vertexIds": [
+            "v:-5,5",
+            "v:-6,4"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 35,
+          "tileId": "t:-3,0",
+          "side": 5,
+          "edgeId": "e:-7,-1/-6,-2",
+          "vertexIds": [
+            "v:-7,-1",
+            "v:-6,-2"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 38,
+          "tileId": "t:-1,-2",
+          "side": 4,
+          "edgeId": "e:-5,-7/-5,-5",
+          "vertexIds": [
+            "v:-5,-5",
+            "v:-5,-7"
+          ],
+          "resource": null,
+          "ratio": 3
+        }
+      ],
+      "checks": {
+        "landTiles": 37,
+        "vertices": 96,
+        "edges": 132,
+        "outerCoastEdges": 42,
+        "innerCoastEdges": 0,
+        "portCount": 12,
+        "redNeighborPairs": 0,
+        "coastalRed": 5,
+        "allRed": 8,
+        "differentResourceTripleVertices": 48,
+        "matchingSpecialPorts": 1,
+        "supplyPips": {
+          "wood": 26,
+          "wool": 26,
+          "grain": 26,
+          "brick": 19,
+          "ore": 19
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:0,-4",
+            "roadEdgeId": "e:-1,-5/0,-4"
+          },
+          {
+            "vertexId": "v:-1,5",
+            "roadEdgeId": "e:-2,4/-1,5"
+          },
+          {
+            "vertexId": "v:-2,-4",
+            "roadEdgeId": "e:-3,-5/-2,-4"
+          },
+          {
+            "vertexId": "v:2,8",
+            "roadEdgeId": "e:1,7/2,8"
+          },
+          {
+            "vertexId": "v:0,8",
+            "roadEdgeId": "e:-1,7/0,8"
+          },
+          {
+            "vertexId": "v:-3,5",
+            "roadEdgeId": "e:-4,4/-3,5"
+          },
+          {
+            "vertexId": "v:-3,-7",
+            "roadEdgeId": "e:-4,-8/-3,-7"
+          },
+          {
+            "vertexId": "v:-4,2",
+            "roadEdgeId": "e:-5,1/-4,2"
+          },
+          {
+            "vertexId": "v:-4,-4",
+            "roadEdgeId": "e:-5,-5/-4,-4"
+          },
+          {
+            "vertexId": "v:3,-7",
+            "roadEdgeId": "e:2,-8/3,-7"
+          },
+          {
+            "vertexId": "v:2,-4",
+            "roadEdgeId": "e:1,-5/2,-4"
+          },
+          {
+            "vertexId": "v:1,-7",
+            "roadEdgeId": "e:0,-8/1,-7"
+          },
+          {
+            "vertexId": "v:-1,-7",
+            "roadEdgeId": "e:-2,-8/-1,-7"
+          },
+          {
+            "vertexId": "v:-2,8",
+            "roadEdgeId": "e:-3,7/-2,8"
+          },
+          {
+            "vertexId": "v:-3,-1",
+            "roadEdgeId": "e:-4,-2/-3,-1"
+          },
+          {
+            "vertexId": "v:4,2",
+            "roadEdgeId": "e:3,1/4,2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lagoon-market-37",
+      "templateVersion": 1,
+      "name": "镜湖商岸",
+      "rulesId": "house_37_v1",
+      "origin": "本次设计",
+      "focus": "环湖与贸易",
+      "description": "岛心留一格内湖，十二个港口全在外海。湖岸可依通常规则落村、铺路，沿外海扩张则更容易用到港口。",
+      "landmark": "不设港的中央内湖",
+      "robberStartTileId": "t:2,-3",
+      "tiles": [
+        {
+          "id": "t:0,-3",
+          "q": 0,
+          "r": -3,
+          "terrain": "wood",
+          "number": 3
+        },
+        {
+          "id": "t:1,-3",
+          "q": 1,
+          "r": -3,
+          "terrain": "grain",
+          "number": 8
+        },
+        {
+          "id": "t:2,-3",
+          "q": 2,
+          "r": -3,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:3,-3",
+          "q": 3,
+          "r": -3,
+          "terrain": "ore",
+          "number": 6
+        },
+        {
+          "id": "t:-1,-2",
+          "q": -1,
+          "r": -2,
+          "terrain": "ore",
+          "number": 6
+        },
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "brick",
+          "number": 3
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "wood",
+          "number": 4
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "grain",
+          "number": 11
+        },
+        {
+          "id": "t:3,-2",
+          "q": 3,
+          "r": -2,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:-2,-1",
+          "q": -2,
+          "r": -1,
+          "terrain": "wood",
+          "number": 12
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "grain",
+          "number": 11
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "ore",
+          "number": 3
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "brick",
+          "number": 9
+        },
+        {
+          "id": "t:3,-1",
+          "q": 3,
+          "r": -1,
+          "terrain": "ore",
+          "number": 8
+        },
+        {
+          "id": "t:-3,0",
+          "q": -3,
+          "r": 0,
+          "terrain": "wool",
+          "number": 12
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "grain",
+          "number": 4
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "grain",
+          "number": 10
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "wool",
+          "number": 10
+        },
+        {
+          "id": "t:3,0",
+          "q": 3,
+          "r": 0,
+          "terrain": "grain",
+          "number": 11
+        },
+        {
+          "id": "t:-3,1",
+          "q": -3,
+          "r": 1,
+          "terrain": "wood",
+          "number": 8
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "grain",
+          "number": 9
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "ore",
+          "number": 2
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "wood",
+          "number": 2
+        },
+        {
+          "id": "t:2,1",
+          "q": 2,
+          "r": 1,
+          "terrain": "brick",
+          "number": 8
+        },
+        {
+          "id": "t:-4,2",
+          "q": -4,
+          "r": 2,
+          "terrain": "wool",
+          "number": 10
+        },
+        {
+          "id": "t:-3,2",
+          "q": -3,
+          "r": 2,
+          "terrain": "brick",
+          "number": 10
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "wood",
+          "number": 9
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "wool",
+          "number": 5
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "brick",
+          "number": 5
+        },
+        {
+          "id": "t:1,2",
+          "q": 1,
+          "r": 2,
+          "terrain": "wool",
+          "number": 9
+        },
+        {
+          "id": "t:-3,3",
+          "q": -3,
+          "r": 3,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:-2,3",
+          "q": -2,
+          "r": 3,
+          "terrain": "brick",
+          "number": 11
+        },
+        {
+          "id": "t:-1,3",
+          "q": -1,
+          "r": 3,
+          "terrain": "grain",
+          "number": 6
+        },
+        {
+          "id": "t:0,3",
+          "q": 0,
+          "r": 3,
+          "terrain": "ore",
+          "number": 3
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 1,
+          "tileId": "t:1,-3",
+          "side": 5,
+          "edgeId": "e:-2,-10/-1,-11",
+          "vertexIds": [
+            "v:-2,-10",
+            "v:-1,-11"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 4,
+          "tileId": "t:2,-3",
+          "side": 0,
+          "edgeId": "e:1,-11/2,-10",
+          "vertexIds": [
+            "v:1,-11",
+            "v:2,-10"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 8,
+          "tileId": "t:3,-2",
+          "side": 0,
+          "edgeId": "e:4,-8/5,-7",
+          "vertexIds": [
+            "v:4,-8",
+            "v:5,-7"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 12,
+          "tileId": "t:3,0",
+          "side": 0,
+          "edgeId": "e:6,-2/7,-1",
+          "vertexIds": [
+            "v:6,-2",
+            "v:7,-1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 15,
+          "tileId": "t:2,1",
+          "side": 1,
+          "edgeId": "e:6,2/6,4",
+          "vertexIds": [
+            "v:6,2",
+            "v:6,4"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 19,
+          "tileId": "t:0,3",
+          "side": 1,
+          "edgeId": "e:4,8/4,10",
+          "vertexIds": [
+            "v:4,8",
+            "v:4,10"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 23,
+          "tileId": "t:-1,3",
+          "side": 3,
+          "edgeId": "e:0,10/1,11",
+          "vertexIds": [
+            "v:1,11",
+            "v:0,10"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 26,
+          "tileId": "t:-3,3",
+          "side": 2,
+          "edgeId": "e:-3,11/-2,10",
+          "vertexIds": [
+            "v:-2,10",
+            "v:-3,11"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 30,
+          "tileId": "t:-4,2",
+          "side": 2,
+          "edgeId": "e:-6,8/-5,7",
+          "vertexIds": [
+            "v:-5,7",
+            "v:-6,8"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 34,
+          "tileId": "t:-3,1",
+          "side": 4,
+          "edgeId": "e:-6,2/-6,4",
+          "vertexIds": [
+            "v:-6,4",
+            "v:-6,2"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 37,
+          "tileId": "t:-3,0",
+          "side": 5,
+          "edgeId": "e:-7,-1/-6,-2",
+          "vertexIds": [
+            "v:-7,-1",
+            "v:-6,-2"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 41,
+          "tileId": "t:-1,-2",
+          "side": 5,
+          "edgeId": "e:-5,-7/-4,-8",
+          "vertexIds": [
+            "v:-5,-7",
+            "v:-4,-8"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        }
+      ],
+      "checks": {
+        "landTiles": 37,
+        "vertices": 99,
+        "edges": 136,
+        "outerCoastEdges": 44,
+        "innerCoastEdges": 6,
+        "portCount": 12,
+        "redNeighborPairs": 0,
+        "coastalRed": 8,
+        "allRed": 8,
+        "differentResourceTripleVertices": 46,
+        "matchingSpecialPorts": 5,
+        "supplyPips": {
+          "wood": 24,
+          "wool": 26,
+          "grain": 26,
+          "brick": 20,
+          "ore": 20
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:1,7",
+            "roadEdgeId": "e:0,8/1,7"
+          },
+          {
+            "vertexId": "v:4,-2",
+            "roadEdgeId": "e:3,-1/4,-2"
+          },
+          {
+            "vertexId": "v:-3,7",
+            "roadEdgeId": "e:-4,8/-3,7"
+          },
+          {
+            "vertexId": "v:-2,4",
+            "roadEdgeId": "e:-3,5/-2,4"
+          },
+          {
+            "vertexId": "v:-4,4",
+            "roadEdgeId": "e:-5,5/-4,4"
+          },
+          {
+            "vertexId": "v:5,1",
+            "roadEdgeId": "e:4,2/5,1"
+          },
+          {
+            "vertexId": "v:4,4",
+            "roadEdgeId": "e:3,5/4,4"
+          },
+          {
+            "vertexId": "v:3,7",
+            "roadEdgeId": "e:2,8/3,7"
+          },
+          {
+            "vertexId": "v:3,-5",
+            "roadEdgeId": "e:2,-4/3,-5"
+          },
+          {
+            "vertexId": "v:-1,7",
+            "roadEdgeId": "e:-2,8/-1,7"
+          },
+          {
+            "vertexId": "v:-3,1",
+            "roadEdgeId": "e:-4,2/-3,1"
+          },
+          {
+            "vertexId": "v:-3,-5",
+            "roadEdgeId": "e:-4,-4/-3,-5"
+          },
+          {
+            "vertexId": "v:2,-2",
+            "roadEdgeId": "e:1,-1/2,-2"
+          },
+          {
+            "vertexId": "v:0,4",
+            "roadEdgeId": "e:-1,5/0,4"
+          },
+          {
+            "vertexId": "v:-2,-2",
+            "roadEdgeId": "e:-3,-1/-2,-2"
+          },
+          {
+            "vertexId": "v:-2,-8",
+            "roadEdgeId": "e:-3,-7/-2,-8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "longwind-37",
+      "templateVersion": 1,
+      "name": "长风走廊",
+      "rulesId": "house_37_v1",
+      "origin": "本次设计",
+      "focus": "跨区交易",
+      "description": "岛身东西狭长，木材偏西，黏土偏东。筑路所需的两种材料分在两端，围桌谈交换会有明确对象。",
+      "landmark": "九格宽的中排与两端产区",
+      "robberStartTileId": "t:0,0",
+      "tiles": [
+        {
+          "id": "t:-1,-2",
+          "q": -1,
+          "r": -2,
+          "terrain": "wood",
+          "number": 2
+        },
+        {
+          "id": "t:0,-2",
+          "q": 0,
+          "r": -2,
+          "terrain": "wool",
+          "number": 4
+        },
+        {
+          "id": "t:1,-2",
+          "q": 1,
+          "r": -2,
+          "terrain": "grain",
+          "number": 6
+        },
+        {
+          "id": "t:2,-2",
+          "q": 2,
+          "r": -2,
+          "terrain": "ore",
+          "number": 9
+        },
+        {
+          "id": "t:3,-2",
+          "q": 3,
+          "r": -2,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:4,-2",
+          "q": 4,
+          "r": -2,
+          "terrain": "grain",
+          "number": 6
+        },
+        {
+          "id": "t:-3,-1",
+          "q": -3,
+          "r": -1,
+          "terrain": "wood",
+          "number": 6
+        },
+        {
+          "id": "t:-2,-1",
+          "q": -2,
+          "r": -1,
+          "terrain": "wool",
+          "number": 11
+        },
+        {
+          "id": "t:-1,-1",
+          "q": -1,
+          "r": -1,
+          "terrain": "grain",
+          "number": 11
+        },
+        {
+          "id": "t:0,-1",
+          "q": 0,
+          "r": -1,
+          "terrain": "wood",
+          "number": 10
+        },
+        {
+          "id": "t:1,-1",
+          "q": 1,
+          "r": -1,
+          "terrain": "wool",
+          "number": 11
+        },
+        {
+          "id": "t:2,-1",
+          "q": 2,
+          "r": -1,
+          "terrain": "grain",
+          "number": 5
+        },
+        {
+          "id": "t:3,-1",
+          "q": 3,
+          "r": -1,
+          "terrain": "wool",
+          "number": 3
+        },
+        {
+          "id": "t:4,-1",
+          "q": 4,
+          "r": -1,
+          "terrain": "brick",
+          "number": 4
+        },
+        {
+          "id": "t:-4,0",
+          "q": -4,
+          "r": 0,
+          "terrain": "grain",
+          "number": 3
+        },
+        {
+          "id": "t:-3,0",
+          "q": -3,
+          "r": 0,
+          "terrain": "ore",
+          "number": 9
+        },
+        {
+          "id": "t:-2,0",
+          "q": -2,
+          "r": 0,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:-1,0",
+          "q": -1,
+          "r": 0,
+          "terrain": "ore",
+          "number": 10
+        },
+        {
+          "id": "t:0,0",
+          "q": 0,
+          "r": 0,
+          "terrain": "desert",
+          "number": null
+        },
+        {
+          "id": "t:1,0",
+          "q": 1,
+          "r": 0,
+          "terrain": "ore",
+          "number": 3
+        },
+        {
+          "id": "t:2,0",
+          "q": 2,
+          "r": 0,
+          "terrain": "brick",
+          "number": 8
+        },
+        {
+          "id": "t:3,0",
+          "q": 3,
+          "r": 0,
+          "terrain": "grain",
+          "number": 9
+        },
+        {
+          "id": "t:4,0",
+          "q": 4,
+          "r": 0,
+          "terrain": "wool",
+          "number": 6
+        },
+        {
+          "id": "t:-4,1",
+          "q": -4,
+          "r": 1,
+          "terrain": "wood",
+          "number": 8
+        },
+        {
+          "id": "t:-3,1",
+          "q": -3,
+          "r": 1,
+          "terrain": "grain",
+          "number": 3
+        },
+        {
+          "id": "t:-2,1",
+          "q": -2,
+          "r": 1,
+          "terrain": "wool",
+          "number": 8
+        },
+        {
+          "id": "t:-1,1",
+          "q": -1,
+          "r": 1,
+          "terrain": "wood",
+          "number": 11
+        },
+        {
+          "id": "t:0,1",
+          "q": 0,
+          "r": 1,
+          "terrain": "brick",
+          "number": 10
+        },
+        {
+          "id": "t:1,1",
+          "q": 1,
+          "r": 1,
+          "terrain": "wool",
+          "number": 5
+        },
+        {
+          "id": "t:2,1",
+          "q": 2,
+          "r": 1,
+          "terrain": "ore",
+          "number": 12
+        },
+        {
+          "id": "t:3,1",
+          "q": 3,
+          "r": 1,
+          "terrain": "brick",
+          "number": 9
+        },
+        {
+          "id": "t:-4,2",
+          "q": -4,
+          "r": 2,
+          "terrain": "wool",
+          "number": 10
+        },
+        {
+          "id": "t:-3,2",
+          "q": -3,
+          "r": 2,
+          "terrain": "wood",
+          "number": 12
+        },
+        {
+          "id": "t:-2,2",
+          "q": -2,
+          "r": 2,
+          "terrain": "wood",
+          "number": 5
+        },
+        {
+          "id": "t:-1,2",
+          "q": -1,
+          "r": 2,
+          "terrain": "ore",
+          "number": 8
+        },
+        {
+          "id": "t:0,2",
+          "q": 0,
+          "r": 2,
+          "terrain": "grain",
+          "number": 4
+        },
+        {
+          "id": "t:1,2",
+          "q": 1,
+          "r": 2,
+          "terrain": "brick",
+          "number": 2
+        }
+      ],
+      "ports": [
+        {
+          "coastIndex": 0,
+          "tileId": "t:-1,-2",
+          "side": 0,
+          "edgeId": "e:-4,-8/-3,-7",
+          "vertexIds": [
+            "v:-4,-8",
+            "v:-3,-7"
+          ],
+          "resource": "wool",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 3,
+          "tileId": "t:1,-2",
+          "side": 5,
+          "edgeId": "e:-1,-7/0,-8",
+          "vertexIds": [
+            "v:-1,-7",
+            "v:0,-8"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 7,
+          "tileId": "t:3,-2",
+          "side": 5,
+          "edgeId": "e:3,-7/4,-8",
+          "vertexIds": [
+            "v:3,-7",
+            "v:4,-8"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 11,
+          "tileId": "t:4,-2",
+          "side": 1,
+          "edgeId": "e:7,-7/7,-5",
+          "vertexIds": [
+            "v:7,-7",
+            "v:7,-5"
+          ],
+          "resource": "ore",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 15,
+          "tileId": "t:4,0",
+          "side": 1,
+          "edgeId": "e:9,-1/9,1",
+          "vertexIds": [
+            "v:9,-1",
+            "v:9,1"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 19,
+          "tileId": "t:3,1",
+          "side": 3,
+          "edgeId": "e:6,4/7,5",
+          "vertexIds": [
+            "v:7,5",
+            "v:6,4"
+          ],
+          "resource": "wood",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 23,
+          "tileId": "t:1,2",
+          "side": 3,
+          "edgeId": "e:3,7/4,8",
+          "vertexIds": [
+            "v:4,8",
+            "v:3,7"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 26,
+          "tileId": "t:-1,2",
+          "side": 2,
+          "edgeId": "e:0,8/1,7",
+          "vertexIds": [
+            "v:1,7",
+            "v:0,8"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 30,
+          "tileId": "t:-3,2",
+          "side": 2,
+          "edgeId": "e:-4,8/-3,7",
+          "vertexIds": [
+            "v:-3,7",
+            "v:-4,8"
+          ],
+          "resource": "grain",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 34,
+          "tileId": "t:-4,2",
+          "side": 4,
+          "edgeId": "e:-7,5/-7,7",
+          "vertexIds": [
+            "v:-7,7",
+            "v:-7,5"
+          ],
+          "resource": null,
+          "ratio": 3
+        },
+        {
+          "coastIndex": 38,
+          "tileId": "t:-4,0",
+          "side": 4,
+          "edgeId": "e:-9,-1/-9,1",
+          "vertexIds": [
+            "v:-9,1",
+            "v:-9,-1"
+          ],
+          "resource": "brick",
+          "ratio": 2
+        },
+        {
+          "coastIndex": 42,
+          "tileId": "t:-3,-1",
+          "side": 0,
+          "edgeId": "e:-7,-5/-6,-4",
+          "vertexIds": [
+            "v:-7,-5",
+            "v:-6,-4"
+          ],
+          "resource": null,
+          "ratio": 3
+        }
+      ],
+      "checks": {
+        "landTiles": 37,
+        "vertices": 98,
+        "edges": 134,
+        "outerCoastEdges": 46,
+        "innerCoastEdges": 0,
+        "portCount": 12,
+        "redNeighborPairs": 0,
+        "coastalRed": 6,
+        "allRed": 8,
+        "differentResourceTripleVertices": 43,
+        "matchingSpecialPorts": 0,
+        "supplyPips": {
+          "wood": 25,
+          "wool": 26,
+          "grain": 27,
+          "brick": 19,
+          "ore": 19
+        },
+        "openingExample": [
+          {
+            "vertexId": "v:7,-1",
+            "roadEdgeId": "e:6,-2/7,-1"
+          },
+          {
+            "vertexId": "v:5,-1",
+            "roadEdgeId": "e:4,-2/5,-1"
+          },
+          {
+            "vertexId": "v:3,-1",
+            "roadEdgeId": "e:2,-2/3,-1"
+          },
+          {
+            "vertexId": "v:1,5",
+            "roadEdgeId": "e:0,4/1,5"
+          },
+          {
+            "vertexId": "v:-4,2",
+            "roadEdgeId": "e:-5,1/-4,2"
+          },
+          {
+            "vertexId": "v:-6,2",
+            "roadEdgeId": "e:-7,1/-6,2"
+          },
+          {
+            "vertexId": "v:-7,-1",
+            "roadEdgeId": "e:-8,-2/-7,-1"
+          },
+          {
+            "vertexId": "v:6,-4",
+            "roadEdgeId": "e:5,-5/6,-4"
+          },
+          {
+            "vertexId": "v:4,2",
+            "roadEdgeId": "e:3,1/4,2"
+          },
+          {
+            "vertexId": "v:2,-4",
+            "roadEdgeId": "e:1,-5/2,-4"
+          },
+          {
+            "vertexId": "v:0,-4",
+            "roadEdgeId": "e:-1,-5/0,-4"
+          },
+          {
+            "vertexId": "v:-2,2",
+            "roadEdgeId": "e:-3,1/-2,2"
+          },
+          {
+            "vertexId": "v:-5,-1",
+            "roadEdgeId": "e:-6,-2/-5,-1"
+          },
+          {
+            "vertexId": "v:6,2",
+            "roadEdgeId": "e:5,1/6,2"
+          },
+          {
+            "vertexId": "v:4,-4",
+            "roadEdgeId": "e:3,-5/4,-4"
+          },
+          {
+            "vertexId": "v:2,2",
+            "roadEdgeId": "e:1,1/2,2"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,587 @@
+[
+  {
+    "id": "wood",
+    "group": "resources",
+    "label": "木材",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/resources/wood.svg",
+    "preview": "previews/2d/resources/wood.png",
+    "note": "24 × 24，原木年轮"
+  },
+  {
+    "id": "brick",
+    "group": "resources",
+    "label": "砖",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/resources/brick.svg",
+    "preview": "previews/2d/resources/brick.png",
+    "note": ""
+  },
+  {
+    "id": "wool",
+    "group": "resources",
+    "label": "羊毛",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/resources/wool.svg",
+    "preview": "previews/2d/resources/wool.png",
+    "note": ""
+  },
+  {
+    "id": "grain",
+    "group": "resources",
+    "label": "粮食",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/resources/grain.svg",
+    "preview": "previews/2d/resources/grain.png",
+    "note": ""
+  },
+  {
+    "id": "ore",
+    "group": "resources",
+    "label": "矿石",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/resources/ore.svg",
+    "preview": "previews/2d/resources/ore.png",
+    "note": ""
+  },
+  {
+    "id": "knight",
+    "group": "development",
+    "label": "骑士",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/development/knight.svg",
+    "preview": "previews/2d/development/knight.png",
+    "note": ""
+  },
+  {
+    "id": "victory_point",
+    "group": "development",
+    "label": "胜利点",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/development/victory_point.svg",
+    "preview": "previews/2d/development/victory_point.png",
+    "note": ""
+  },
+  {
+    "id": "monopoly",
+    "group": "development",
+    "label": "垄断",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/development/monopoly.svg",
+    "preview": "previews/2d/development/monopoly.png",
+    "note": ""
+  },
+  {
+    "id": "road_building",
+    "group": "development",
+    "label": "筑路",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/development/road_building.svg",
+    "preview": "previews/2d/development/road_building.png",
+    "note": ""
+  },
+  {
+    "id": "harvest",
+    "group": "development",
+    "label": "丰收",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/development/harvest.svg",
+    "preview": "previews/2d/development/harvest.png",
+    "note": ""
+  },
+  {
+    "id": "card_back",
+    "group": "development",
+    "label": "海岛等高线卡背",
+    "viewBox": [
+      0,
+      0,
+      100,
+      140
+    ],
+    "canInlineTint": false,
+    "svg": "svg/development/card_back.svg",
+    "preview": "previews/2d/development/card_back.png",
+    "note": "5∶7，180° 对称，可用于全部发展卡"
+  },
+  {
+    "id": "longest_road",
+    "group": "awards",
+    "label": "最长道路",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/awards/longest_road.svg",
+    "preview": "previews/2d/awards/longest_road.png",
+    "note": ""
+  },
+  {
+    "id": "largest_guard",
+    "group": "awards",
+    "label": "最大守卫",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/awards/largest_guard.svg",
+    "preview": "previews/2d/awards/largest_guard.png",
+    "note": ""
+  },
+  {
+    "id": "seat_circle",
+    "group": "seats",
+    "label": "圆",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_circle.svg",
+    "preview": "previews/2d/seats/seat_circle.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "seat_square",
+    "group": "seats",
+    "label": "方",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_square.svg",
+    "preview": "previews/2d/seats/seat_square.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "seat_triangle",
+    "group": "seats",
+    "label": "三角",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_triangle.svg",
+    "preview": "previews/2d/seats/seat_triangle.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "seat_diamond",
+    "group": "seats",
+    "label": "菱",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_diamond.svg",
+    "preview": "previews/2d/seats/seat_diamond.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "seat_star",
+    "group": "seats",
+    "label": "星",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_star.svg",
+    "preview": "previews/2d/seats/seat_star.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "seat_crescent",
+    "group": "seats",
+    "label": "月牙",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_crescent.svg",
+    "preview": "previews/2d/seats/seat_crescent.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "seat_plus",
+    "group": "seats",
+    "label": "加号",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_plus.svg",
+    "preview": "previews/2d/seats/seat_plus.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "seat_hexagon",
+    "group": "seats",
+    "label": "六边",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/seats/seat_hexagon.svg",
+    "preview": "previews/2d/seats/seat_hexagon.png",
+    "note": "24 × 24，使用 currentColor"
+  },
+  {
+    "id": "terrain_forest",
+    "group": "board",
+    "label": "森林",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/board/terrain_forest.svg",
+    "preview": "previews/2d/board/terrain_forest.png",
+    "note": "与 3D 六角顶点对齐，中央叠加号码牌"
+  },
+  {
+    "id": "terrain_pasture",
+    "group": "board",
+    "label": "牧场",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/board/terrain_pasture.svg",
+    "preview": "previews/2d/board/terrain_pasture.png",
+    "note": "与 3D 六角顶点对齐，中央叠加号码牌"
+  },
+  {
+    "id": "terrain_wheat",
+    "group": "board",
+    "label": "麦田",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/board/terrain_wheat.svg",
+    "preview": "previews/2d/board/terrain_wheat.png",
+    "note": "与 3D 六角顶点对齐，中央叠加号码牌"
+  },
+  {
+    "id": "terrain_clay",
+    "group": "board",
+    "label": "黏土丘陵",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/board/terrain_clay.svg",
+    "preview": "previews/2d/board/terrain_clay.png",
+    "note": "与 3D 六角顶点对齐，中央叠加号码牌"
+  },
+  {
+    "id": "terrain_ore",
+    "group": "board",
+    "label": "矿山",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/board/terrain_ore.svg",
+    "preview": "previews/2d/board/terrain_ore.png",
+    "note": "与 3D 六角顶点对齐，中央叠加号码牌"
+  },
+  {
+    "id": "terrain_desert",
+    "group": "board",
+    "label": "沙漠",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/board/terrain_desert.svg",
+    "preview": "previews/2d/board/terrain_desert.png",
+    "note": "与 3D 六角顶点对齐，中央叠加号码牌"
+  },
+  {
+    "id": "road",
+    "group": "board",
+    "label": "道路",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/road.svg",
+    "preview": "previews/2d/board/road.png",
+    "note": "长轴为 X"
+  },
+  {
+    "id": "village",
+    "group": "board",
+    "label": "村庄",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/village.svg",
+    "preview": "previews/2d/board/village.png",
+    "note": ""
+  },
+  {
+    "id": "city",
+    "group": "board",
+    "label": "城市",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/city.svg",
+    "preview": "previews/2d/board/city.png",
+    "note": ""
+  },
+  {
+    "id": "traveler",
+    "group": "board",
+    "label": "盗贼",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/traveler.svg",
+    "preview": "previews/2d/board/traveler.png",
+    "note": ""
+  },
+  {
+    "id": "harbor",
+    "group": "board",
+    "label": "港口",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/harbor.svg",
+    "preview": "previews/2d/board/harbor.png",
+    "note": ""
+  },
+  {
+    "id": "number_token",
+    "group": "board",
+    "label": "空白号码牌",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": false,
+    "svg": "svg/board/number_token.svg",
+    "preview": "previews/2d/board/number_token.png",
+    "note": "中央渲染号码与概率点"
+  },
+  {
+    "id": "dice_1",
+    "group": "board",
+    "label": "骰面 1",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/dice_1.svg",
+    "preview": "previews/2d/board/dice_1.png",
+    "note": ""
+  },
+  {
+    "id": "dice_2",
+    "group": "board",
+    "label": "骰面 2",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/dice_2.svg",
+    "preview": "previews/2d/board/dice_2.png",
+    "note": ""
+  },
+  {
+    "id": "dice_3",
+    "group": "board",
+    "label": "骰面 3",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/dice_3.svg",
+    "preview": "previews/2d/board/dice_3.png",
+    "note": ""
+  },
+  {
+    "id": "dice_4",
+    "group": "board",
+    "label": "骰面 4",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/dice_4.svg",
+    "preview": "previews/2d/board/dice_4.png",
+    "note": ""
+  },
+  {
+    "id": "dice_5",
+    "group": "board",
+    "label": "骰面 5",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/dice_5.svg",
+    "preview": "previews/2d/board/dice_5.png",
+    "note": ""
+  },
+  {
+    "id": "dice_6",
+    "group": "board",
+    "label": "骰面 6",
+    "viewBox": [
+      0,
+      0,
+      24,
+      24
+    ],
+    "canInlineTint": true,
+    "svg": "svg/board/dice_6.svg",
+    "preview": "previews/2d/board/dice_6.png",
+    "note": ""
+  }
+]

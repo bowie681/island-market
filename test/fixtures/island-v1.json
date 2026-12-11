@@ -1,0 +1,237 @@
+{
+  "snapshot": {
+    "schemaVersion": 1,
+    "rulesId": "base_4",
+    "rulesVersion": 1,
+    "gameId": "legacy-game-v1",
+    "version": 22,
+    "map": {
+      "id": "first-harvest-19",
+      "templateVersion": 1,
+      "name": "初禾原",
+      "focus": "新手首局",
+      "description": "沙漠靠海，内陆有多个能同时接触三类资源的路口。第一次玩，可以从这样的路口练习比较点数。",
+      "landmark": "靠东海岸的沙漠",
+      "robberStartTileId": "t:2,-1",
+      "tiles": [
+        {"id":"t:0,-2","q":0,"r":-2,"terrain":"wool","number":12},
+        {"id":"t:1,-2","q":1,"r":-2,"terrain":"wood","number":11},
+        {"id":"t:2,-2","q":2,"r":-2,"terrain":"grain","number":9},
+        {"id":"t:-1,-1","q":-1,"r":-1,"terrain":"wood","number":2},
+        {"id":"t:0,-1","q":0,"r":-1,"terrain":"grain","number":6},
+        {"id":"t:1,-1","q":1,"r":-1,"terrain":"ore","number":10},
+        {"id":"t:2,-1","q":2,"r":-1,"terrain":"desert","number":null},
+        {"id":"t:-2,0","q":-2,"r":0,"terrain":"brick","number":4},
+        {"id":"t:-1,0","q":-1,"r":0,"terrain":"ore","number":9},
+        {"id":"t:0,0","q":0,"r":0,"terrain":"brick","number":5},
+        {"id":"t:1,0","q":1,"r":0,"terrain":"wool","number":5},
+        {"id":"t:2,0","q":2,"r":0,"terrain":"wood","number":8},
+        {"id":"t:-2,1","q":-2,"r":1,"terrain":"wool","number":8},
+        {"id":"t:-1,1","q":-1,"r":1,"terrain":"grain","number":3},
+        {"id":"t:0,1","q":0,"r":1,"terrain":"wood","number":6},
+        {"id":"t:1,1","q":1,"r":1,"terrain":"brick","number":4},
+        {"id":"t:-2,2","q":-2,"r":2,"terrain":"ore","number":10},
+        {"id":"t:-1,2","q":-1,"r":2,"terrain":"wool","number":11},
+        {"id":"t:0,2","q":0,"r":2,"terrain":"grain","number":3}
+      ],
+      "ports": [
+        {"coastIndex":0,"tileId":"t:0,-2","side":0,"edgeId":"e:-2,-8/-1,-7","vertexIds":["v:-2,-8","v:-1,-7"],"resource":"grain","ratio":2},
+        {"coastIndex":4,"tileId":"t:2,-2","side":0,"edgeId":"e:2,-8/3,-7","vertexIds":["v:2,-8","v:3,-7"],"resource":null,"ratio":3},
+        {"coastIndex":7,"tileId":"t:2,-1","side":1,"edgeId":"e:4,-4/4,-2","vertexIds":["v:4,-4","v:4,-2"],"resource":"wood","ratio":2},
+        {"coastIndex":10,"tileId":"t:2,0","side":2,"edgeId":"e:4,2/5,1","vertexIds":["v:5,1","v:4,2"],"resource":null,"ratio":3},
+        {"coastIndex":14,"tileId":"t:0,2","side":2,"edgeId":"e:2,8/3,7","vertexIds":["v:3,7","v:2,8"],"resource":"wool","ratio":2},
+        {"coastIndex":17,"tileId":"t:-1,2","side":3,"edgeId":"e:-1,7/0,8","vertexIds":["v:0,8","v:-1,7"],"resource":null,"ratio":3},
+        {"coastIndex":20,"tileId":"t:-2,2","side":4,"edgeId":"e:-3,5/-3,7","vertexIds":["v:-3,7","v:-3,5"],"resource":"brick","ratio":2},
+        {"coastIndex":24,"tileId":"t:-2,0","side":4,"edgeId":"e:-5,-1/-5,1","vertexIds":["v:-5,1","v:-5,-1"],"resource":null,"ratio":3},
+        {"coastIndex":27,"tileId":"t:-1,-1","side":5,"edgeId":"e:-4,-4/-3,-5","vertexIds":["v:-4,-4","v:-3,-5"],"resource":"ore","ratio":2}
+      ]
+    },
+    "seats": [
+      {
+        "id": 0,
+        "name": "旧桌房主",
+        "hand": {
+          "wood": 1,
+          "brick": 2,
+          "wool": 0,
+          "grain": 0,
+          "ore": 1
+        },
+        "development": [],
+        "knights": 0,
+        "roadLength": 1,
+        "playedDevelopmentTurn": null
+      },
+      {
+        "id": 1,
+        "name": "旧桌二席",
+        "hand": {
+          "wood": 1,
+          "brick": 0,
+          "wool": 2,
+          "grain": 1,
+          "ore": 0
+        },
+        "development": [],
+        "knights": 0,
+        "roadLength": 1,
+        "playedDevelopmentTurn": null
+      },
+      {
+        "id": 2,
+        "name": "旧桌三席",
+        "hand": {
+          "wood": 1,
+          "brick": 1,
+          "wool": 1,
+          "grain": 1,
+          "ore": 1
+        },
+        "development": [],
+        "knights": 0,
+        "roadLength": 1,
+        "playedDevelopmentTurn": null
+      },
+      {
+        "id": 3,
+        "name": "旧桌四席",
+        "hand": {
+          "wood": 0,
+          "brick": 1,
+          "wool": 1,
+          "grain": 1,
+          "ore": 1
+        },
+        "development": [],
+        "knights": 0,
+        "roadLength": 1,
+        "playedDevelopmentTurn": null
+      }
+    ],
+    "phase": "action",
+    "phaseId": 19,
+    "actor": 0,
+    "turn": 1,
+    "setupStep": null,
+    "setupVertex": null,
+    "deadlineAt": 1796932890000,
+    "pausedRemainingMs": null,
+    "buildings": {
+      "v:-1,-1": {
+        "seat": 0,
+        "kind": "settlement"
+      },
+      "v:2,2": {
+        "seat": 1,
+        "kind": "settlement"
+      },
+      "v:1,-1": {
+        "seat": 2,
+        "kind": "settlement"
+      },
+      "v:0,2": {
+        "seat": 3,
+        "kind": "settlement"
+      },
+      "v:-2,2": {
+        "seat": 3,
+        "kind": "settlement"
+      },
+      "v:0,-4": {
+        "seat": 2,
+        "kind": "settlement"
+      },
+      "v:1,5": {
+        "seat": 1,
+        "kind": "settlement"
+      },
+      "v:-3,-1": {
+        "seat": 0,
+        "kind": "settlement"
+      }
+    },
+    "roads": {
+      "e:-2,-2/-1,-1": 0,
+      "e:1,1/2,2": 1,
+      "e:0,-2/1,-1": 2,
+      "e:-1,1/0,2": 3,
+      "e:-3,1/-2,2": 3,
+      "e:-1,-5/0,-4": 2,
+      "e:0,4/1,5": 1,
+      "e:-4,-2/-3,-1": 0
+    },
+    "robberTileId": "t:2,-1",
+    "bank": {
+      "wood": 16,
+      "brick": 15,
+      "wool": 15,
+      "grain": 16,
+      "ore": 16
+    },
+    "deck": [
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "knight",
+      "victory-point",
+      "victory-point",
+      "victory-point",
+      "victory-point",
+      "victory-point",
+      "road-building",
+      "road-building",
+      "year-of-plenty",
+      "year-of-plenty",
+      "monopoly",
+      "monopoly",
+      "knight",
+      "knight"
+    ],
+    "deckCursor": 0,
+    "roll": {
+      "id": "legacy-roll-v1",
+      "dice": [
+        2,
+        3
+      ],
+      "seatId": 0,
+      "turn": 1
+    },
+    "discards": {},
+    "offers": [],
+    "returnPhase": null,
+    "freeRoadsRemaining": 0,
+    "awards": {
+      "longestRoad": null,
+      "largestArmy": null
+    },
+    "lastTheft": null,
+    "winner": null,
+    "event": {
+      "kind": "roll",
+      "seatId": 0
+    }
+  },
+  "command": {
+    "type": "command",
+    "id": "legacy-v1-21",
+    "gameId": "legacy-game-v1",
+    "phaseId": 18,
+    "action": {
+      "type": "roll"
+    }
+  },
+  "receipt": {
+    "id": "legacy-v1-21",
+    "version": 22,
+    "ok": true
+  }
+}

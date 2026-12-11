@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "pack": "微缩海岛桌游",
+  "unit": "Blender unit",
+  "coordinate_conversion": "glTF (x,y,z) = Blender (x,z,-y)",
+  "tile_grid": {
+    "tile_circumradius": 1,
+    "tile_side_length": 1,
+    "base_thickness": 0.1,
+    "terrain_offset_y": 0.1,
+    "token_offset_y": 0.116,
+    "axial_to_gltf": [
+      "sqrt(3) * (q + r/2)",
+      "vertical",
+      "-1.5 * r"
+    ],
+    "central_clearance_radius": 0.25,
+    "edge_flat_width": 0.12
+  },
+  "seat_colors": [
+    "#AE4842",
+    "#326F8E",
+    "#DBA63C",
+    "#57588A",
+    "#42846B",
+    "#CD7944",
+    "#864E70",
+    "#779FA2"
+  ],
+  "dice": {
+    "node": "die",
+    "tray_anchors": [
+      "dice_left",
+      "dice_right"
+    ],
+    "radius_half_extent": 0.16,
+    "duration_seconds": 0.7333333333333333,
+    "sample_rate_hz": 60,
+    "start_frame_blender": 1,
+    "impacts_at_blender_frames": [
+      20,
+      32
+    ],
+    "impacts_at_seconds": [
+      0.31666666666666665,
+      0.5166666666666667
+    ],
+    "clip_lengths": {
+      "roll_to_1": 0.7333333,
+      "roll_to_2": 0.7333333,
+      "roll_to_3": 0.7333333,
+      "roll_to_4": 0.7333333,
+      "roll_to_5": 0.7333333,
+      "roll_to_6": 0.7333333
+    },
+    "normals_gltf": {
+      "1": [
+        0,
+        1,
+        0
+      ],
+      "2": [
+        1,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        1
+      ],
+      "4": [
+        0,
+        0,
+        -1
+      ],
+      "5": [
+        -1,
+        0,
+        0
+      ],
+      "6": [
+        0,
+        -1,
+        0
+      ]
+    },
+    "default_face": 1,
+    "local_rolls_are_baked_transforms": true
+  },
+  "sources": {
+    "models": "metadata/models.json",
+    "svg": "metadata/vectors.json",
+    "audio": "metadata/audio.json",
+    "examples": "metadata/sample_layouts.json",
+    "tests": [
+      "metadata/validation_khronos.json",
+      "metadata/validation_browser.json",
+      "metadata/validation_blend.json"
+    ]
+  }
+}

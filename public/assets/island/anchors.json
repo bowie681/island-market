@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "space": "Terrain-local glTF coordinates, positive Y up. Add terrainBaseY once when placing the upper piece on hex_base.",
+  "terrainBaseY": 0.1,
+  "terrains": {
+    "wood":   {"token_center": [0, 0.016, 0], "robber_anchor": [-0.44, 0.016, 0.06]},
+    "wool":   {"token_center": [0, 0.016, 0], "robber_anchor": [0.49, 0.016, 0.08]},
+    "grain":  {"token_center": [0, 0.016, 0], "robber_anchor": [0.43, 0.016, 0.30]},
+    "brick":  {"token_center": [0, 0.016, 0], "robber_anchor": [-0.43, 0.016, 0.30]},
+    "ore":    {"token_center": [0, 0.016, 0], "robber_anchor": [-0.44, 0.016, 0]},
+    "desert": {"token_center": [0, 0.016, 0], "robber_anchor": [0.34, 0.016, 0.36]}
+  }
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "id": "dice_ceramic_a",
+    "name": "陶骰碰撞 A",
+    "seconds": 0.23,
+    "peak_dbfs": -12,
+    "sample_rate": 48000,
+    "channels": 1,
+    "wav": "audio/wav/dice_ceramic_a.wav",
+    "web": "audio/web/dice_ceramic_a.ogg",
+    "note": "短促双碰；第一次触地或骰子相碰"
+  },
+  {
+    "id": "dice_ceramic_b",
+    "name": "陶骰碰撞 B",
+    "seconds": 0.23,
+    "peak_dbfs": -13,
+    "sample_rate": 48000,
+    "channels": 1,
+    "wav": "audio/wav/dice_ceramic_b.wav",
+    "web": "audio/web/dice_ceramic_b.ogg",
+    "note": "替代碰撞声"
+  },
+  {
+    "id": "dice_felt",
+    "name": "陶骰落毡",
+    "seconds": 0.24,
+    "peak_dbfs": -15,
+    "sample_rate": 48000,
+    "channels": 1,
+    "wav": "audio/wav/dice_felt.wav",
+    "web": "audio/web/dice_felt.ogg",
+    "note": "第二次触地；更软、更低"
+  },
+  {
+    "id": "piece_place",
+    "name": "木棋子落桌",
+    "seconds": 0.23,
+    "peak_dbfs": -14,
+    "sample_rate": 48000,
+    "channels": 1,
+    "wav": "audio/wav/piece_place.wav",
+    "web": "audio/web/piece_place.ogg",
+    "note": "低频木质短敲"
+  },
+  {
+    "id": "card_flip",
+    "name": "轻翻资源牌",
+    "seconds": 0.31,
+    "peak_dbfs": -17,
+    "sample_rate": 48000,
+    "channels": 1,
+    "wav": "audio/wav/card_flip.wav",
+    "web": "audio/web/card_flip.ogg",
+    "note": "带刷动和纸张回弹"
+  },
+  {
+    "id": "trade_confirm",
+    "name": "交易确认",
+    "seconds": 0.44,
+    "peak_dbfs": -18,
+    "sample_rate": 48000,
+    "channels": 1,
+    "wav": "audio/wav/trade_confirm.wav",
+    "web": "audio/web/trade_confirm.ogg",
+    "note": "短双音提示"
+  },
+  {
+    "id": "my_turn",
+    "name": "轮到我",
+    "seconds": 0.57,
+    "peak_dbfs": -17,
+    "sample_rate": 48000,
+    "channels": 1,
+    "wav": "audio/wav/my_turn.wav",
+    "web": "audio/web/my_turn.ogg",
+    "note": "三音提示"
+  }
+]
