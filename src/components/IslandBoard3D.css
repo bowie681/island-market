@@ -36,6 +36,8 @@
   inset: 0;
 }
 
+.island-board3d__canvas, .island-board3d__marks { transform-origin: 0 0; }
+
 .island-board3d__canvas canvas {
   display: block;
   width: 100%;

@@ -100,6 +100,14 @@ export class IslandBoardView {
   }
 
   get scale() { return this.baseScale * this.zoom; }
+  get magnification() { return this.zoom; }
+
+  // With a fixed orthographic viewing angle, camera pan and zoom are a 2D affine transform.
+  get canvasTransform() {
+    const x = (1 - this.zoom) * this.width / 2 - this.pan.x * this.scale;
+    const y = (1 - this.zoom) * this.height / 2 + this.pan.y * this.scale;
+    return `translate3d(${x}px, ${y}px, 0) scale(${this.zoom})`;
+  }
 
   resize(width: number, height: number) {
     this.width = width;
@@ -456,7 +464,7 @@ export function createIslandBoardScene(map: IslandBoard3DProps["map"], models: I
     scene.clear();
   }
 
-  return { scene, view: new IslandBoardView(fit), setState, animatePiece, dispose };
+  return { scene, view: new IslandBoardView(fit), fullView: new IslandBoardView(fit), setState, animatePiece, dispose };
 }
 
 export type IslandBoardScene = ReturnType<typeof createIslandBoardScene>;

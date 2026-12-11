@@ -1,5 +1,5 @@
 import { DiceHeading } from "./DiceHeading";
-import { Component, lazy, Suspense } from "react";
+import { Component, lazy, Suspense, useEffect, useRef } from "react";
 import type { ComponentType, ReactNode } from "react";
 import type { Roll } from "../shared/model";
 
@@ -31,9 +31,16 @@ class DiceBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function SimpleDice({ roll, canRoll, onRoll, disabled }: DiceProps) {
+function SimpleDice({ roll, canRoll, onRoll, disabled, syncKey, onLanded }: DiceProps) {
+  const id = roll?.id;
+  const previous = useRef({ id, syncKey });
+  useEffect(() => {
+    const prior = previous.current;
+    previous.current = { id, syncKey };
+    if (id && id !== prior.id && syncKey === prior.syncKey && !document.hidden) onLanded?.(id);
+  }, [id, syncKey, onLanded]);
   return <div className="simple-dice">
-    <DiceHeading total={roll ? roll.dice[0] + roll.dice[1] : undefined} />
+    <div aria-live="polite"><DiceHeading total={roll ? roll.dice[0] + roll.dice[1] : undefined} /></div>
     <div className="dice-faces" aria-label={roll ? `骰点 ${roll.dice[0]} 和 ${roll.dice[1]}` : "尚未投骰"}>
       {roll ? roll.dice.map((number, index) => <img key={index} alt={String(number)}
         src={`/assets/island/svg/board/dice_${number}.svg`} />) : <span>等待投骰</span>}

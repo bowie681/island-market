@@ -39,6 +39,14 @@ await withLocalRoomService(async ({ origin }) => {
   try {
     const page = await browser.newPage({ ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
     const errors = [];
+    await page.addInitScript(() => {
+      const draw = WebGL2RenderingContext.prototype.drawElementsInstanced;
+      window.boardDraws = 0;
+      WebGL2RenderingContext.prototype.drawElementsInstanced = function (...args) {
+        window.boardDraws++;
+        return draw.apply(this, args);
+      };
+    });
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(origin + "/room/" + table.roomCode + "/screen");
     await page.getByRole("button", { name: "3D", exact: true }).tap();
@@ -48,6 +56,7 @@ await withLocalRoomService(async ({ origin }) => {
     async function motion() {
       return stage.evaluate(async element => {
         const rect = element.getBoundingClientRect(), frames = [];
+        const before = window.boardDraws;
         let previous;
         for (let i = 0; i < 61; i++) {
           const stamp = await new Promise(resolve => requestAnimationFrame(resolve));
@@ -58,19 +67,20 @@ await withLocalRoomService(async ({ origin }) => {
         }
         frames.sort((a, b) => a - b);
         return { p95Ms: Number(frames[Math.ceil(frames.length * .95) - 1].toFixed(2)),
-          frames: frames.length, over50Ms: frames.filter(ms => ms > 50).length };
+          geometryDrawCalls: window.boardDraws - before, frames: frames.length, over50Ms: frames.filter(ms => ms > 50).length };
       });
     }
     const first = await motion();
     const started = performance.now();
     const samples = [first];
-    console.log("Started the 37-hex endgame desktop soak.");
+    console.log("Started the 37-hex endgame desktop soak.", first);
     while (performance.now() - started < duration * 60_000) {
       await delay(Math.min(22_000, duration * 60_000 - (performance.now() - started)));
       samples.push(await motion());
     }
     const last = await motion();
     assert.deepEqual(errors, []);
+    assert.equal(last.geometryDrawCalls, 0, "steady camera gestures should reuse the rendered board");
     const report = { device: process.platform + " Chromium " + browser.version() + ", software rendering, Pixel viewport, 390 CSS px", seconds: Math.round((performance.now() - started) / 1000),
       bursts: samples.length + 1, samples: [...samples, last], publicScore: Math.max(...board.seats.map(seat => seat.score)), buildings: Object.keys(board.buildings).length,
       roads: Object.keys(board.roads).length, initialRafP95Ms: first.p95Ms, finalRafP95Ms: last.p95Ms,

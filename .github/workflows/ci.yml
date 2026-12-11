@@ -32,6 +32,8 @@ jobs:
           node --input-type=module -e 'import { chromium } from "@playwright/test"; console.log("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=" + chromium.executablePath())' >> "$GITHUB_ENV"
       - name: Desktop and touch practice, 3D board, room recovery
         run: npx playwright test test/practice.spec.ts test/three-table.spec.ts test/room-protocol.spec.ts
+      - name: 3D camera alignment, gestures and rendering
+        run: node scripts/IslandBoard3D.check.mjs
       - name: Dice faces, gestures and sound
         run: node scripts/check-dice-browser.mjs
       - uses: actions/upload-artifact@v4

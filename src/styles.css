@@ -536,7 +536,8 @@ strong { font-weight: 750; }
 }
 
 .home-create + .home-create { margin-top: 8px; }
-.production-gain { color: #175636; background: #daefbd; border-radius: 4px; padding-inline: 3px; font-weight: 800; }
+.resource-count { position: relative; }
+.production-gain { position: absolute; z-index: 1; bottom: 100%; left: 0; white-space: nowrap; color: #175636; background: #daefbd; border-radius: 4px; padding-inline: 3px; font-weight: 800; }
 .island-board3d__mark[data-producing] { outline: 3px solid #ffe47e; }
 @media (prefers-reduced-motion: no-preference) {
   .arriving-road path { stroke-dasharray: 1; animation: pave-road 380ms ease-out; }

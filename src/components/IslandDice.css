@@ -52,6 +52,7 @@
 }
 .island-dice__flat img + img { transform: rotate(8deg); }
 .island-dice__pad[data-pressed="true"] img {
+  transition: none;
   transform: translate(var(--dice-x, 0px), calc(var(--dice-y, 0px) - 5px)) rotate(-15deg);
 }
 .island-dice__pad[data-pressed="true"] img + img {

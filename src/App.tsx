@@ -318,8 +318,10 @@ function Scoreboard({ view, gains }: { view: View; gains?: number[] }) {
           {active && <span className="sr-only">当前行动</span>}
           {role && <span className="score-role" data-role={role}>{role === "primary" ? "主行动" : "配对行动"}</span>}
           {seat && view.phase !== "lobby" && <div className="score-counts">
-            {gained > 0 && <span className="production-gain" aria-label={`获得 ${gained} 张资源牌`}>+{gained}</span>}
-            <span title="资源牌数量" aria-label={`资源牌 ${seat.resourceCount} 张`}>资 {seat.resourceCount}</span>
+            <span className="resource-count" title="资源牌数量" aria-label={`资源牌 ${seat.resourceCount} 张`}>
+              资 {seat.resourceCount}
+              {gained > 0 && <span className="production-gain" title={`获得 ${gained} 张资源牌`}>+{gained}</span>}
+            </span>
             <span title="发展卡数量" aria-label={`发展卡 ${seat.developmentCount} 张`}>发 {seat.developmentCount}</span>
             {awards.map((award) => <img key={award.id} src={`${ASSETS}/svg/awards/${award.id}.svg`} title={award.name} alt={award.name} />)}
           </div>}
