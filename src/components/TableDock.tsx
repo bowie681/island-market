@@ -15,6 +15,7 @@ function jump(id: string) {
 
 const icons = {
   board: "m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10",
+  dice: "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3 M8 8h.3 M16 8h.3 M12 12h.3 M8 16h.3 M16 16h.3",
   hand: "m4 16-2-9 4-1 M7 15 6 4l5-1 M12 4h9v15h-9z M15 8h3",
   market: "M3 8h17m-4-4 4 4-4 4 M21 16H4m4-4-4 4 4 4",
 };
@@ -62,12 +63,13 @@ export function TableDock({ view, picking, locked, send }: { view: PlayerView; p
     </QuoteSummary>}
     <div className="pocket-hand" aria-label="我的资源速览" role="group">
       <strong>我的资源</strong>
-      {RESOURCES.map(resource => <span key={resource} className="pocket-resource" title={RESOURCE_LABEL[resource]}>
-        <ResourceImage resource={resource} /><span>{RESOURCE_LABEL[resource]}</span><b>{hand[resource]}</b>
+      {RESOURCES.map(resource => <span key={resource} className={`pocket-resource hand-card--${resource}`} title={RESOURCE_LABEL[resource]}>
+        <ResourceImage resource={resource} /><span>{RESOURCE_LABEL[resource]}</span><b key={hand[resource]}>{hand[resource]}</b>
       </span>)}
     </div>
     <nav className="dock-actions" aria-label="牌桌快捷操作">
       <button type="button" onClick={() => jump("table-board")}><Icon name="board" />棋盘</button>
+      <button type="button" onClick={() => jump("table-dice")}><Icon name="dice" />骰盘</button>
       <button type="button" onClick={() => jump("table-hand")}><Icon name="hand" />手牌</button>
       <button type="button" disabled={!marketOffer && !actions.canTrade} data-offer={Boolean(marketOffer)}
         onClick={() => jump("table-market")}><Icon name="market" />{marketLabel}</button>

@@ -1,5 +1,27 @@
 import { expect, test } from "@playwright/test";
 
+test("phone map inspection preserves the choice and returning home keeps the same practice seat", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("/");
+  await button("下一张地图").click();
+  await button("放大地图并查看介绍").click();
+  const preview = page.getByRole("dialog", { name: "白帆商港" });
+  await preview.getByRole("button", { name: "放大棋盘" }).click();
+  await expect(preview.locator(".island-svg--zoomed")).toBeVisible();
+  await button("关闭").click();
+  await expect(page.getByRole("radio", { name: "白帆商港" })).toBeChecked();
+  await button("单人试玩").click();
+  const board = page.getByRole("heading", { name: "白帆商港", exact: true });
+  await expect(board).toBeVisible();
+  const room = page.url();
+  await page.getByRole("link", { name: "Island Market home" }).click();
+  await page.getByRole("link", { name: "返回牌桌" }).click();
+  await expect(page).toHaveURL(room);
+  await expect(board).toBeVisible();
+  await expect(page.locator(".score-seat").filter({ hasText: "岛主" }).locator(".self-tag")).toBeVisible();
+});
+
 test("the homepage offers eight island maps for each seat count", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");

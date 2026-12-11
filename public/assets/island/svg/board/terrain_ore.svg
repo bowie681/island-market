@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" color="#34352d" role="img" aria-label="矿山"><title>矿山</title><path d="M12 1 21.526 6.5v11L12 23l-9.526-5.5v-11Z" fill="#8ca4a6" stroke="#615343" stroke-width=".75"/><path d="M4 11.6 5.2 8.2 8.5 6l2.4 1.7 1.1 3.5-3.3 2.2ZM13.2 16l1.9-2.9 2.1-.5 2.2 3-.8 2.1-3.6.3Z" fill="#526f77" /><path d="M4.2 11.4 7.8 10l1.4.4 2-1.1.5 1-2.3 1.4-1.6-.4-3 1.3Zm9.6 4.5 1.1-1 1.3.7 2.6-.6.5.8-3.3 1-1.1-.7-.7.6Z" fill="#e9dbaa" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="矿山">
+  <defs>
+    <linearGradient id="slate" x2=".1" y2="1">
+      <stop stop-color="#bddfea"/>
+      <stop offset=".6" stop-color="#8199aa"/>
+      <stop offset="1" stop-color="#67748e"/>
+    </linearGradient>
+  </defs>
+  <path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z" fill="url(#slate)"/>
+  <path d="m13 48 16-9 12 7 19-9 14 8 17-12 16 10v14H13Z" fill="#7796ad"/>
+  <path d="M13 54q18 9 40 6t54-13v6L37 68l-24-8Z" fill="#a5bbca"/>
+  <path d="M13 76q25-7 39-3 24 6 55-8v12L35 97 13 85Z" fill="#627994"/>
+  <g stroke="#34445a" stroke-width="1.8" stroke-linejoin="round">
+    <path d="m48 49 19-15 9-7 20 25-28 6Z" fill="#56657e"/>
+    <path d="m22 54 19-27 8 11 11-22 27 38-24 5-25-2Z" fill="#72869a"/>
+  </g>
+  <path d="m22 54 19-27-6 21 14-10 11-22-7 22-8 5-6 13Z" fill="#c0d5db"/>
+  <path d="M60 16 52 40l7-5 9 12 6 7 12 1Zm-19 12-2 11 4 5 5-6Z" fill="#445273"/>
+  <path d="m32 41 9-14 7 11-6-3-2 4-3-2Zm18-3 10-22 15 21-9-4-1 5-6-7-4 4Zm20-6 6-5 9 11-8-4-3 4Z" fill="#fffbec"/>
+  <path d="m81 68 6-7 8 2 3 8-9 3Zm5 14 3-4 6 1 2 4-7 2ZM23 77l3-9 7-3 4 9-7 5Z" fill="#414c68"/>
+  <path d="m81 68 6-7 8 2-9 5 3 6Zm5 14 3-4 6 1-6 2 1 4ZM23 77l3-9 7-3-4 7 1 7Z" fill="#c1d7dd"/>
+</svg>
