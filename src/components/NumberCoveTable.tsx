@@ -19,7 +19,7 @@ function RoundHeader({ room, view, locked }: { room: ActiveRoom; view: NumberCov
 
   return <header className="cove-header">
     <div>
-      <h1>海岛猜数</h1>
+      <h1 lang="en">Number Cove</h1>
       {view.phase === "lobby" && <p>等待开桌　{view.seats.length} / {view.seatCount} 人入座</p>}
       {view.phase === "collecting" && <p role="status">第 {view.round} / {NUMBER_COVE_ROUNDS} 轮　{submitted} / {view.seatCount} 人已提交</p>}
       {view.phase === "finished" && <p className="cove-winners" role="status">
@@ -114,7 +114,7 @@ export default function NumberCoveTable({ room }: { room: ActiveRoom }) {
   const view = room.view;
   if (view?.gameKind !== "number-cove") return null;
   const locked = room.connection !== "ready" || !room.control.write || room.pending;
-  return <section className="cove-table" aria-label="海岛猜数牌桌" data-testid="number-cove-table">
+  return <section className="cove-table" aria-label="Number Cove 牌桌" data-testid="number-cove-table">
     <RoundHeader room={room} view={view} locked={locked} />
     <div className="cove-body">
       <div className="cove-main">

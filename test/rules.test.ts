@@ -7,7 +7,7 @@ import type { Action, ErrorCode } from "../src/shared/protocol";
 import { projectView } from "../src/game/projection";
 import { applyCommand, availableActions, createSnapshot, joinSnapshot, longestRoad } from "../src/game/rules";
 import type { RuleInput, Snapshot } from "../src/game/rules";
-import templates from "../海岛地图模板.json" with { type: "json" };
+import templates from "../island-maps.json" with { type: "json" };
 
 const SEATS: SeatId[] = [0, 1, 2, 3];
 const FOUR_SEAT_MAPS = mapsForSeats(4);

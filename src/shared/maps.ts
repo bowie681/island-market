@@ -1,4 +1,4 @@
-import templates from "../../海岛地图模板.json" with { type: "json" };
+import templates from "../../island-maps.json" with { type: "json" };
 import { islandRulesIdForSeats } from "./model";
 import type { IslandMap, IslandRulesId, Tile, Port, SeatCount } from "./model";
 

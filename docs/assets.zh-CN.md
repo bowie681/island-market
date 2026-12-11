@@ -4,9 +4,9 @@
 
 ## 四至八人试玩版使用的素材
 
-六种地形的 Blender 源文件和网页 GLB 均已补上 `robber_anchor` 和 `token_center`。同一块地形重复摆放时使用相同的局部坐标。手机视图已经逐一检查森林、砖丘、牧场、麦田、矿山与沙漠的盗贼落点。每张图都保留了整盘和放大后的画面。[可编辑源文件](./art/blender/) · [网页模型](./public/assets/island/glb/) · [锚点坐标](./public/assets/island/anchors.json) · [六种地形实拍](./art/terrain-anchors.png)
+六种地形的 Blender 源文件和网页 GLB 均已补上 `robber_anchor` 和 `token_center`。同一块地形重复摆放时使用相同的局部坐标。手机视图已经逐一检查森林、砖丘、牧场、麦田、矿山与沙漠的盗贼落点。每张图都保留了整盘和放大后的画面。[可编辑源文件](../art/blender/) · [网页模型](../public/assets/island/glb/) · [锚点坐标](../public/assets/island/anchors.json) · [六种地形实拍](../art/terrain-anchors.png)
 
-双骰使用已有的六段烘焙动画，服务端给两颗骰子分别指定终态。浏览器逐一渲染过 36 种组合。校验包括拖动只提交一次、减弱动态效果、静默恢复骰点和模型下载失败时切换为二维骰子。[六组骰面截图](./art/dice-faces.png)
+双骰使用已有的六段烘焙动画，服务端给两颗骰子分别指定终态。浏览器逐一渲染过 36 种组合。校验包括拖动只提交一次、减弱动态效果、静默恢复骰点和模型下载失败时切换为二维骰子。[六组骰面截图](../art/dice-faces.png)
 
 ## 已经收到什么
 

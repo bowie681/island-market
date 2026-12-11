@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { readFile } from "node:fs/promises";
 
-export const { maps } = JSON.parse(await readFile(new URL("../海岛地图模板.json", import.meta.url), "utf8"));
+export const { maps } = JSON.parse(await readFile(new URL("../island-maps.json", import.meta.url), "utf8"));
 
 export async function createTestTable(origin, body, count) {
   async function register(path, payload) {

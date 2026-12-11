@@ -7,7 +7,7 @@ import { geometry, mapsForSeats, PLAYABLE_MAPS } from "../src/shared/maps";
 import { emptyCounts, islandResourceLimit, RESOURCES, SEAT_STYLES } from "../src/shared/model";
 import type { Bundle, IslandMap, SeatCount, SeatId } from "../src/shared/model";
 import type { Action, ErrorCode } from "../src/shared/protocol";
-import templates from "../海岛地图模板.json" with { type: "json" };
+import templates from "../island-maps.json" with { type: "json" };
 
 const SIZES = [4, 5, 6, 7, 8] as const;
 const OFFSET = { 4: null, 5: 3, 6: 3, 7: 3, 8: 4 } as const;

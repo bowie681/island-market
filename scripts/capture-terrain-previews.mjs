@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const { maps } = JSON.parse(readFileSync(new URL("../海岛地图模板.json", import.meta.url), "utf8"));
+const { maps } = JSON.parse(readFileSync(new URL("../island-maps.json", import.meta.url), "utf8"));
 const map = maps.find(({ rulesId }) => rulesId === "base_4");
 const names = { wood: "林地", brick: "砖丘", wool: "牧场", grain: "麦田", ore: "矿山", desert: "沙漠" };
 const radialDistance = ({ q, r }) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));

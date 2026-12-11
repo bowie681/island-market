@@ -16,7 +16,7 @@ import type { Action, JoinedSession, SeatSession, Session } from "./shared/proto
 
 const ASSETS = "/assets/island";
 const SEAT_OPTIONS = [4, 5, 6, 7, 8] as const satisfies readonly SeatCount[];
-const GAMES = [{ id: "island", name: "海岛集市" }, { id: "number-cove", name: "海岛猜数" }] as const;
+const GAMES = [{ id: "island", name: "Island Market" }, { id: "number-cove", name: "Number Cove" }] as const;
 type Route = { kind: "home" } | { kind: "room" | "screen"; code: string; invite: string };
 
 function getRoute(): Route {
@@ -33,13 +33,13 @@ function getRoute(): Route {
 
 function Brand({ room, screen }: { room?: string; screen?: boolean }) {
   return <header className="site-header">
-    <a className="brand" href="/" aria-label="海岛集市首页">
+    <a className="brand" href="/" aria-label="Island Market home">
       <svg width="38" height="38" fill="none" viewBox="0 0 40 40" aria-hidden="true">
         <path d="M20 3.4 34.4 11.7V28.3L20 36.6 5.6 28.3V11.7Z" fill="#285b55" />
         <path d="m9 24 7.5-10.4 4.7 6.2 3.2-3.5 6.6 7.7M10 27.7c2.5 1.7 5 1.7 7.5 0s5-1.7 7.5 0c1.8 1.2 3.6 1.5 5.5.7" stroke="#f2e4b8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="25.7" cy="12.6" r="1.6" fill="#efb866" />
       </svg>
-      <span>海岛集市</span>
+      <span lang="en">Island Market</span>
     </a>
     {room && <span className="header-room">{screen ? "公共屏" : "房间"} <strong>{room}</strong></span>}
   </header>;
@@ -91,7 +91,7 @@ function Home({ created, open }: { created: (session: JoinedSession) => void; op
     <Brand />
     <main className="home-shell">
       <div className="home-copy">
-        <h1>海岛集市</h1>
+        <h1 lang="en">Island Market</h1>
         <p>{game === "island"
           ? `4 至 8 人围桌。轮流投骰、交易与建造，先拿到 ${WINNING_SCORE} 分的玩家获胜。`
           : "4 至 8 人一起猜数。每人选一个数字，等全桌提交后一起揭晓。"}</p>

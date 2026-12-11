@@ -8,7 +8,7 @@ test("the homepage offers only the three island maps for each seat count", async
   const maps = page.getByRole("group", { name: "选择地图" });
   const chooseSeats = (count: number) => seats.getByRole("radio", { name: `${count} 人`, exact: true });
 
-  await expect(games.getByRole("radio", { name: "海岛集市" })).toBeChecked();
+  await expect(games.getByRole("radio", { name: "Island Market" })).toBeChecked();
   await expect(chooseSeats(4)).toBeChecked();
   await expect(seats.getByRole("radio")).toHaveCount(5);
   await expect(maps.getByRole("radio", { name: "初禾原" })).toBeChecked();
@@ -27,25 +27,25 @@ test("the homepage offers only the three island maps for each seat count", async
     await expect(maps.getByRole("radio", { name: names[2], exact: true })).toBeChecked();
     await expect(page.getByText("实验房规", { exact: true })).toHaveCount(count >= 7 ? 1 : 0);
   }
-  await games.getByRole("radio", { name: "海岛猜数" }).check();
+  await games.getByRole("radio", { name: "Number Cove" }).check();
   await expect(maps).toHaveCount(0);
   await expect(chooseSeats(8)).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  await games.getByRole("radio", { name: "海岛集市" }).check();
+  await games.getByRole("radio", { name: "Island Market" }).check();
   await expect(maps.getByRole("radio", { name: "长风走廊" })).toBeChecked();
 });
 
 test("number-cove uses the same room links outside its game component", async ({ browser, context, page, baseURL }) => {
   await page.goto("/");
-  await page.getByRole("radio", { name: "海岛猜数", exact: true }).check();
+  await page.getByRole("radio", { name: "Number Cove", exact: true }).check();
   await page.getByRole("radio", { name: "8 人", exact: true }).check();
   await page.getByLabel("昵称", { exact: true }).fill("芦苇");
   const creation = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/rooms");
   await page.getByRole("button", { name: "创建房间", exact: true }).click();
   expect((await creation).postDataJSON()).toEqual({ name: "芦苇", gameKind: "number-cove", seatCount: 8 });
-  await expect(page.getByRole("link", { name: "海岛集市首页" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Island Market home" })).toBeVisible();
   const game = page.getByTestId("number-cove-table");
-  await expect(game.getByRole("heading", { name: "海岛猜数", exact: true })).toBeVisible();
+  await expect(game.getByRole("heading", { name: "Number Cove", exact: true })).toBeVisible();
   await expect(game.getByText(/1 \/ 8 人入座/)).toBeVisible();
   await expect(game.getByRole("button", { name: "开始游戏" })).toBeDisabled();
   await page.locator(".room-menu > summary").click();

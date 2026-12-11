@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const archive = join(root, ".island-releases");
 const [action = "freeze", name, sourceRelease] = process.argv.slice(2);
-const inputs = ["dist", "src", "海岛地图模板.json", "package.json", "package-lock.json", "wrangler.jsonc", "tsconfig.json", "tsconfig.worker.json", "index.html"];
+const inputs = ["dist", "src", "package.json", "package-lock.json", "wrangler.jsonc", "tsconfig.json", "tsconfig.worker.json", "index.html"];
+const mapsFile = "island-maps.json";
+const legacyMapsFile = "海岛地图模板.json";
 const sha = data => createHash("sha256").update(data).digest("hex");
 for (const label of [name, sourceRelease]) if (label && !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(label)) throw Error("Use a release name inside .island-releases");
 async function verify(directory) {
@@ -22,8 +24,10 @@ if (action === "verify" && name) {
   const stage = await mkdtemp(join(archive, ".staging-"));
   try {
     const sourceDirectory = sourceRelease ? join(archive, sourceRelease) : root;
-    if (sourceRelease) await verify(sourceDirectory);
-    for (const file of inputs) await cp(join(sourceDirectory, file), join(stage, file), { recursive: true });
+    const sourceManifest = sourceRelease ? await verify(sourceDirectory) : null;
+    // Old source bundles still import the original filename.
+    const sourceMaps = sourceManifest && !Object.hasOwn(sourceManifest, mapsFile) ? legacyMapsFile : mapsFile;
+    for (const file of [...inputs, sourceMaps]) await cp(join(sourceDirectory, file), join(stage, file), { recursive: true });
     if (name) {
       const previous = join(archive, name);
       await verify(previous);

@@ -7,7 +7,7 @@ import {
 } from "../src/shared/model";
 import type { PlayerView, SeatCount, SeatId, View } from "../src/shared/model";
 import type { Action, Command, Receipt, ServerMessage } from "../src/shared/protocol";
-import templates from "../海岛地图模板.json" with { type: "json" };
+import templates from "../island-maps.json" with { type: "json" };
 import { chooseAction, chooseDiscard, choosePartnerBankTrade } from "./table-strategy";
 
 const MAP = templates.maps[0];

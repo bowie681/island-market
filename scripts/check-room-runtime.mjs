@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { chooseAction, chooseDiscard } from "../test/table-strategy.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const { maps } = JSON.parse(await readFile(new URL("../海岛地图模板.json", import.meta.url), "utf8"));
+const { maps } = JSON.parse(await readFile(new URL("../island-maps.json", import.meta.url), "utf8"));
 const seatCount = Number(process.env.ISLAND_TEST_SEATS ?? 4);
 if (![4, 5, 6, 7, 8].includes(seatCount)) throw Error("ISLAND_TEST_SEATS must be 4–8");
 const rule = seatCount === 4 ? "base_4" : seatCount <= 6 ? "paired_2025" : "house_37_v1";

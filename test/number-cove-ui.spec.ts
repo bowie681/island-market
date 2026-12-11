@@ -14,7 +14,7 @@ test("four mobile players select, pause, reload, and reveal scores on the number
   const viewport = { width: 360, height: 780 };
   await page.setViewportSize(viewport);
   await page.goto("/");
-  await page.getByRole("radio", { name: "海岛猜数", exact: true }).check();
+  await page.getByRole("radio", { name: "Number Cove", exact: true }).check();
   await page.getByLabel("昵称", { exact: true }).fill("房主");
   await page.getByRole("button", { name: "创建房间", exact: true }).click();
   await page.locator(".room-menu > summary").click();
@@ -33,7 +33,7 @@ test("four mobile players select, pause, reload, and reveal scores on the number
       await guest.goto(invite);
       await guest.getByLabel("昵称", { exact: true }).fill(name);
       await guest.getByRole("button", { name: "入座", exact: true }).click();
-      await expect(table(guest).getByRole("heading", { name: "海岛猜数", exact: true })).toBeVisible();
+      await expect(table(guest).getByRole("heading", { name: "Number Cove", exact: true })).toBeVisible();
       players.push(guest);
     }
 

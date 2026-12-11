@@ -1,68 +1,63 @@
-# 海岛集市
+<div align="center">
 
-4–8 人可以用手机扫同一张邀请二维码，在九张地图上玩海岛集市。每人看自己的手牌，面对面谈交易。电视或平板可以另开公共棋盘。固定入口由 Cloudflare 托管，房主关电脑后房间仍在。[打开牌桌](https://island-market.diaochenhao.workers.dev/)
+# Island Market
 
-## 周六怎么开桌
+**A browser board game for 4–8 people at the same table.**
 
-1. 房主打开牌桌，选「海岛集市」、实际人数和地图，输入昵称创建房间。
-2. 朋友各用自己的手机扫描房内邀请二维码，填写昵称入座。房主看到人数已满后点「开始游戏」。用电视时，打开房间菜单里的「公共屏」。
-3. 按页面点亮的位置放村庄，再点相邻道路。所有人按正序和倒序各摆一次。第二座村庄给起始资源。轮到投骰时可轻点或拖动骰子。玩家口头谈好交易后，由主行动者发定向报价，对方在自己手机上确认。
-4. 至少 10 分的玩家在自己的行动阶段获胜。页面上的 90 秒等提示是软时限，超时仍可行动。房主可以暂停和继续。
+Scan a QR code to join from your phone, keep your hand private, and put the shared board on a TV.
 
-| 到场人数 | 首局推荐 | 回合怎样轮换 |
-| --- | --- | --- |
-| 4 | 初禾原，19 格 | 按席位依次投骰、交易和建造。 |
-| 5–6 | 双湾田野，30 格 | 主行动者结束后，左手第 3 席获得配对行动，可建造、买打发展卡及使用港口或银行。随后主位左移一席。 |
-| 7–8 | 环岛集市，37 格实验房规 | 七人配左手第 3 席，八人配第 4 席。主行动 90 秒，配对行动 45 秒，两个行动者都能在自己的阶段获胜。 |
+[Play online](https://island-market.diaochenhao.workers.dev/) · [Quick start](#quick-start) · [How to play](#how-to-play) · [Contributing](CONTRIBUTING.md) · [简体中文](README.zh-CN.md)
 
-每种人数可选三张地图。棋盘默认使用 2D，按「3D」可切换模型视图，两种画质可以在一桌混用。查看各图的起点、资源和港口分布可打开[九图地图册](./island-map-atlas.html)。
+[![CI](https://github.com/calvindiao/island-market/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/calvindiao/island-market/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-想快速试一局，可选「海岛猜数」。4–8 人每轮各自秘密选 0–10 的整数，全员提交后公布平均数，离平均数最近的人各得 1 分。三轮后总分最高者获胜，可以并列。两款游戏共用邀请、公共屏、暂停和原席恢复。
+</div>
 
-## 刷新、换手机与现场验收
+## Play online
 
-同一浏览器刷新、锁屏或换网后，等房间显示「已同步」即可继续。棋盘、本人手牌、报价、骰点和剩余时间从服务端恢复。清除网站数据或更换设备前，在房间菜单保存一次性恢复码。在原网址用房号和恢复码取回席位，旧设备随即失去控制权。固定网址与之前的临时网址各自保存房间；已经在临时网址开打的朋友继续使用原邀请。
+1. [Open Island Market](https://island-market.diaochenhao.workers.dev/). Pick a game, set the number of seats, and enter a nickname. Select **创建房间** (Create room).
+2. Ask each player to scan the room's QR code and take a seat on their phone. Select **开始游戏** (Start game) when every seat is filled.
+3. For a TV or tablet, choose **打开公共屏** (Open public screen) from the room menu. Players use their own phones to act.
 
-到场后，先让一台 iPhone 和一台 Android 扫码。让一人锁屏，另一人继续行动。解锁后比对棋盘、手牌和倒计时，再从 Wi-Fi 切到蜂窝网确认一份交易。公共屏应只出现手牌张数。七八人首局可记下总局时、最长等待和哪种资源最常短缺，作为下一次调整房规的依据。
+The hosted demo uses Simplified Chinese. The game picker may show **海岛集市** for Island Market and **海岛猜数** for Number Cove.
 
-## 自己怎么测试
+## Quick start
 
-安装 Node.js 26 和 npm 后，在项目根目录运行以下命令。本机入口为 [127.0.0.1:8787](http://127.0.0.1:8787)。
+Install Git and Node.js 26 with npm. The local server uses its own SQLite storage and runs without a Cloudflare account.
 
 ```sh
+git clone https://github.com/calvindiao/island-market.git
+cd island-market
 npm ci
 npm run dev
 ```
 
-同一浏览器的普通标签页共享座位。一个人手动测试时，每席使用独立浏览器配置或不同设备。自动测试会自己创建独立席位，也会开启公共屏。
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787). To play several seats on one computer, use a separate browser profile per seat. Ordinary tabs in the same profile share a seat. Use the hosted demo for play across phones.
 
-| 命令 | 验收内容 |
+## How to play
+
+| Game | What players do |
 | --- | --- |
-| `npm test` | 规则、九图开局、主副位胜利、交易、暗牌隔离、猜数三轮结算、旧存档与房间清理。 |
-| `npm run test:e2e` | 在本地建真实房间，分别用 4、5、6、7、8 个隔离浏览器席位操作到海岛胜利。覆盖三维棋盘、定向报价、恢复及公共屏。需要 Google Chrome。 |
-| `npm run test:runtime` | 210 个有效动作、20 次重连；本地复测会重启自己的临时 Worker，逐席比对已落盘的投骰和旧回执。 |
-| `npm run test:mobile-resume` | 八人房在 Chromium Android 和 WebKit iPhone 浏览器配置下，各做 20 次刷新及 20 次模拟断网恢复。需要 Google Chrome 和 Playwright WebKit。 |
-| `node scripts/check-mobile-entry.mjs` | 20 次空缓存打开邀请，30 次触摸骰盘并计时到首帧按压反馈。 |
-| `npm run test:scale` | 在独立的本地存储中分别开 1、10、100 张八人桌。每桌另加一块公共屏，比较响应、重连、消息字节和 SQLite 记录。 |
-| `npx tsx scripts/check-board-soak.mjs` | 使用真实动作打到八人局后段，连续打开 37 格三维棋盘 20 分钟，记录缩放时的帧间隔。 |
+| **Island Market** | Place villages and roads, roll for resources, trade, and build toward 10 points. Four-player rooms use 19 tiles, 5–6 use 30, and 7–8 use 37. Each group has three maps. |
+| **Number Cove** | Secretly pick an integer from 0 to 10. The closest guesses to the group average each earn a point. Highest score after three rounds wins, with ties allowed. |
 
-需要安装 WebKit 时，运行 `npx playwright install webkit`。从自己当前网络复测固定网址，可将 `ISLAND_TEST_ORIGIN` 设为该 HTTPS 网址，再运行浏览器、移动恢复或协议测试。协议测试还可以指定 `ISLAND_TEST_SEATS=8` 测八人桌。公网测试会创建自己的测试桌。100 桌压力测试始终在本机运行。
+Island Market starts in 2D. Select **3D** to switch views. Players at one table can use either view. To browse the maps, open `island-map-atlas.html` directly in a browser after cloning.
 
-## 发布与回退
+Reopening the same room in the same browser restores your seat. Save a one-time recovery code from the room menu before switching devices or clearing site data.
 
-Worker 按房号路由到一个 Durable Object。每桌单独保存 SQLite 快照，事务一起写入新局面、回执和事件。服务器按席位构造视图。数据库保有发展牌顺序、各席暗牌和猜数揭晓前的提交。热房间直接用已提交版本处理屏幕确认，慢屏追到最新局面；休眠或重启后重新读取 SQLite。新建房间结算后保留七天，旧四人档沿用原保留策略。
+## Repository layout
 
-- `src/platform/` 注册游戏插件。海岛和猜数分别实现开桌、入座、行动裁定、视图投影及存档迁移。未知游戏或规则版本会返回提示。
-- `src/client/` 负责席位、重连和 IndexedDB 待确认动作。投骰、交易等命令带稳定 ID，重试时返回原回执。
-- `src/components/` 显示同一套棋盘坐标和服务端骰点。模型与音效在 `public/assets/island/`。
-- 用 `npm run release:freeze -- 上一版目录名` 固定构建并保留旧网页的 JS/CSS。控制台最后一行是新目录名。首次建档可以省略上一版。用 `node scripts/freeze-release.mjs verify 目录名` 校验 SHA-256 清单。
-- 使用有权发布本项目的 Cloudflare 登录，在冻结目录执行 `npx wrangler deploy`。固定网址沿用同一个 Worker 名、持久对象类及绑定。发布只更新代码和资源。
-- 若要演练回退，选同样支持海岛 V2 与猜数 V1 的版本，保留持久对象绑定。用 `node scripts/freeze-release.mjs freeze 新版目录名 兼容旧版目录名` 可将当前网页仍可能请求的资源并入回退包。用 `node scripts/check-published-release.mjs HTTPS网址 冻结目录` 可以核对公网全部静态文件。
+| Path | Contents |
+| --- | --- |
+| [`src/worker/`](src/worker/) | Cloudflare Worker and one SQLite-backed Durable Object per room |
+| [`src/game/`](src/game/) and [`src/platform/`](src/platform/) | Game rules, room integration, and private and public views |
+| [`src/client/`](src/client/) and [`src/components/`](src/components/) | React UI, WebSocket sync, and Three.js board and dice |
+| [`island-maps.json`](island-maps.json) | Nine playable maps and their coordinates |
+| [`public/assets/island/`](public/assets/island/) and [`art/blender/`](art/blender/) | Web assets and editable Blender sources |
+| [`test/`](test/) and [`scripts/`](scripts/) | Rules and room tests, browser scenarios, and release checks |
 
-原临时入口使用本机 Wrangler、`.wrangler/friends-preview` 与 Cloudflare Tunnel。该入口依赖 Mac 保持唤醒。固定网址具有独立的云端房间存储。
+See [contributing](CONTRIBUTING.md) for test commands, [hosting](docs/hosting.md) for Cloudflare deployment, and the [asset guide](docs/assets.md) for models and audio.
 
-[素材清单与 Blender 提示词](./海岛桌游素材清单与Blender提示词.md)
+## License
 
-## 许可证
-
-项目代码及随项目提供的原创美术、模型和音效采用 [MIT 许可证](./LICENSE)。第三方依赖各自沿用原许可证。
+The project code and bundled original art, models, and audio are available under the [MIT License](LICENSE). Third-party dependencies retain their respective licenses.

@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const { maps } = JSON.parse(readFileSync(new URL("../海岛地图模板.json", import.meta.url), "utf8"));
+const { maps } = JSON.parse(readFileSync(new URL("../island-maps.json", import.meta.url), "utf8"));
 const map = maps.find(({ rulesId }) => rulesId === "base_4");
 const cacheDir = mkdtempSync(join(tmpdir(), "island-board3d-"));
 const server = await createServer({
