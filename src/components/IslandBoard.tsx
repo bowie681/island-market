@@ -360,7 +360,13 @@ function IslandBoardSvg({ map, buildings, roads, robberTileId, choices, onPick, 
       {modeToggle}
       {showZoom && <div className="map-zoom" role="group" aria-label="棋盘缩放">
         <button type="button" aria-label="缩小棋盘" title="缩小" disabled={camera.zoom <= 1} onClick={() => camera.changeZoom(camera.zoom - 0.5)}>−</button>
-        <button type="button" aria-label="复位视角" title="复位视角" disabled={camera.zoom <= 1} onClick={() => camera.changeZoom(1)}>全图</button>
+        <button type="button" aria-label="复位视角" title="复位视角" disabled={camera.zoom <= 1}
+          onPointerUp={event => {
+            // A touch browser may suppress the compatibility click immediately after a pan.
+            if (event.pointerType === "touch" && event.isPrimary &&
+                event.currentTarget.contains(document.elementFromPoint(event.clientX, event.clientY))) camera.changeZoom(1);
+          }}
+          onClick={() => camera.changeZoom(1)}>全图</button>
         <button type="button" aria-label="放大棋盘" title="放大" disabled={camera.zoom >= 3} onClick={() => camera.changeZoom(camera.zoom + 0.5)}>+</button>
       </div>}
     </div>}
