@@ -1,0 +1,95 @@
+:root { --display-font: "Songti SC", "Noto Serif CJK SC", "STSong", serif; }
+.site-header .brand { color: var(--ink); }
+.home-page .site-header .brand, .site-header:has(+ :is(.table-shell, .entry-shell, .lobby-shell)) .brand { color: #fff9e9; }
+.site-header .brand {
+  gap: 9px;
+  font: 800 24px/1.2 var(--display-font);
+  letter-spacing: .09em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand small {
+  display: block;
+  padding-top: 4px;
+  color: inherit;
+  font: 700 .395em/1.1 Arial,sans-serif;
+  letter-spacing: .185em;
+}
+.home-page .brand small, .site-header:has(+ :is(.table-shell, .entry-shell, .lobby-shell)) small { color: #a2e1df; }
+.brand img { width: 2em; }
+.home-page .brand { font-size: 28px; }
+body:has(.table-shell, .entry-shell, .lobby-shell) {
+  --accent: #09597c;
+  --ink: #083651;
+  background: url('/assets/island/sea-chart.svg') center top / max(1120px, 100%) max(100svh, 780px),
+    radial-gradient(ellipse at 32% 39%, #188fa5, #0c6492 52%, #0a446b);
+}
+.site-header:has(+ .table-shell) {
+  padding-inline: max((100% - 1500px) / 2,24px);
+  min-height: 64px;
+  width: 100%;
+  background: #062e48e8;
+  border-bottom-color: #b2f0f22e;
+}
+.site-header:has(+ .table-shell) .header-controls { gap: 24px; }
+.site-header:has(+ .table-shell) .header-room { color: #d6edf4; }
+.site-header:has(+ .table-shell) .header-room strong { color: white; }
+.site-header:has(+ .table-shell) .music-toggle {
+  border: none;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  color: #f8f7ee;
+  background: transparent;
+}
+.site-header:has(+ .table-shell) .music-toggle[aria-pressed=true] { color: #ffcf57; }
+.table-shell .room-meta {
+  position: absolute;
+  top: 0;
+  height: 64px;
+  margin: 0;
+  right: max(282px, calc((100% - 1500px) / 2 + 266px));
+  color: #d2ebf3;
+  gap: 22px;
+  flex-wrap: nowrap;
+}
+.table-shell .room-meta :is(.connection-status,.pending-label,.screen-link,.room-menu > summary) { color: inherit; }
+.table-shell .room-meta .connection-status[data-ready=true] > span { background: #74e3b6; }
+.table-shell .room-meta .screen-link { text-decoration: none; line-height: 44px; }
+.table-shell .room-menu > summary { line-height: 44px; }
+.table-shell .room-menu-content { color: var(--ink); right: -8px; max-height: 68dvh; overflow: auto; }
+.room-menu-content > .screen-link { display: none; }
+@media (max-width: 920px) {
+  .table-shell .room-meta > .screen-link { display: none; }
+  .table-shell .room-menu-content > .screen-link { display: block; color: var(--accent); }
+  .table-shell .room-meta .pending-label, .table-shell .room-meta > button {
+    position: fixed; top: 60px; right: 10px; z-index: 2;
+  }
+  .table-shell .room-meta .pending-label { pointer-events: none; background: #062e48; padding: 5px; }
+  .table-shell .room-menu-content { position: fixed; right: 12px; top: 58px; }
+}
+@media (max-width: 840px) {
+  .site-header .brand { font-size: 20px; gap: 5px; }
+  .brand small { padding-top: 3px; }
+}
+@media (max-width: 760px) {
+  .site-header:has(+ .table-shell) { min-height: 52px; padding-inline: 12px 6px; }
+  .site-header:has(+ .table-shell) .header-controls { gap: 5px; }
+  .site-header:has(+ .table-shell) .music-toggle span { display: none; }
+  .site-header:has(+ .table-shell) .header-room { font-size: 0; gap: 0; }
+  .site-header:has(+ .table-shell) .header-room strong { font-size: 13px; }
+  .table-shell .room-meta { height: 52px; gap: 6px; right: 134px; }
+  .table-shell .room-menu-content { position: fixed; right: 12px; top: 50px; }
+  .table-shell .room-meta .connection-status { font-size: 0; gap: 0; min-width: 9px; }
+  .table-shell .room-meta .connection-status[data-ready=false] {
+    position: fixed; top: 52px; left: 10px; gap: 7px; z-index: 2;
+    font-size: 13px; background: #062e48; padding: 5px 9px;
+  }
+}
+@media (max-width: 416px) {
+  .home-page:has(.return-room) .brand { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .site-header .brand { font-size: 16px; }
+  .home-page:has(.return-room) .brand span { display: none; }
+}

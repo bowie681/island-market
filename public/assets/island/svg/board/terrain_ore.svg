@@ -1,22 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="矿山">
-  <defs>
-    <linearGradient id="slate" x2=".1" y2="1">
-      <stop stop-color="#bddfea"/>
-      <stop offset=".6" stop-color="#8199aa"/>
-      <stop offset="1" stop-color="#67748e"/>
-    </linearGradient>
-  </defs>
-  <path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z" fill="url(#slate)"/>
-  <path d="m13 48 16-9 12 7 19-9 14 8 17-12 16 10v14H13Z" fill="#7796ad"/>
-  <path d="M13 54q18 9 40 6t54-13v6L37 68l-24-8Z" fill="#a5bbca"/>
-  <path d="M13 76q25-7 39-3 24 6 55-8v12L35 97 13 85Z" fill="#627994"/>
-  <g stroke="#34445a" stroke-width="1.8" stroke-linejoin="round">
-    <path d="m48 49 19-15 9-7 20 25-28 6Z" fill="#56657e"/>
-    <path d="m22 54 19-27 8 11 11-22 27 38-24 5-25-2Z" fill="#72869a"/>
+  <defs><clipPath id="land"><path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z"/></clipPath></defs>
+  <g clip-path="url(#land)">
+    <path fill="#b2d7e2" d="M0 0h120v120H0Z"/>
+    <path fill="#82aec9" d="M0 29 28 48l13-10 21 11 22-15 11 6 25-14v94H0Z"/>
+    <path fill="#4d7695" d="m0 68 40-39 12 11 23-4 9-7 36 36v55H0Z"/>
+    <path fill="#d9e7e6" d="m26 43 14-14 10 10-11-4-3 6-3-1Zm48-6 10-8 10 10-7-3-2 4-4-5Z"/>
+    <path fill="#30506d" d="m62 14 16 21 18 21 24 9v55H0V67l34-18 16-22Z"/>
+    <path fill="#759abd" d="M8 67q8-1 28-20l14-20 12-13-6 21-13 9-7 11Zm53-24 12-4 13 17-9-4-2-5Zm28 3 15 9-5 1Z"/>
+    <path fill="#fffaf1" d="m39 43 11-16 12-13 20 26-13-9-1 6-8-9-7 12-1-6Z"/>
+    <path fill="#e3eeee" d="m60 28 2-14 20 26-13-9-1 6Z"/>
+    <path fill="#5e83a6" d="M0 68 28 52l42 6 50-9v71H0Z"/>
+    <path fill="#8baec6" d="M0 59q51-1 93 24l27 12v25H0Z"/>
+    <path fill="#486b93" d="m0 75 41 8 79-23v60H0Z"/>
+    <path fill="#6f91b3" d="m0 83 57 5 28 4-40 6-45-6Zm92-8 28-8v16Z"/>
+    <path fill="#284e6b" d="M20 76l3-9 8-2 6 9-4 4-10 1Zm63 5 5-3 6 2 2 5-11 1Z"/>
+    <path fill="#cadfe6" d="m20 76 3-9 8-2-4 8Zm63 5 5-3 6 2-5 2Z"/>
   </g>
-  <path d="m22 54 19-27-6 21 14-10 11-22-7 22-8 5-6 13Z" fill="#c0d5db"/>
-  <path d="M60 16 52 40l7-5 9 12 6 7 12 1Zm-19 12-2 11 4 5 5-6Z" fill="#445273"/>
-  <path d="m32 41 9-14 7 11-6-3-2 4-3-2Zm18-3 10-22 15 21-9-4-1 5-6-7-4 4Zm20-6 6-5 9 11-8-4-3 4Z" fill="#fffbec"/>
-  <path d="m81 68 6-7 8 2 3 8-9 3Zm5 14 3-4 6 1 2 4-7 2ZM23 77l3-9 7-3 4 9-7 5Z" fill="#414c68"/>
-  <path d="m81 68 6-7 8 2-9 5 3 6Zm5 14 3-4 6 1-6 2 1 4ZM23 77l3-9 7-3-4 7 1 7Z" fill="#c1d7dd"/>
 </svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-260 -260 520 520" fill="none" stroke="#ccf6e7">
+  <g id="rose-axis"><path d="M0 -235 -19 -19 0 -31Z" fill="#ccf6e7"/><path d="M0 -235 19 -19 0 -31Z"/></g>
+  <g id="quarter">
+    <use xlink:href="#rose-axis" transform="rotate(45) scale(.65)"/>
+    <path d="M99 193 109 211M-99 193 -109 211M0 240v20"/>
+  </g>
+  <use xlink:href="#quarter" transform="rotate(90)"/><use xlink:href="#quarter" transform="rotate(180)"/><use xlink:href="#quarter" transform="rotate(270)"/>
+  <use xlink:href="#rose-axis" transform="rotate(90)"/><use xlink:href="#rose-axis" transform="rotate(180)"/><use xlink:href="#rose-axis" transform="rotate(270)"/>
+  <circle r="209"/><circle r="218" stroke-width="8" stroke-dasharray="1.4 4.307"/>
+  <circle r="223"/><circle r="227" stroke-width="2"/>
+  <circle r="172"/><circle r="32" stroke-width="4"/><circle r="25"/>
+</svg>

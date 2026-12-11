@@ -1,24 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="麦田">
   <defs>
-    <linearGradient id="harvest" x2="0" y2="1">
-      <stop stop-color="#ffeb76"/>
-      <stop offset=".55" stop-color="#ffc631"/>
-      <stop offset="1" stop-color="#e88a19"/>
-    </linearGradient>
-    <g id="ear" stroke="#a35b19" stroke-width="1.7" stroke-linejoin="round">
-      <path d="M0 0v-30" stroke-width="2.8"/>
-      <path d="M0-4q-8 0-9-11Q-1-14 0-4Zm0-10q-8 0-8-11 8 2 8 11Zm0-9q-6-4 0-14 6 10 0 14Z" fill="#fff4a3"/>
-      <path d="M0-4q8 0 9-11Q1-14 0-4Zm0-10q8 0 8-11-8 2-8 11Z" fill="#ffdf5a"/>
+    <clipPath id="land"><path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z"/></clipPath>
+    <g id="ear" fill="#8e4a1c">
+      <path d="M-2 0v-15h4V0Z"/>
+      <path d="M0-27q-9-8 0-17 9 9 0 17ZM0-18q-10 0-11-12Q-2-29 0-21q2-8 11-9-1 12-11 12ZM0-8q-10 0-11-12Q-2-19 0-11q2-8 11-9Q10-8 0-8Z"/>
+      <path fill="#ffe7a0" d="M0-31q-4-4 0-10 4 6 0 10ZM-8-27q5 2 6 6-5-1-6-6Zm0 10q5 2 6 6-5-1-6-6Z"/>
     </g>
   </defs>
-  <path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z" fill="url(#harvest)"/>
-  <path d="M13 40Q39 42 58 51q27-9 49-12v14Q59 56 48 67L13 53Z" fill="#ffb128"/>
-  <path d="M13 48Q48 60 107 45v12Q57 64 13 85Z" fill="#ffdc47"/>
-  <path d="M15 69Q64 54 107 54M13 78Q45 63 76 61m-53 29q28-16 46-22m30 22L79 63m7 35L70 67" fill="none" stroke="#d27b0a" stroke-width="3" opacity=".58"/>
-  <path d="M15 66Q60 53 107 51M13 75Q45 60 76 58m12 0 17 22" fill="none" stroke="#fff48e" stroke-width="2"/>
-  <path d="M56 55Q37 53 26 40q17 0 30 15Zm7 0Q75 41 91 42 81 53 63 55Z" fill="#d47e13" stroke="#ae6618" stroke-width="1.5"/>
-  <use href="#ear" transform="translate(54 54) rotate(-36) scale(.89)"/>
-  <use href="#ear" transform="translate(66 54) rotate(36) scale(.89)"/>
-  <use href="#ear" transform="translate(60 54) scale(.97)"/>
-  <path d="m52 49 16-2 2 5-18 3Z" fill="#ec6d29" stroke="#994520" stroke-width="1.4"/>
+  <g clip-path="url(#land)">
+    <path fill="#ffe5a0" d="M0 0h120v120H0Z"/>
+    <path fill="#f9ca51" d="M0 30q47 3 120 25v65H0Z"/>
+    <path fill="#eda82b" d="M0 72q80-36 120-34v82H0Z"/>
+    <path fill="#ffe277" d="M0 67q70-24 120-18v71H0Z"/>
+    <use href="#ear" transform="translate(51 55) rotate(-29) scale(.82)"/>
+    <use href="#ear" transform="translate(69 55) rotate(29) scale(.82)"/>
+    <use href="#ear" transform="translate(60 57)"/>
+    <path fill="#db891b" d="M0 55q71 4 120 41v24H0Z"/>
+    <path fill="#f8b62b" d="M0 64q69-5 120 30v26H0Z"/>
+    <path fill="#ffd459" d="M0 80q49-22 120-21v61H0Z"/>
+    <path fill="#e19020" d="M0 91q42-25 120-33v62H0Z"/>
+    <path fill="#ffbf34" d="M0 94q34-22 120-33v59H0Z"/>
+    <path fill="#e3981d" d="M0 104q50-30 120-36v52H0Z"/>
+    <path fill="#f9b934" d="M5 120q43-44 115-46v46Z"/>
+    <path fill="#d78218" d="M50 120q26-33 70-39v39Z"/>
+  </g>
 </svg>

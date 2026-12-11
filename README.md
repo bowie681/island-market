@@ -47,6 +47,8 @@ On your turn, open **集市** (Market), choose what you give and what you want, 
 
 On phones, the bottom bar takes you to the board, hand or market. Its last button follows the current phase, including rolling the dice and choosing where to build. Island Market starts in 2D. Select **3D** to switch views. Players at one table can use either view. To browse the maps, open `island-map-atlas.html` directly in a browser after cloning.
 
+When placing an opening village on a phone, tap **选择路口** to preview a site. The first three suggestions have the highest total probability dots on adjacent tiles. You can browse all legal sites, inspect the location on the board, then tap **在此建村** to confirm. Tapping a single highlighted circle directly on the board places the village immediately.
+
 Reopening the same room in the same browser restores your seat. Save a one-time recovery code from the room menu before switching devices or clearing site data.
 
 ## Repository layout

@@ -80,3 +80,56 @@
     aspect-ratio: auto;
   }
 }
+
+.island-svg .tile-token text {
+  font-family: "Arial", "Liberation Sans", sans-serif;
+  letter-spacing: -.025em;
+}
+.island-svg .pickable:is(:hover, :focus-visible, :active) .vertex-selection {
+  stroke: #fff;
+  stroke-width: .056;
+}
+.island-svg .pickable:not([data-seat-id]):is(:hover, :focus-visible, :active) .vertex-selection {
+  fill: #103c57;
+  transform: scale(1.36);
+}
+.island-svg .pickable:is(:hover, :focus-visible, :active) .edge-selection {
+  stroke: white;
+  stroke-width: .165;
+}
+
+.candidate-list > svg { position: absolute; }
+.candidate-list button { display: flex; align-items: center; gap: 8px; }
+.candidate-list button:is(:hover, :focus-visible) { background: #d9f3f1; }
+.candidate-pin { width: 48px; height: 44px; flex: none; }
+@media (max-width: 760px) {
+  .desktop-candidates, .table-shell:has(.dock-primary[data-target="positions"]) .board-content .board-list-toggle {
+    display: none;
+  }
+  #table-sheet .sheet-positions { padding-block: 0 12px; }
+  #table-sheet .sheet-positions > .section-heading {
+    position: sticky;
+    top: 0;
+    padding-block: 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  #table-sheet[data-panel="positions"] .table-sheet-body { scroll-padding-top: 56px; }
+  .sheet-positions .candidate-list > div { max-height: none; overflow: visible; grid-template-columns: 1fr; }
+  .sheet-positions .candidate-list button { font-size: 14px; gap: 12px; border-color: var(--line); }
+  .sheet-positions .candidate-list small { font-size: 12px; }
+  .sheet-positions .site-caption { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  .sheet-positions .more-sites { width: 100%; font-size: 14px; padding-bottom: 0; }
+  .site-preview { display: grid; gap: 12px; padding-top: 8px; text-align: center; font-size: 15px; }
+  .sheet-positions .site-preview .svg-board { background: #0b5d80; padding: 7px; }
+  .site-preview .island-svg { height: min(39dvh, 365px); aspect-ratio: auto; }
+  .site-preview > div:last-child { display: flex; gap: 12px; }
+  .site-preview button { flex: 1; }
+  .site-preview .primary { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .site-preview .primary:enabled:hover { background: #ffda7c; }
+  .sheet-positions .candidate-pin { width: 62px; height: 56px; }
+}
+@media (max-width: 360px) {
+  .sheet-positions .candidate-list button { padding: 4px; gap: 6px; font-size: 13px; }
+  .sheet-positions .candidate-pin { width: 54px; height: 50px; }
+}

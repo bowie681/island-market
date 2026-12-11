@@ -1,15 +1,13 @@
-/* The invitation and waiting table share the harbor backdrop. */
 body:has(.entry-shell, .lobby-shell) {
   --ink: #103e5b;
   --accent: #115681;
   --muted: #465b65;
-  --border: #c7af7e;
+  --border: #a5b8b7;
   --line: #dacaab;
-  --surface: #fffcf3;
+  --surface: #fff9e9;
   --paper: #fff6df;
-  --gold: #ffc34d;
+  --gold: #ffce64;
   color: var(--ink);
-  background: #0b568b url("/assets/island/harbor.webp") left center / cover no-repeat;
   display: flow-root;
 }
 .site-header:has(+ .entry-shell, + .lobby-shell) {
@@ -43,15 +41,15 @@ body:has(.entry-shell, .lobby-shell) {
   min-height: 76svh;
   place-items: center;
 }
-.entry-panel, .lobby-info, .lobby-map {
+.entry-panel, .lobby-info {
   padding: clamp(18px, 2.2vw, 28px);
-  background: linear-gradient(150deg, #fffced, var(--paper) 55%, #f8e7c7);
-  border: 2px solid #f7d380;
-  border-radius: 17px;
-  box-shadow: inset 0 0 0 2px #fff9e8, 0 0 0 2px #704225, 0 5px 0 #704225, 0 12px 26px #092b4473;
+  background: var(--surface);
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 8px 26px #0426424a;
 }
 .entry-panel h1, .lobby-shell .section-heading :is(h1, h2) {
-  font: 800 clamp(24px, 3vw, 30px)/1.3 "Songti SC", "Noto Serif CJK SC", serif;
+  font: 800 clamp(24px, 3vw, 30px)/1.3 var(--display-font);
   letter-spacing: .025em;
 }
 .entry-panel > :is(h1, p) { text-align: center; }
@@ -60,14 +58,14 @@ body:has(.entry-shell, .lobby-shell) {
 .entry-shell .entry-links a, .entry-shell .entry-links .text-button { display: grid; align-items: center; min-height: 44px; }
 :is(.lobby-shell, .entry-shell) .field input {
   border-color: var(--border);
-  box-shadow: inset 0 2px 3px #71451a18;
+  background: #fffdf8;
 }
 :is(.lobby-shell, .entry-shell) .primary {
   min-height: 48px;
-  background: linear-gradient(#ffdb76, var(--gold));
-  color: #56320d;
-  border: 1px solid #ae6613;
-  box-shadow: inset 0 1px 1px #fff5b6, 0 3px #a96520;
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  box-shadow: 0 3px #c6802c;
   font-size: 17px;
 }
 :is(.lobby-shell, .entry-shell) .primary:enabled:hover { background: #ffdb76; }
@@ -82,7 +80,7 @@ body:has(.entry-shell, .lobby-shell) {
   background: var(--accent);
   color: var(--surface);
   border-color: #0e4366;
-  box-shadow: inset 0 1px #fff4, 0 2px #0e4366;
+  box-shadow: 0 2px #0e4366;
 }
 :is(.lobby-shell, .entry-shell) .secondary:enabled:hover { background: #176698; }
 :is(.lobby-shell, .entry-shell) :is(.primary, .secondary):enabled:active { transform: translateY(2px); box-shadow: none; }
@@ -125,7 +123,10 @@ body:has(.entry-shell, .lobby-shell) {
 .lobby-info .invite-details { grid-column: 2; }
 .lobby-info .invite-panel + .recovery-details { border: 0; margin-top: 4px; padding: 0; }
 .lobby-info .recovery-details summary { min-height: 44px; line-height: 34px; color: var(--accent); }
-.lobby-map .svg-board { border: 1px solid #235774; }
+.lobby-map, .lobby-map .svg-board, .lobby-map .island-svg { border: none; background: transparent; }
+.lobby-map .board-ocean { display: none; }
+.lobby-shell .lobby-map { color: var(--surface); padding-inline: 0; }
+.lobby-shell .lobby-map :is(.section-heading > span, p) { color: #dcf3fc; }
 .lobby-map .island-svg { max-height: clamp(300px, 57svh, 540px); }
 .lobby-map > p { font-size: 14px; }
 

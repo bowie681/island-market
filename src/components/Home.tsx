@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import {
   Anchor, BookOpen, Check, ChevronLeft, ChevronRight, Dices, DoorOpen, Hash,
-  Map as MapIcon, Play, RotateCcw, ZoomIn, Sailboat, UserRound, UsersRound, X,
+  Map as MapIcon, Play, RotateCcw, ZoomIn, Sailboat, UserRound, UsersRound, X, Hexagon, Flag,
 } from "lucide-react";
 import { createNumberRoom, createRoom, ROOM_CODE, roomPath } from "../client/http";
 import { useRecentRoom } from "../client/recentRoom";
@@ -73,56 +73,70 @@ export function Home({ created, open }: { created: (session: JoinedSession) => v
     setMapId(maps[next].id);
   }
 
-  const mapInfo = <p className="map-description" aria-live="polite"><strong>{map.focus}</strong>{map.description}</p>;
-  return <main className="home-shell">
+  const mapInfo = <p className="map-description">{map.description}</p>;
+  return <main className="home-shell" data-game={game} data-map={island ? map.id : undefined}>
     <div className="home-tools">
       <button type="button" className="sea-button guide-open" aria-label="玩法指南" onClick={() => guide.current?.showModal()}>
         <BookOpen /><span>玩法指南</span>
       </button>
-      {recentRoom && <a className="sea-button return-room" href={roomPath(recentRoom)} title={recentRoom}>
-        <RotateCcw />返回牌桌
+      {recentRoom && <a className="sea-button return-room" aria-label="返回牌桌" href={roomPath(recentRoom)} title={recentRoom}>
+        <RotateCcw /><span>返回牌桌</span>
       </a>}
     </div>
     <button type="button" className="sea-button join-open" disabled={busy} onClick={() => joinDialog.current?.showModal()}>
       <DoorOpen />加入房间
     </button>
-    <div className="home-stage">
-      <h1><img alt="海岛集市" width="1194" height="398" src="/assets/island/market-title.webp" /></h1>
-      {island ? <figure className="home-visual">
-        <div className="map-glance">
-          <MapPreview key={map.id} map={map} />
-          <button type="button" className="inspect-map" aria-label="放大地图并查看介绍"
-            onClick={() => { setInspecting(true); details.current?.showModal(); }}><ZoomIn /></button>
-        </div>
-        <figcaption>
-          <button className="sea-button" type="button" aria-label="上一张地图" disabled={busy} onClick={() => stepMap(-1)}><ChevronLeft /></button>
-          <div className="island-name" aria-live="polite">
-            <strong>{map.name}</strong>
-            <span>{map.tiles.length} 块地 · {map.ports.length} 个港口</span>
-          </div>
-          <button className="sea-button" type="button" aria-label="下一张地图" disabled={busy} onClick={() => stepMap(1)}><ChevronRight /></button>
-        </figcaption>
-      </figure> : <div className="cove-preview" aria-hidden="true">
-        <span>3</span><span>?</span><span>7</span>
-      </div>}
-    </div>
     <form className="home-panel" aria-label="开局设置" onSubmit={event => { event.preventDefault(); void create(); }}>
       <fieldset className="game-options">
         <legend className="sr-only">选择游戏</legend>
         {GAMES.map(option => <label key={option.id} className="home-option">
           <input type="radio" name="game" aria-label={option.name} value={option.id} checked={game === option.id}
             disabled={busy} onChange={() => { setGame(option.id); setError(""); }} />
-          <span>{option.id === "island" ? <><Sailboat />海岛集市</> : <><Hash />海岛猜数</>}</span>
+          <span>{option.id === "island" ? <><Sailboat />经典棋局</> : <><Hash />海岛猜数</>}</span>
         </label>)}
       </fieldset>
+      <div className="home-stage">
+        {island ? <div className="home-visual">
+          <div className="map-glance">
+            <MapPreview key={map.id} map={map} />
+            <button type="button" className="inspect-map" aria-label="放大地图并查看介绍"
+              onClick={() => { setInspecting(true); details.current?.showModal(); }}><ZoomIn /></button>
+          </div>
+        </div> : <div className="cove-preview" aria-hidden="true">
+          <span>3</span><span>?</span><span>7</span>
+        </div>}
+      </div>
+      <section className="map-brief" aria-live="polite">
+        {island ? <>
+          <div className="map-index">
+            <span>{String(maps.indexOf(map) + 1).padStart(2, "0")} / {String(maps.length).padStart(2, "0")}</span>
+            <Flag size={16} fill="currentColor" />{map.focus}
+          </div>
+          <div className="map-heading">
+            <button className="sea-button" type="button" aria-label="上一张地图" disabled={busy} onClick={() => stepMap(-1)}><ChevronLeft /></button>
+            <h2>{map.name}</h2>
+            <button className="sea-button" type="button" aria-label="下一张地图" disabled={busy} onClick={() => stepMap(1)}><ChevronRight /></button>
+          </div>
+          <div className="map-stats"><span>{map.focus}</span><Hexagon />{map.tiles.length} 块地 <Anchor />{map.ports.length} 个港口</div>
+          {mapInfo}
+        </> : <>
+          <h2>海岛猜数</h2>
+          <p className="cove-guide">{coveGuide}</p>
+        </>}
+      </section>
+      {island && <fieldset className="map-picker">
+        <legend className="sr-only">选择地图</legend>
+        {maps.map(option => <label key={option.id} className="map-option" data-selected={map.id === option.id}>
+          <input type="radio" name="map" value={option.id} checked={map.id === option.id}
+            aria-label={option.name} disabled={busy} onChange={() => setMapId(option.id)} />
+          <IslandSilhouette map={option} />
+          <strong>{option.name}</strong>
+          {map.id === option.id && <Check className="map-check" />}
+        </label>)}
+      </fieldset>}
       <div className="home-settings">
-        <label className="field player-name">
-          <span><UserRound />昵称</span>
-          <input name="name" autoComplete="nickname" value={name} onChange={event => { setName(event.target.value); setError(""); }}
-            placeholder={canPractice ? "单人试玩可留空" : "请输入昵称"} maxLength={18} required disabled={busy} />
-        </label>
         <fieldset className="seat-options" aria-label="独立席位">
-          <legend><UsersRound />玩家人数</legend>
+          <legend>玩家人数</legend>
           {SEAT_OPTIONS.map(count => <label key={count} className="home-option">
             <input type="radio" name="seat-count" value={count} checked={seatCount === count}
               disabled={busy} onChange={() => { setSeatCount(count); setError(""); }} />
@@ -131,19 +145,13 @@ export function Home({ created, open }: { created: (session: JoinedSession) => v
         </fieldset>
         {island && seatCount > 4 && <p className="room-rules" aria-live="polite">
           <strong>{seatCount >= 7 ? "实验房规" : "配对规则"}</strong>
-          <span>主玩家行动后，配对玩家接着行动。</span>
+          <span>主玩家行动后，配对玩家接着行动。试玩限 4 人。</span>
         </p>}
-        {island ? <fieldset className="map-picker">
-          <legend><MapIcon />选择地图</legend>
-          {maps.map(option => <label key={option.id} className="map-option" data-selected={map.id === option.id}>
-            <input type="radio" name="map" value={option.id} checked={map.id === option.id}
-              aria-label={option.name} disabled={busy} onChange={() => setMapId(option.id)} />
-            <IslandSilhouette map={option} />
-            <strong>{option.name}</strong>
-            {map.id === option.id && <Check className="map-check" />}
-          </label>)}
-        </fieldset> : <p className="cove-guide">{coveGuide}</p>}
-        {island && mapInfo}
+        <label className="field player-name">
+          <span><UserRound />昵称</span>
+          <input name="name" autoComplete="nickname" value={name} onChange={event => { setName(event.target.value); setError(""); }}
+            placeholder={canPractice ? "输入昵称，试玩可留空" : "请输入昵称"} maxLength={18} required disabled={busy} />
+        </label>
         {error && <p className="error-message" role="alert">{error}</p>}
         <div className="home-start">
           {canPractice && <button type="button" className="play-button" disabled={busy}
@@ -158,7 +166,7 @@ export function Home({ created, open }: { created: (session: JoinedSession) => v
       <button type="button" className="close-dialog" aria-label="关闭" onClick={() => details.current?.close()}><X /></button>
       <h2 id="details-heading"><MapIcon />{map.name}</h2>
       {inspecting && <MapPreview map={map} zoomable />}
-      {mapInfo}
+      <strong className="map-focus">{map.focus}</strong>{mapInfo}
     </dialog>
     <dialog className="home-dialog" ref={joinDialog} aria-labelledby="join-heading" onClose={() => setJoinError("")}>
       <button type="button" className="close-dialog" aria-label="关闭" onClick={() => joinDialog.current?.close()}><X /></button>

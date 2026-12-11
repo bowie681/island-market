@@ -10,7 +10,7 @@ import { useTableFeedback } from "./components/useTableFeedback";
 import { QuoteSummary } from "./components/TableMarket";
 import { TableDock, useTableSheet } from "./components/TableDock";
 import { DicePanel } from "./components/DicePanel";
-import { IslandBoard, MapPreview } from "./components/IslandBoard";
+import { IslandBoard, MapPreview, PositionPicker } from "./components/IslandBoard";
 import type { BoardChoices, PickKind } from "./components/IslandBoard";
 import NumberCoveTable from "./components/NumberCoveTable";
 import { PlayerActions } from "./components/PlayerActions";
@@ -36,10 +36,12 @@ function getRoute(): Route {
 }
 
 function Brand({ room, screen }: { room?: string; screen?: boolean }) {
+  const mark = <>
+    <img width="56" height="50" src="/assets/island/sail.svg" alt="" />
+    <span>海岛集市<small lang="en">ISLAND MARKET</small></span>
+  </>;
   return <header className="site-header">
-    {room && <a className="brand" href="/" aria-label="Island Market home">
-      <img width="144" height="48" src="/assets/island/market-title.webp" alt="海岛集市" />
-    </a>}
+    {room ? <a className="brand" href="/" aria-label="Island Market home">{mark}</a> : <h1 className="brand">{mark}</h1>}
     <div className="header-controls">
       {room && <span className="header-room">{screen ? "公共屏" : "房间"} <strong>{room}</strong></span>}
       <BackgroundMusic />
@@ -199,7 +201,7 @@ function Scoreboard({ view, gains }: { view: View; gains?: number[] }) {
         view.awards.largestArmy === id && { id: "largest_guard", name: "最大骑士" },
       ].filter((award): award is { id: string; name: string } => Boolean(award));
       return <li key={id} className="score-seat" data-active={active} data-seat={id} data-score={seat?.score}>
-        <span className="seat-symbol" style={{ color: style.color }} role="img" aria-label={style.name}>{style.symbol}</span>
+        <span className="seat-symbol" style={{ color: view.phase === "lobby" ? style.color : undefined, "--seat-color": style.color } as CSSProperties} role="img" aria-label={style.name}>{style.symbol}</span>
         <div className="score-person">
           <strong className="score-name" title={seat?.name}>{seat?.name.startsWith("电脑·")
             ? <><span className="score-name-prefix">电脑·</span>{seat.name.slice(3)}</>
@@ -209,10 +211,18 @@ function Scoreboard({ view, gains }: { view: View; gains?: number[] }) {
           {role && <span className="score-role" data-role={role}>{role === "primary" ? "主行动" : "配对行动"}</span>}
           {seat && view.phase !== "lobby" && <div className="score-counts">
             <span className="resource-count" title="资源牌数量" aria-label={`资源牌 ${seat.resourceCount} 张`}>
-              资源 <b>{seat.resourceCount}</b>
+              <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+                <rect x="7" y="2" width="9" height="13" rx="1.5" /><path d="M4 4 1.5 5l3 11.5 2-.5M9.5 5.5h4" />
+              </svg>
+              <span>资源</span> <b>{seat.resourceCount}</b>
               {gained > 0 && <span className="production-gain" title={`获得 ${gained} 张资源牌`}>+{gained}</span>}
             </span>
-            <span title="发展卡数量" aria-label={`发展卡 ${seat.developmentCount} 张`}>发 {seat.developmentCount}</span>
+            <span title="发展卡数量" aria-label={`发展卡 ${seat.developmentCount} 张`}>
+              <svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor">
+                <path d="M3 17V2h3v3h2V2h2v3h2V2h3v15h-4v-4a2 2 0 0 0-4 0v4z" />
+              </svg>
+              <span>发展</span> <b>{seat.developmentCount}</b>
+            </span>
             {awards.map((award) => <img key={award.id} src={`${ASSETS}/svg/awards/${award.id}.svg`} title={award.name} alt={award.name} />)}
           </div>}
         </div>
@@ -240,15 +250,17 @@ function StatusNotice({ room }: { room: ActiveRoom }) {
 function RoomMeta({ code, room, session, recoveryKey, lobby = false }: {
   code: string; room: ActiveRoom; session: SeatSession | null; recoveryKey?: string; lobby?: boolean;
 }) {
+  const screenLink = session && <a className="screen-link" href={`${roomPath(code)}/screen`} target="_blank" rel="noopener">打开公共屏</a>;
   return <>
     <div className="room-meta">
       <ConnectionStatus room={room} />
       {room.pending && <span className="pending-label" role="status">正在确认操作</span>}
       {!room.control.write && room.connection === "ready" && session && <button className="secondary" type="button" onClick={room.takeControl}>在本页接手</button>}
-      {session && <a className="screen-link" href={`${roomPath(code)}/screen`} target="_blank" rel="noopener">打开公共屏</a>}
+      {screenLink}
       {!lobby && session && <details className="room-menu">
         <summary>房间</summary>
         <div className="room-menu-content">
+          {screenLink}
           {session.invite && <Invitation code={code} invite={session.invite} />}
           <RecoveryDetails code={code} initialKey={recoveryKey} />
         </div>
@@ -300,7 +312,7 @@ function Deadline({ view, offset }: { view: View; offset: number }) {
   const seconds = useRoomCountdown(view, offset);
   if (seconds === null) return null;
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  return <div className="deadline" data-testid="deadline" data-deadline-at={view.deadlineAt ?? undefined} data-overdue={seconds === 0}>
+  return <div className="deadline" role="timer" data-testid="deadline" data-deadline-at={view.deadlineAt ?? undefined} data-overdue={seconds === 0}>
     <strong>{time}</strong>
     {view.pausedRemainingMs !== null ? <span>已暂停</span> : seconds === 0 ? <span>超时仍可操作</span> : <span>阶段计时</span>}
   </div>;
@@ -318,6 +330,12 @@ function TurnBanner({ room, view }: { room: ActiveRoom; view: View }) {
     <div className="winning-score"><strong>{view.winner.score}</strong><span>分</span></div>
   </section>;
   return <section className="turn-banner" data-mine={mine} aria-label="当前阶段">
+    <svg className="turn-signal" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M8 35V5M3 35h10" stroke="#fff9e9" strokeWidth="3" strokeLinecap="round" />
+      <path fill="currentColor" d="M10 7h15v14H10zm15 5h13l-5 7 5 7H25z" />
+      <path fill="#083651" d="m25 21-6 0 6 5z" opacity=".45" />
+      <path d="M10 7h5v14h-5z" fill="#fff9e9" />
+    </svg>
     <div className="turn-main">
       <span>{setup ? `开局第 ${Math.floor((view.setupStep ?? 0) / view.seatCount) + 1} 轮` : `第 ${view.turn} 回合`}
         {view.rulesId === "house_37_v1" && " · 实验房规"}</span>
@@ -329,7 +347,12 @@ function TurnBanner({ room, view }: { room: ActiveRoom; view: View }) {
     </div>
     <Deadline view={view} offset={room.clockOffset} />
     {hostAction && <button className="turn-host-button" type="button" disabled={locked}
-      onClick={() => room.sendAction({ type: paused ? "resume" : "pause" })}>{paused ? "继续对局" : "暂停对局"}</button>}
+      aria-label={paused ? "继续对局" : "暂停对局"} title={paused ? "继续对局" : "暂停对局"}
+      onClick={() => room.sendAction({ type: paused ? "resume" : "pause" })}>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d={paused ? "M5 2 18 10 5 18Z" : "M4 3h4v14H4zm8 0h4v14h-4z"} />
+      </svg>
+    </button>}
   </section>;
 }
 
@@ -351,7 +374,6 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
   const feedback = useTableFeedback(view, room.syncKey);
   const reduceMotion = useReducedMotion();
   const privateView = view.viewer === "player" ? view : null;
-  const popup = useTableSheet(privateView);
   const locked = !room.control.write || room.pending || room.connection !== "ready" || view.pausedRemainingMs !== null;
   const mode = build?.phaseId === view.phaseId ? build.mode : null;
   const actions = privateView?.you.actions;
@@ -361,7 +383,7 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
   if (!locked && actions) {
     if (view.phase === "setup-settlement" && mine) {
       choices.vertices = actions.settlements;
-      pickHint = "选择亮色路口，放置村庄。";
+      pickHint = "点圆圈直接建村";
     }
     if ((view.phase === "setup-road" || view.phase === "free-roads") && mine) {
       choices.edges = actions.roads;
@@ -386,6 +408,8 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
       }
     }
   }
+  const optionCount = choices.vertices?.length ?? choices.edges?.length ?? choices.tiles?.length ?? 0;
+  const popup = useTableSheet(privateView, optionCount > 0);
   function pick(kind: PickKind, id: string) {
     if (locked) return;
     const action: Action | null = kind === "tile" && choices.tiles?.includes(id)
@@ -395,7 +419,10 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
         : kind === "vertex" && choices.vertices?.includes(id)
           ? mode === "city" ? { type: "upgrade-city", vertexId: id } : { type: "place-settlement", vertexId: id }
           : null;
-    if (action) room.sendAction(action);
+    if (action) {
+      popup.select(null);
+      room.sendAction(action);
+    }
   }
   function choose(next: BuildMode | null) {
     setBuild({ phaseId: view.phaseId, mode: next });
@@ -407,13 +434,20 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
     <RoomMeta code={code} room={room} session={session} recoveryKey={recoveryKey} />
     <TurnBanner room={room} view={view} />
     {view.viewer === "public" && view.tableOffer && <QuoteSummary offer={view.tableOffer} seats={view.seats} />}
-    <div id="table-roster"><Scoreboard view={view} gains={feedback.production?.gains} /></div>
+    <div id="table-roster">
+      <Scoreboard view={view} gains={feedback.production?.gains} />
+      {privateView && <button type="button" className="roster-open" aria-label="查看公开比分" aria-controls="table-sheet"
+        aria-expanded={popup.sheet === "roster"} onClick={() => popup.select("roster")} />}
+    </div>
     <div className="table-grid">
       <div className="table-board-column">
         <section id="table-board" className="map-panel" aria-label="棋盘">
           <div className="section-heading"><h2>{map.name}</h2><span>{map.tiles.length} 格 · {map.ports.length} 港</span></div>
-          {pickHint && <p className="map-instruction" role="status">{pickHint}</p>}
+          {pickHint && <p className="map-instruction" role="status">
+            {pickHint}{view.phase === "setup-settlement" && <span className="preview-tip">，「选择路口」可预览</span>}
+          </p>}
           <IslandBoard map={map} buildings={view.buildings} roads={view.roads} robberTileId={view.robberTileId}
+            onMobileList={() => popup.select("positions")}
             choices={choices} piece={feedback.piece} producing={feedback.production?.tiles} onPick={pick} />
         </section>
       </div>
@@ -424,6 +458,14 @@ function GameTable({ code, map, view, room, session, recoveryKey }: {
           {popup.sheet && <button ref={popup.close} type="button" className="sheet-close" aria-label="关闭弹窗"
             onClick={() => popup.select(null)}>×</button>}
           <div className="table-sheet-body" ref={popup.body}>
+            {popup.sheet === "positions" && <section className="private-panel sheet-positions">
+              <div className="section-heading">
+                <h2>{choices.vertices ? (mode === "city" ? "升级城市" : "放置村庄") : choices.edges ? "铺设道路" : "移动盗贼"}</h2>
+                <span>{optionCount} 处可选</span>
+              </div>
+              <PositionPicker map={map} choices={choices} onPick={pick} opening={view.phase === "setup-settlement"}
+                buildings={view.buildings} roads={view.roads} robberTileId={view.robberTileId} />
+            </section>}
             {popup.sheet === "roster" && <section className="private-panel sheet-scores">
               <h2>公开比分</h2><Scoreboard view={view} />
             </section>}

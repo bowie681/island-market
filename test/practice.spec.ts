@@ -66,9 +66,34 @@ for (const mobile of [false, true]) {
       const board = geometry(map);
       const vertex = view!.you.actions.settlements.find(id =>
         board.vertices.get(id)!.tiles.some(tile => board.tiles.get(tile)!.terrain !== "desert"))!;
-      await page.locator('[data-vertex-id="' + vertex + '"][data-pickable="true"]').click();
+      const positions = page.getByRole("dialog", { name: "可选位置" });
+      if (mobile) {
+        await button("查看公开比分").tap();
+        const scores = page.getByRole("dialog", { name: "公开比分" });
+        await expect(scores.locator(".score-seat")).toHaveCount(4);
+        await expect(page.getByRole("timer")).toBeVisible();
+        await button("选择路口").tap();
+        await expect(positions).toBeInViewport({ ratio: 1 });
+        await expect(positions.locator("[data-choice-id]")).toHaveCount(3);
+        await positions.locator("[data-choice-id]").first().tap();
+        await expect(positions.getByRole("button", { name: "在此建村" })).toBeVisible();
+        await button("重新选择").tap();
+        await button("关闭弹窗").tap();
+        await expect(positions).toBeHidden();
+        await button("选择路口").tap();
+        await positions.getByRole("button", { name: /查看全部/ }).tap();
+        await expect(positions.locator("[data-choice-id]")).toHaveCount(view!.you.actions.settlements.length);
+        await positions.locator(`[data-choice-id="${vertex}"]`).tap();
+        await expect(table).toHaveAttribute("data-phase", "setup-settlement");
+        await button("在此建村").tap();
+        await expect(positions).toBeHidden();
+      } else await page.locator('[data-vertex-id="' + vertex + '"][data-pickable="true"]').click();
       await turn("setup-road", "0");
-      await choice("edge").first().click();
+      if (mobile) {
+        await button("选择道路").tap();
+        await positions.locator("[data-choice-id]").first().tap();
+        await expect(positions).toBeHidden();
+      } else await choice("edge").first().click();
       await turn("roll", "0");
       const pad = button("投骰");
       const dice = page.locator(".island-dice");

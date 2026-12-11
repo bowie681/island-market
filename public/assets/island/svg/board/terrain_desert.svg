@@ -1,19 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="沙漠">
-  <defs>
-    <linearGradient id="sand" x2=".15" y2="1">
-      <stop stop-color="#fff1bb"/>
-      <stop offset=".6" stop-color="#f8d69f"/>
-      <stop offset="1" stop-color="#dea469"/>
-    </linearGradient>
-  </defs>
-  <path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z" fill="url(#sand)"/>
-  <circle cx="67" cy="34" r="10" fill="#ffb943"/>
-  <path d="M13 51q19-7 43-6Q74 45 88 33l19 13v18Q75 60 13 73Z" fill="#e8ae6d"/>
-  <path d="M13 51q19-7 43-6Q74 45 88 33q-5 12-28 20T13 67Z" fill="#ffedb4"/>
-  <path d="M13 70q17-14 44-7t50-8v20Q61 69 22 91l-9-5Z" fill="#ffdf94"/>
-  <path d="M13 70q13-9 25-10t32 4Q45 61 13 80Z" fill="#efb87b"/>
-  <path d="M34 67h25l-7 3H29ZM43 94q9-7 38-6L60 99Z" fill="#d39662"/>
-  <path d="M37 66V55Q24 54 25 42q3-5 6 0 0 6 6 7V34c1-6 9-6 9 0v9q7 0 6-7c1-3 6-3 6 0q1 14-12 14v16Z" fill="#5a8658" stroke="#436146" stroke-width="2"/>
-  <path d="M40 64V34M28 42q0 8 6 9" fill="none" stroke="#a7bb6b" stroke-width="2" stroke-linecap="round"/>
-  <path d="m31 83 5-5 5 1 2 5Zm15-5 3-4 6 3-2 2Z" fill="#b67d51"/>
+  <defs><clipPath id="land"><path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z"/></clipPath></defs>
+  <g clip-path="url(#land)">
+    <path fill="#ffedc2" d="M0 0h120v120H0Z"/>
+    <circle fill="#ee914e" cx="69" cy="32" r="12"/>
+    <path fill="#ebc28a" d="M0 58Q35 43 58 46T92 33l28 16v71H0Z"/>
+    <path fill="#f9d79e" d="M0 59Q35 44 57 47t35-14Q72 62 0 72Z"/>
+    <path fill="#ffeabb" d="M0 82Q28 49 58 59t62-17v78H0Z"/>
+    <path fill="#e6b67e" d="M0 82Q28 49 58 59 32 59 0 105Z"/>
+    <path fill="#f6d298" d="M0 82q34 6 76-10t44-9v57H0Z"/>
+    <path fill="#cd9861" d="M0 101q30 0 57-11t63 2v28H0Z"/>
+    <path fill="#fae4ac" d="M0 95q38-2 83-14l37 10v29H87Z"/>
+    <path fill="#946941" d="m24 74 16-3 15 2-8 2Z"/>
+    <path fill="#385e46" d="M36 73V61Q23 61 23 50v-6c0-6 7-6 7 0v6q0 4 6 4V34c0-7 10-7 10 0v9q7 0 7-5v-3c0-6 7-6 7 0v4q0 11-14 11v23Z"/>
+    <path fill="#69915b" d="M38 71V59Q25 59 25 50v-7h3v7q0 7 10 7V33q1-3 3-1v39Z"/>
+    <path fill="#b8824d" d="m27 84 4-5 7 1 3 4Zm18-2 3-3 5 3Z"/>
+  </g>
 </svg>

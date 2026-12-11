@@ -1,30 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="森林">
   <defs>
-    <linearGradient id="moss" x2=".15" y2="1">
-      <stop stop-color="#83c74b"/>
-      <stop offset=".54" stop-color="#3b9b48"/>
-      <stop offset="1" stop-color="#177451"/>
-    </linearGradient>
-    <g id="pine" stroke-linejoin="round">
-      <path d="M-2-7h4v9h-4z" fill="#754728" stroke="#493d26" stroke-width="1.4"/>
-      <path d="M0-35-8-22h3l-7 9h4l-8 10Q0 0 16-3l-8-10h4l-7-9h3Z" fill="#006344" stroke="#0b5139" stroke-width="2"/>
-      <path d="M0-35-8-22l7-1-11 10 10-1L-15-3l12-3 4-14Z" fill="#4bab47"/>
-      <path d="m0-34-8 12 4-1Zm-6 16-6 5 8-2Zm-1 9-7 6 6-2Z" fill="#96d74f"/>
-      <path d="m1-29 6 7-5-1m1 3 7 7-6-2m1 4 9 8L5-6" fill="#12884b"/>
+    <clipPath id="land"><path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z"/></clipPath>
+    <g id="fir">
+      <path fill="#103f3b" d="M-2 0h4v-7h13L7-19h4L4-30h4L0-45-8-30h4l-7 11h4L-15-7h13Z"/>
+      <path fill="#186348" d="m0-45-8 15h4l-7 11h4L-15-7l15-6Z"/>
+      <path fill="#6bb65d" d="m0-45-8 15 6-3Zm-4 15-7 11 7-3-3 1Zm-3 11-8 12 9-4-4 1Z"/>
     </g>
   </defs>
-  <path d="M60 5 107.63 32.5v55L60 115 12.37 87.5v-55Z" fill="url(#moss)"/>
-  <path d="M13 46Q40 40 65 50T107 40v20Q74 78 46 61Q27 52 13 61Z" fill="#90d648" opacity=".55"/>
-  <path d="M14 73Q25 68 37 72T63 69Q81 56 106 58v18Q70 80 52 95Z" fill="#15704b" opacity=".52"/>
-  <path d="M32 58q-10-4 2-6l28-5 26 2q20 4 1 8L60 62Z" fill="#134c3a" opacity=".6"/>
-  <use href="#pine" transform="translate(38 54) scale(.79)"/>
-  <use href="#pine" transform="translate(80 53) scale(.87)"/>
-  <use href="#pine" transform="translate(58 54) scale(1.04)"/>
-  <g fill="#b5dc60">
-    <path d="m25 72-3-6 5 4 3-8-1 10Zm61-5 3-6 1 4 6-3-6 6Z"/>
-    <circle cx="35" cy="66" r="1.4"/>
-    <circle cx="32" cy="68" r="1"/>
-    <circle cx="83" cy="86" r="1.4"/>
+  <g clip-path="url(#land)">
+    <path fill="#8acb8b" d="M0 0h120v120H0Z"/>
+    <circle fill="#ffdf78" cx="39" cy="33" r="8"/>
+    <path fill="#4aa674" d="M0 29q28 1 54 17Q89 28 120 34v75H0Z"/>
+    <path fill="#267b5f" d="M0 53q20-6 48 1 39-1 72-14v80H0Z"/>
+    <path fill="#50a971" d="M0 63q40-20 120-11v11Q52 61 0 88Z"/>
+    <path fill="#185f50" d="M0 100q46-32 120-36v56H0Z"/>
+    <path fill="#3c976c" d="M0 87q27-13 53-13L0 104Zm100-16 20-2-65 27Z"/>
+    <path fill="#12493f" d="m24 56 40-6 35 4-19 4H35Z"/>
+    <use href="#fir" transform="translate(37 56) scale(.63)"/>
+    <use href="#fir" transform="translate(81 55) scale(.76)"/>
+    <use href="#fir" transform="translate(58 58)"/>
+    <path fill="#99d782" d="m21 71 5 2-1-8 4 7 6-7-3 9Zm64-6 6-1 5-5-2 6Z"/>
+    <path fill="#62b482" d="m84 86 5 1 5-7-1 8Z"/>
   </g>
-  <path d="m79 90 4-6 2 5 4-2-5 6ZM31 84l2-4 4 4 4-5-1 7Z" fill="#095749"/>
 </svg>

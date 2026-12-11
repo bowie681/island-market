@@ -845,8 +845,10 @@ test.describe("paired tables", () => {
             await assertSubmitted(tab, "place-settlement", async () => {
               if (useModels) return pick3D(tab, "vertex", location.vertexId);
               if (seatCount === 8 && step === 8) {
-                await tab.page.getByRole("button", { name: /从列表选位置/ }).click();
-                return tab.page.locator(".candidate-list").getByText(`路口 ${location.vertexId.slice(2)}`, { exact: true }).click();
+                await tab.page.getByRole("button", { name: "选择路口", exact: true }).click();
+                await tab.page.getByRole("button", { name: /查看全部/ }).tap();
+                await tab.page.locator(`.candidate-list [data-choice-id="${location.vertexId}"]`).tap();
+                return tab.page.getByRole("button", { name: "在此建村" }).tap();
               }
               return pick(tab, "vertex", location.vertexId).click();
             });

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 392 450">
+  <defs>
+    <g id="fir">
+      <path fill="#093e4b" d="m0 2-18 41 7-1-12 25 11-3-16 29 24-4v15h7V89l19 3-10-25 8 1-10-25 5 1Z"/>
+      <path fill="#16746a" d="m0 4-1 30 7 9-6 1 10 20-8-1 16 25-3-13 7 17-10-25 8 1-10-25 5 1Z"/>
+      <path fill="#62aa78" d="M1 7 9 25 4 24l11 20-5-2Z"/>
+    </g>
+    <g id="skerry">
+      <path fill="#81d8cc" d="m-13 19 23-5 52 2 23 6-30 5H7Z"/>
+      <path fill="#fff4d6" d="m-8 19 20-3 45 2 18 4-16 2H4Z"/>
+      <path fill="#153e54" d="M0 19 11 6 39 1l23 6 3 12-25 4Z"/>
+      <path fill="#718c91" d="m6 14 5-8 28-5 17 7-8 5-7-4-18 7Z"/>
+      <path fill="#eab476" d="m12 7 27-6 17 7-16-3Z"/>
+    </g>
+    <g id="gull" fill="#f7ffff"><path d="M0 1Q9-3 18 5q4-9 20-8Q24-1 19 11 10 2 0 1Z"/></g>
+  </defs>
+  <path fill="#3bb1bc" opacity=".52" d="M0 170q47 8 95 42 104 30 121 63l39 45 66 22 42 25-3 27-28 4q-33 3-65 24l-8 28H0Z"/>
+  <path d="M0 186q48 3 95 45 54 7 89 29l27 36 26 27 18 11 72 22 13 21-14 12q-58-1-86 38l5 23H0Z" fill="#69d2c7"/>
+  <path d="M0 206q59 1 108 42l67 16 16 29 47 41 50 15 34 21-13 10-65 20-17 26 4 24H0Z" fill="#fff6da"/>
+  <use xlink:href="#skerry" transform="translate(259 310) scale(.65)"/>
+  <use xlink:href="#skerry" transform="translate(306 334) scale(.35)"/>
+  <path fill="#103c52" d="M0 191q53 4 94 60l57 8 23 37 26 7 10 37 52 13 31 16-29 6-13 10-77 10-4 55H0Z"/>
+  <path fill="#517684" d="m0 189 78 48 71 21 24 40 24 5 11 33 42 16-14 10-22-4-26-20-13-27-13 25-36-11-17 15-50-2-21-39-38-9Z"/>
+  <path fill="#214e60" d="m142 261-4 29 20 35 4-26-12-23-3 8Zm-26 43-13 12-57-52 29 52-14 18 41 4Z"/>
+  <path fill="#c18164" d="M0 211 34 210l45 25 72 23 22 38-19-24-44 26-14-2-30-26L0 258Z"/>
+  <path fill="#efac6b" d="m0 206 57 8 66 17 30 29-34 19-40 5-22-26L0 250Z"/>
+  <path fill="#638b45" d="M0 201q34-3 64 11 38-5 60 21l23 21-22 2-13 12-44-2-43-17-25 3Z"/>
+  <path fill="#b5c958" d="m0 204 69 7 56 20 21 21-24-4-17 11-29-1-13-8-37-9-26 3Z"/>
+  <use xlink:href="#fir" transform="translate(9 95) scale(1.15 1.32)"/>
+  <use xlink:href="#fir" transform="translate(32 147) scale(.83 .9)"/>
+  <path fill="#174354" d="m22 240 62-26 24 33-53 5Z" opacity=".54"/>
+  <!-- Keeper's house and lantern -->
+  <g stroke="#153f4c" stroke-width="3" stroke-linejoin="round">
+    <path fill="#fcf1cd" d="m29 235 1-34 18-22 55 15v42Z"/>
+    <path fill="#ffd28b" d="m29 235 1-34 18-22 14 23v34Z"/>
+    <path fill="#d95436" d="m22 205 24-31 36 2 27 30-48-2-15-19-17 20Z"/>
+    <path fill="#f9734b" d="m58 98 1-39 41 1-1 39Z"/>
+    <path fill="#ffda6b" d="M64 67h31v25H64Z"/>
+    <path fill="#fffae4" d="M63 105 49 242q27 12 63-1L96 104Z"/>
+    <path d="M80 33V15m-8 50v29m14-29v29M48 71v25m-1-13h65m-1-11v27" fill="none"/>
+    <path fill="#eb5d3f" d="M53 62 79 32l28 30Z"/>
+    <path fill="#153f4c" d="M46 95h67l-11 13H57Z"/>
+  </g>
+  <path fill="#e2573c" d="m80 13 35 5-35 9ZM62 114h33l5 37-42 1ZM55 184h48l4 31-55 1Z"/>
+  <path fill="#122f44" opacity=".24" d="M63 108h16L72 247l-22-6ZM80 34l-9 27H55Z"/>
+  <path fill="#163c51" d="M76 247v-19q6-12 12 0v19ZM42 235v-23h9v23Zm36-55v-13a4 4 0 0 1 8 0v13Zm0-40v-10a4 4 0 0 1 8 0v10Z"/>
+  <circle fill="#fffeda" cx="79" cy="79" r="6"/>
+  <path fill="none" stroke="#ffda83" stroke-width="4" d="m46 177 35 1m1-144 25 27"/>
+  <path fill="#f1bb75" d="m48 242 27 7-21 1-24 15-23 10H0v-11Z"/>
+  <path fill="#1a5360" d="m0 264 14 12 57 34 18 2 41 29 36 6 51 38 16 27 53 38H0Z"/>
+  <path fill="#1c8070" d="M0 256q68 47 78 56 57 25 76 43t46 43l38 52H0Z"/>
+  <path fill="#72a451" d="m0 279 68 42 41 32 50 23 41 42 44 32H0Z"/>
+  <path fill="#edbb6f" d="M0 304q12-3 54 37l33 3 27 27-7 28 30 17 63 34H0Z"/>
+  <use xlink:href="#fir" transform="translate(9 218) scale(.8 1.05)"/>
+  <use xlink:href="#fir" transform="translate(40 248) scale(.78 1.05)"/>
+  <use xlink:href="#fir" transform="translate(72 316) scale(.58 .8)"/>
+  <use xlink:href="#fir" transform="translate(129 320) scale(.9 1.2)"/>
+  <use xlink:href="#fir" transform="translate(182 343) scale(.76 1.2)"/>
+  <path fill="#0a3743" d="m0 333 21 10 8 24 41-5 33 37 58 26 17 25H0Z"/>
+  <path fill="#fbca54" d="m90 260 7 19-6-6-17 7 5-17Zm40 17 11-4 11 9-8-3-9 15-15 5Zm46 23 24 5 7 23-8-13Zm56 48 23-1 18 13Z"/>
+  <use xlink:href="#skerry" transform="translate(300 407) scale(.53)"/>
+  <use xlink:href="#skerry" transform="translate(260 428) scale(.36)"/>
+  <use xlink:href="#gull" transform="translate(151 83) rotate(-12)"/>
+  <use xlink:href="#gull" transform="translate(129 115) scale(.6) rotate(5)"/>
+  <use xlink:href="#gull" transform="translate(203 46) scale(.46) rotate(-16)"/>
+</svg>

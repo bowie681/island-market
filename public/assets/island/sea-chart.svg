@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1560 1000" preserveAspectRatio="none">
+  <defs>
+    <g id="banks" fill="none">
+      <path d="M-30 282C59 298 95 243 111 178S231 169 290 129 326 42 456 8"/>
+      <path d="M-30 292C66 310 105 253 121 190S237 179 302 138 340 56 466 14"/>
+      <path d="M-30 304C76 322 112 270 134 201S246 189 314 148 354 69 480 23"/>
+      <path d="M-20 319C92 326 128 277 149 213S268 198 329 161 363 84 488 35"/>
+      <path d="M-30 344C145 348 142 271 166 229S269 222 344 178 400 83 515 49 710 48 766-23"/>
+      <path d="M-30 368C143 367 154 282 186 251S290 241 360 198 410 102 523 68 726 72 800-27"/>
+      <path d="M-60 434C180 394 179 321 222 289S306 286 402 224 492 131 568 118 777 103 848-28"/>
+    </g>
+    <path id="current" d="M-16 840q166-128 241-5t218 27q103-83 194-49t162 8q184-103 341-63t226-57 222 29"/>
+    <pattern id="chart" width="160" height="160" patternUnits="userSpaceOnUse">
+      <path d="M0 0H160M0 0V160" stroke="#a5e3ed" stroke-width="1.4" opacity=".17"/>
+      <path d="M0 6V0h6M0 154v6h6M154 0h6v6M154 160h6v-6" stroke="#bce9ec" stroke-width="2" opacity=".42"/>
+    </pattern>
+    <pattern id="swell" width="400" height="344" patternUnits="userSpaceOnUse" stroke="#a4e5e6" fill="none" stroke-linecap="round">
+      <path d="M36 65q5-5 10 0t10 0 10 0m-24 5q5-4 10 0t10 0M222 212q4-4 8 0t8 0 8 0M316 304q4-5 8 0t8 0 8 0 8 0m-27 5q4-4 8 0t8 0M295 96h13m-4 4h12M121 188h10m-22 5h15" stroke-width="1.65"/>
+    </pattern>
+  </defs>
+  <path fill="url(#chart)" opacity=".61" d="M0 0h1560v1000H0z"/>
+  <g stroke="#89dce1" stroke-width="1.5" opacity=".21">
+    <use xlink:href="#banks" transform="translate(0 24)"/>
+    <use xlink:href="#banks" transform="translate(1530 995) rotate(180)"/>
+    <use xlink:href="#banks" transform="translate(1560 -96) scale(-.86 1)"/>
+  </g>
+  <g fill="none" stroke="#89dce1" opacity=".18" stroke-width="1.4">
+    <use xlink:href="#current"/><use xlink:href="#current" y="-9"/><use xlink:href="#current" y="-21"/>
+    <use xlink:href="#current" y="-36"/><use xlink:href="#current" y="-57"/>
+    <path d="M726 581q155-141 292-390T1600-70M895 83l165 349 500 175M-5 196 523 611l28 409M0 974l343-496 716-46 530-414"/>
+  </g>
+  <path fill="url(#swell)" opacity=".32" d="M0 0h1560v1000H0z"/>
+</svg>

@@ -5,12 +5,12 @@ import type { Action } from "../shared/protocol";
 import type { PlayerView } from "../shared/model";
 
 const sheetNames = {
-  dice: "骰盘", hand: "我的手牌", market: "全桌集市", actions: "回合操作", obligation: "待处理操作", roster: "公开比分",
+  dice: "骰盘", hand: "我的手牌", market: "全桌集市", actions: "回合操作", obligation: "待处理操作", roster: "公开比分", positions: "可选位置",
 };
 type Sheet = keyof typeof sheetNames;
 type SelectSheet = (sheet: Sheet | null) => void;
 
-export function useTableSheet(view: PlayerView | null) {
+export function useTableSheet(view: PlayerView | null, canPick: boolean) {
   const [sheet, select] = useState<Sheet | null>(null);
   const { actions, marketOffer, offers } = view?.you ?? {};
   const required = Boolean(actions?.discard || actions?.victims.length);
@@ -31,6 +31,10 @@ export function useTableSheet(view: PlayerView | null) {
   }, [required]);
 
   useLayoutEffect(() => {
+    select(current => current === "positions" ? null : current);
+  }, [view?.phaseId]);
+
+  useLayoutEffect(() => {
     if (view?.phase === "finished") select(null);
     if (view?.phase === "robber" || view?.phase === "free-roads") {
       select(current => current === "hand" ? null : current);
@@ -39,16 +43,16 @@ export function useTableSheet(view: PlayerView | null) {
 
   useLayoutEffect(() => {
     if ((sheet === "market" && !market) || (sheet === "actions" && !regular && !actions?.canSkipRoads)
-      || (sheet === "obligation" && !required)) select(null);
-  }, [sheet, market, regular, required, actions?.canSkipRoads]);
+      || (sheet === "positions" && !canPick) || (sheet === "obligation" && !required)) select(null);
+  }, [sheet, market, regular, required, actions?.canSkipRoads, canPick]);
 
   useLayoutEffect(() => {
     if (!sheet) return;
-    const trigger = document.querySelector<HTMLElement>(".dock-actions [aria-expanded=true]");
+    const trigger = document.querySelector<HTMLElement>(".roster-open[aria-expanded=true], .dock-actions [aria-expanded=true]");
     // The dock stays available for switching panels. Keep keyboard focus
     // off the dimmed board, including its many construction targets.
     const behind = document.querySelectorAll<HTMLElement>(
-      ".site-header, .table-shell > :not(.table-grid), .table-board-column",
+      ".site-header, .table-shell > :not(.table-grid, .turn-banner), .turn-banner > :not(.deadline), .table-board-column",
     );
     behind.forEach(el => { el.inert = true; });
     body.current!.scrollTop = 0;
@@ -97,7 +101,7 @@ export function TableDock({ view, sheet, select, locked, send }: {
   const marketLabel = !marketOffer ? "集市" : marketOffer.from === seatId
     ? accepts ? `${accepts} 人应约` : "我的报价"
     : marketOffer.responses[seatId] ? "已回应" : "新报价";
-  let target: Sheet | null = "roster";
+  let target: Sheet = "roster";
   let label = "查看比分";
   if (actions.discard || actions.victims.length) {
     target = "obligation";
@@ -106,7 +110,7 @@ export function TableDock({ view, sheet, select, locked, send }: {
     target = "actions";
     label = "铺路操作";
   } else if (mine && ["setup-road", "setup-settlement", "robber", "free-roads"].includes(view.phase)) {
-    target = null;
+    target = "positions";
     label = view.phase === "robber" ? "选择地块" : view.phase === "setup-settlement" ? "选择路口" : "选择道路";
   } else if (mine && view.phase === "action") {
     target = "actions";
@@ -135,8 +139,8 @@ export function TableDock({ view, sheet, select, locked, send }: {
         {...control("market")}><Icon name="market" />{marketLabel}</button>
       {actions.canRoll ? <button className="dock-primary" type="submit" form="table-roll"
         disabled={locked} onClick={() => { if (sheet !== "dice") select(null); }}>掷骰子</button> :
-        <button className="dock-primary" type="button" {...(target === null
-          ? { onClick: () => select(null) } : control(target))}>{label}</button>}
+        <button className="dock-primary" type="button" data-target={target}
+          disabled={target === "positions" && locked} {...control(target)}>{label}</button>}
     </nav>
   </div>;
 }

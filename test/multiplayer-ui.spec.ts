@@ -12,7 +12,7 @@ test("phone map inspection preserves the choice and returning home keeps the sam
   await button("关闭").click();
   await expect(page.getByRole("radio", { name: "白帆商港" })).toBeChecked();
   await button("单人试玩").click();
-  const board = page.getByRole("heading", { name: "白帆商港", exact: true });
+  const board = page.locator("#table-board").getByRole("heading", { name: "白帆商港", exact: true });
   await expect(board).toBeVisible();
   const room = page.url();
   await page.getByRole("link", { name: "Island Market home" }).click();
