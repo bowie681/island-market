@@ -85,12 +85,68 @@ try {
     await sheet.locator("main").screenshot({ path: path.resolve(process.env.ISLAND_DICE_PROOF) });
     await sheet.close();
   }
-  const flat = await browser.newPage({ viewport: { width: 360, height: 700 } });
+  const flat = await browser.newPage({ viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true });
   await flat.route("**/glb/*.glb", route => route.abort());
   await flat.goto(url);
   await flat.getByRole("button", { name: "使用三维骰子" }).waitFor();
-  await flat.getByRole("button", { name: "投骰", exact: true }).click();
+  const touchPad = flat.getByRole("button", { name: "投骰", exact: true });
+  const touchBounds = await touchPad.boundingBox();
+  const x = touchBounds.x + touchBounds.width / 2;
+  const y = touchBounds.y + touchBounds.height / 2;
+  const cdp = await flat.context().newCDPSession(flat);
+  const touch = (type, touchPoints = []) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await touch("touchStart", [{ x, y }]);
+  await touch("touchMove", [{ x, y: y - 55 }]);
+  await touch("touchCancel");
+  assert.equal(await flat.evaluate(() => window.submissions), 0);
+  await touch("touchStart", [{ x, y }]);
+  const initialY = (await flat.locator(".island-dice__flat img").first().boundingBox()).y;
+  await touch("touchMove", [{ x, y: y - 55 }]);
+  await flat.waitForFunction(top => document.querySelector(".island-dice__flat img").getBoundingClientRect().y < top - 16, initialY);
+  await touch("touchMove", [{ x, y: y + touchBounds.height }]);
+  assert.equal(await flat.evaluate(() => window.submissions), 0);
+  await touch("touchEnd");
   assert.equal(await flat.evaluate(() => window.submissions), 1);
+
+  const phone = await browser.newPage({ hasTouch: true, reducedMotion: "reduce" });
+  await phone.addInitScript(() => {
+    window.permissionAnswer = "denied";
+    DeviceMotionEvent.requestPermission = async () => window.permissionAnswer;
+    window.hits = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer) window.hits++;
+      return start.apply(this, args);
+    };
+  });
+  await phone.goto(url);
+  const enable = phone.getByRole("button", { name: "摇手机投骰" });
+  await enable.tap();
+  await phone.getByText("运动权限未开启", { exact: false }).waitFor();
+  await phone.evaluate(() => { window.permissionAnswer = "granted"; });
+  await enable.tap();
+  await phone.getByText("摇动手机，停稳投骰", { exact: true }).waitFor();
+  const motion = x => phone.evaluate(x => window.dispatchEvent(new DeviceMotionEvent("devicemotion", {
+    acceleration: { x, y: 0, z: 0 },
+  })), x);
+  await motion(12);
+  await phone.waitForTimeout(550);
+  assert.equal(await phone.evaluate(() => window.submissions), 0, "one jolt must not throw");
+  for (const x of [12, -12, 12, -12, 12, -12, 12]) {
+    await motion(x);
+    await phone.waitForTimeout(100);
+  }
+  assert.equal(await phone.evaluate(() => window.submissions), 0, "still shaking");
+  assert.ok(await phone.evaluate(() => window.hits) > 0, "rattle before settling, even with reduced motion");
+  await enable.tap();
+  await phone.waitForTimeout(550);
+  assert.equal(await phone.evaluate(() => window.submissions), 0, "disabling cancels the armed throw");
+  await enable.tap();
+  await phone.getByText("摇动手机，停稳投骰", { exact: true }).waitFor();
+  for (const x of [12, -12, 12, 0]) await motion(x);
+  await phone.waitForFunction(() => window.submissions === 1);
+  await phone.waitForTimeout(550);
+  assert.equal(await phone.evaluate(() => window.submissions), 1, "settling throws once");
   const reduced = await browser.newPage({ reducedMotion: "reduce" });
   const downloads = [];
   reduced.on("request", r => { if (r.url().includes("/glb/")) downloads.push(r.url()); });
@@ -100,7 +156,7 @@ try {
   assert.equal(await reduced.evaluate(() => window.submissions), 1);
   assert.equal(downloads.length, 0);
   assert.deepEqual(errors, []);
-  console.log("36 rendered outcomes, drag, single submission, silent resume, 2D fallback and keyboard roll passed.");
+  console.log("36 outcomes, mouse and touch drags, cancellation, motion permission, shake sound, one throw on settling, silent resume, 2D fallback and keyboard roll passed.");
 } finally {
   await browser?.close();
   await server.close();

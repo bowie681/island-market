@@ -9,7 +9,7 @@ export type DiceFaces = [number, number];
 export interface DiceScene {
   settle: (faces: DiceFaces) => void;
   play: (faces: DiceFaces) => void;
-  lift: (amount: number, drift: number) => void;
+  lift: (amount: number, x: number, y: number) => void;
   dispose: () => void;
 }
 
@@ -109,10 +109,10 @@ export async function createDiceScene(
     renderer.setSize(width, height, false);
     render();
   }
-  function lift(amount: number, drift: number) {
+  function lift(amount: number, x: number, y: number) {
     for (const [i, d] of dice.entries()) {
-      d.liftGroup.position.set(drift * .085, amount * (.115 + i * .025), 0);
-      d.liftGroup.rotation.set(-amount * .09, drift * .18, amount * (i ? -.09 : .09));
+      d.liftGroup.position.set(x * .33, amount * (.115 + i * .025), y * .22);
+      d.liftGroup.rotation.set(y * .55 - amount * .09, x * .5, amount * (i ? -.12 : .12));
     }
     render();
   }
